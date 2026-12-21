@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: shiro-sekai
+  web:
+    resources:
+      static-locations: file:${ANGULAR_DIST:../frontend/dist/frontend/browser}/
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/shiro_sekai}
+
+    username: ${DB_USER:shiro}
+    password: ${DB_PASSWORD:shiro_dev}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:4200}

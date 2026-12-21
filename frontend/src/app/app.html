@@ -1,0 +1,30 @@
+<div class="shell">
+  <aside class="rail">
+    <a routerLink="/" class="brand" aria-label="SHIRO SEKAI หน้าแรก">
+      <span class="hanko" aria-hidden="true">白</span>
+      <span class="brand-name">SHIRO SEKAI</span>
+    </a>
+
+    <nav aria-label="เครื่องมือ">
+      @for (group of catalog.groups(); track group.name) {
+        <h2>{{ group.name }}</h2>
+        <ul>
+          @for (tool of group.tools; track tool.slug) {
+            <li>
+              <a [routerLink]="['/tools', tool.slug]" routerLinkActive="on">{{ tool.name }}</a>
+            </li>
+          }
+        </ul>
+      }
+
+      <h2>ของฉัน</h2>
+      <ul>
+        <li><a routerLink="/snippets" routerLinkActive="on">ที่บันทึกไว้</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main class="stage">
+    <router-outlet />
+  </main>
+</div>

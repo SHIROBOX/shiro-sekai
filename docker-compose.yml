@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: shiro-sekai-db
+    environment:
+      POSTGRES_DB: shiro_sekai
+      POSTGRES_USER: shiro
+      POSTGRES_PASSWORD: shiro_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - shiro_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shiro -d shiro_sekai"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  shiro_pgdata:
