@@ -1,0 +1,40 @@
+:root {
+  /* SHIRO SEKAI Brand Colors */
+  --ss-primary: #2E8B57;
+  --ss-dark: #1E2229;
+  --ss-white: #FFFFFF;
+  --ss-mint: #88D49E;
+}
+
+/* Responsive Web App Background */
+.shiro-sekai-bg {
+  min-height: 100vh;
+  width: 100%;
+  background-color: var(--ss-white);
+  background-image: url('../backgrounds/bg-desktop-16x9.jpg');
+  background-size: cover;
+  background-position: right center;
+  background-repeat: no-repeat;
+}
+
+/* Ultra-Wide (21:9+) */
+@media (min-aspect-ratio: 2/1) {
+  .shiro-sekai-bg {
+    background-image: url('../backgrounds/bg-ultrawide-21x9.jpg');
+  }
+}
+
+/* Tablet (4:3 / 16:10) */
+@media (max-width: 1024px) {
+  .shiro-sekai-bg {
+    background-image: url('../backgrounds/bg-tablet-4x3.jpg');
+  }
+}
+
+/* Mobile (9:16) */
+@media (max-width: 640px) {
+  .shiro-sekai-bg {
+    background-image: url('../backgrounds/bg-mobile-9x16.jpg');
+    background-position: bottom center;
+  }
+}
