@@ -10,32 +10,49 @@
   @case ('error') {
     <header class="tool-head">
       <h1>เครื่องมือสำหรับนักพัฒนา</h1>
-      <p>รวมเครื่องมือที่ใช้บ่อยไว้ที่เดียว ทุกอย่างประมวลผลในเบราว์เซอร์ ข้อมูลที่ป้อนจะไม่ถูกส่งไปไหน เว้นแต่คุณกดบันทึก</p>
+      <p>รวมเครื่องมือที่ใช้บ่อยไว้ที่เดียว ทุกอย่างประมวลผลในเบราว์เซอร์ ข้อมูลที่ป้อนจะไม่ถูกส่งไปไหน
+        เว้นแต่คุณกดบันทึก</p>
     </header>
     <div class="state">
-      <p><strong>โหลดรายการเครื่องมือไม่ได้</strong> ตรวจสอบว่า backend รันอยู่ที่พอร์ต 8080 และ PostgreSQL เริ่มทำงานแล้ว</p>
+      <p><strong>โหลดรายการเครื่องมือไม่ได้</strong> ตรวจสอบว่า backend รันอยู่ที่พอร์ต 8080 และ PostgreSQL
+        เริ่มทำงานแล้ว</p>
       <button type="button" class="btn" (click)="catalog.load()">ลองอีกครั้ง</button>
     </div>
   }
   @case ('ready') {
-    <header class="tool-head">
-      <h1>เครื่องมือสำหรับนักพัฒนา</h1>
-      <p>รวมเครื่องมือที่ใช้บ่อยไว้ที่เดียว ทุกอย่างประมวลผลในเบราว์เซอร์ ข้อมูลที่ป้อนจะไม่ถูกส่งไปไหน เว้นแต่คุณกดบันทึก</p>
-    </header>
-    @for (group of catalog.groups(); track group.name) {
-      <section>
-        <h2>{{ group.name }}</h2>
-        <ul class="index">
-          @for (tool of group.tools; track tool.slug) {
-            <li>
-              <a [routerLink]="['/tools', tool.slug]">
-                <span class="name">{{ tool.name }}</span>
-                <span class="desc">{{ tool.description }}</span>
-              </a>
-            </li>
-          }
-        </ul>
+    <main class="page-shell">
+      <header class="topbar">
+        <a class="brand" routerLink="/">
+          <img src="logos/shiro-sekai-primary-logo.png" alt="icon-primary">
+        </a>
+      </header>
+      <section class="hero">
+        <p class="eyebrow">ONE PLACE. MANY USEFUL TOOLS.</p>
+        <h1>Make everyday work<br><span>simpler.</span></h1>
+        <p class="lead">Free online tools for developers, creators and everyday tasks.</p>
+        <a class="primary-link" routerLink="/en/tools/json-formatter">Try JSON Formatter <span>→</span></a>
       </section>
-    }
+      <section id="tools" class="section">
+        <div class="section-heading">
+          <div><p class="eyebrow">GET STARTED</p>
+            <h2>Popular tools</h2></div>
+          <span class="muted">More tools coming soon</span></div>
+        <div class="tool-grid">
+          <a class="tool-card" routerLink="/en/tools/json-formatter"><span class="tool-icon"></span>
+            <h3>JSON Formatter</h3>
+            <p>Format and validate JSON data in your browser.</p><span class="card-arrow">Open tool →</span></a>
+          <article class="tool-card muted-card"><span class="tool-icon">Aa</span>
+            <h3>Word Counter</h3>
+            <p>Count words and characters in text.</p><span class="card-arrow">Coming soon</span></article>
+          <article class="tool-card muted-card"><span class="tool-icon">％</span>
+            <h3>Percentage Calculator</h3>
+            <p>Calculate percentages quickly and easily.</p><span class="card-arrow">Coming soon</span></article>
+        </div>
+      </section>
+      <section id="about" class="about"><h2>Useful tools, without the hassle.</h2>
+        <p>Shiro Sekai is being built to make everyday digital tasks faster. Browser-based tools process your input
+          locally whenever possible.</p></section>
+      <footer>©2027 SHIRO SEKAI</footer>
+    </main>
   }
 }
