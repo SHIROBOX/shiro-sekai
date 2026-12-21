@@ -1,0 +1,28 @@
+<header class="tool-head">
+  <h1>Base64</h1>
+  <p>แปลงข้อความเป็น Base64 และแปลงกลับ รองรับภาษาไทยและ UTF-8</p>
+</header>
+
+<div class="row">
+  <div class="seg" role="group" aria-label="ทิศทาง">
+    <button type="button" [attr.aria-pressed]="direction() === 'encode'" (click)="direction.set('encode')">Encode</button>
+    <button type="button" [attr.aria-pressed]="direction() === 'decode'" (click)="direction.set('decode')">Decode</button>
+  </div>
+</div>
+
+<label class="field">
+  <span>Input</span>
+  <textarea spellcheck="false" [ngModel]="input()" (ngModelChange)="input.set($event)"></textarea>
+</label>
+
+@if (result().error) {
+  <p class="err" role="alert">{{ result().error }}</p>
+}
+
+<div class="row">
+  <span class="label" style="margin:0">Output</span>
+  <app-copy-button [text]="result().out" />
+</div>
+<pre class="out">{{ result().out }}</pre>
+
+<app-save-snippet toolSlug="base64" [content]="result().out" />

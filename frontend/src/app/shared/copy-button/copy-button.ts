@@ -2,7 +2,8 @@ import { Component, input, signal } from '@angular/core';
 
 @Component({
   selector: 'app-copy-button',
-  template: `<button type="button" class="btn quiet" [disabled]="!text()" (click)="copy()">{{ done() ? 'คัดลอกแล้ว' : label() }}</button>`
+  templateUrl: './copy-button.html',
+  styleUrl: './copy-button.scss'
 })
 export class CopyButton {
   readonly text = input.required<string>();

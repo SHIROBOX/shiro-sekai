@@ -1,21 +1,12 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ApiService } from '../core/api.service';
+import { ApiService } from '../../core/api.service';
 
 @Component({
   selector: 'app-save-snippet',
   imports: [FormsModule],
-  template: `
-    <div class="row">
-      <input type="text" class="title" maxlength="120" placeholder="ตั้งชื่อก่อนบันทึก (ไม่บังคับ)"
-             aria-label="ชื่อที่จะบันทึก" [ngModel]="title()" (ngModelChange)="title.set($event)">
-      <button type="button" class="btn" [disabled]="!content() || busy()" (click)="save()">บันทึกผลลัพธ์</button>
-      @if (message()) {
-        <span role="status">{{ message() }}</span>
-      }
-    </div>
-  `,
-  styles: `.title { max-width: 22rem; }`
+  templateUrl: './save-snippet.html',
+  styleUrl: './save-snippet.scss'
 })
 export class SaveSnippet {
   private readonly api = inject(ApiService);

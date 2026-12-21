@@ -1,0 +1,26 @@
+<header class="tool-head">
+  <h1>ที่บันทึกไว้</h1>
+  <p>ผลลัพธ์ที่คุณบันทึกจากเครื่องมือต่าง ๆ เรียงจากใหม่ไปเก่า</p>
+</header>
+
+@if (error()) {
+  <p class="err">โหลดข้อมูลไม่สำเร็จ ตรวจสอบว่า backend ทำงานอยู่</p>
+} @else if (loaded() && items().length === 0) {
+  <p class="state">ยังไม่มีรายการ ลองใช้เครื่องมือสักตัวแล้วกด "บันทึกผลลัพธ์"</p>
+}
+
+@for (item of items(); track item.id) {
+  <article>
+    <div class="head">
+      <div>
+        <h2>{{ item.title }}</h2>
+        <small>{{ item.toolSlug }} · {{ item.createdAt | date: 'dd/MM/yyyy HH:mm' }}</small>
+      </div>
+      <div class="actions">
+        <app-copy-button [text]="item.content" />
+        <button type="button" class="btn quiet" (click)="remove(item)">ลบ</button>
+      </div>
+    </div>
+    <pre class="out">{{ item.content }}</pre>
+  </article>
+}

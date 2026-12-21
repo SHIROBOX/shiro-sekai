@@ -1,0 +1,17 @@
+<header class="tool-head">
+  <h1>UUID Generator</h1>
+  <p>สร้าง UUID v4 แบบสุ่ม ครั้งละ 1 ถึง 50 ค่า</p>
+</header>
+
+<div class="row">
+  <label class="field">
+    <span>จำนวน</span>
+    <input type="number" min="1" max="50" [ngModel]="count()" (ngModelChange)="count.set($event)" style="width:7rem">
+  </label>
+  <button type="button" class="btn" style="align-self:end" (click)="generate()">สร้างใหม่</button>
+  <app-copy-button style="align-self:end" [text]="text()" label="คัดลอกทั้งหมด" />
+</div>
+
+<pre class="out">{{ text() }}</pre>
+
+<app-save-snippet toolSlug="uuid" [content]="text()" />

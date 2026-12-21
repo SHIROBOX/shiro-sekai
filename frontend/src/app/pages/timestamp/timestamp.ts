@@ -1,38 +1,12 @@
 import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { CopyButton } from '../shared/copy-button';
+import { CopyButton } from '../../shared/copy-button/copy-button';
 
 @Component({
   selector: 'app-timestamp',
   imports: [FormsModule, CopyButton],
-  template: `
-    <header class="tool-head">
-      <h1>Timestamp Converter</h1>
-      <p>ใส่ Unix timestamp (วินาทีหรือมิลลิวินาที) หรือวันเวลา เช่น 2026-12-21 14:30 แล้วดูผลทุกรูปแบบ</p>
-    </header>
-
-    <div class="row">
-      <label class="field" style="flex:1; min-width:16rem">
-        <span>Input</span>
-        <input type="text" [ngModel]="input()" (ngModelChange)="input.set($event)" placeholder="1766300000 หรือ 2026-12-21T14:30:00+07:00">
-      </label>
-      <button type="button" class="btn quiet" style="align-self:end" (click)="useNow()">ใช้เวลาตอนนี้</button>
-    </div>
-
-    @if (error()) {
-      <p class="err" role="alert">อ่านค่าไม่ได้ ลองใส่เป็นตัวเลข timestamp หรือรูปแบบ YYYY-MM-DD HH:mm</p>
-    }
-
-    @if (rows().length) {
-      <dl class="kv">
-        @for (r of rows(); track r.label) {
-          <dt>{{ r.label }}</dt>
-          <dd>{{ r.value }}</dd>
-          <app-copy-button [text]="r.value" />
-        }
-      </dl>
-    }
-  `
+  templateUrl: './timestamp.html',
+  styleUrl: './timestamp.scss'
 })
 export class TimestampTool {
   protected readonly input = signal('');

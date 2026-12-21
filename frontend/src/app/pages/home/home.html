@@ -1,0 +1,31 @@
+<header class="tool-head">
+  <h1>เครื่องมือสำหรับนักพัฒนา</h1>
+  <p>รวมเครื่องมือที่ใช้บ่อยไว้ที่เดียว ทุกอย่างประมวลผลในเบราว์เซอร์ ข้อมูลที่ป้อนจะไม่ถูกส่งไปไหน เว้นแต่คุณกดบันทึก</p>
+</header>
+
+@switch (catalog.status()) {
+  @case ('loading') { <p class="state">กำลังโหลดรายการเครื่องมือ...</p> }
+  @case ('error') {
+    <div class="state">
+      <p><strong>โหลดรายการเครื่องมือไม่ได้</strong> ตรวจสอบว่า backend รันอยู่ที่พอร์ต 8080 และ PostgreSQL เริ่มทำงานแล้ว</p>
+      <button type="button" class="btn" (click)="catalog.load()">ลองอีกครั้ง</button>
+    </div>
+  }
+  @case ('ready') {
+    @for (group of catalog.groups(); track group.name) {
+      <section>
+        <h2>{{ group.name }}</h2>
+        <ul class="index">
+          @for (tool of group.tools; track tool.slug) {
+            <li>
+              <a [routerLink]="['/tools', tool.slug]">
+                <span class="name">{{ tool.name }}</span>
+                <span class="desc">{{ tool.description }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
+}
