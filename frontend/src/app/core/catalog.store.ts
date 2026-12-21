@@ -32,7 +32,9 @@ export class CatalogStore {
     this.api.tools().subscribe({
       next: tools => {
         this.tools.set(tools);
-        this.status.set('ready');
+        setTimeout(() => {
+          this.status.set('ready');
+        }, 5000);
       },
       error: () => this.status.set('error')
     });

@@ -1,3 +1,56 @@
+.full-loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--paper);
+  display: grid;
+  place-items: center;
+}
+
+.loader-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.loader-hanko {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  background: var(--shu);
+  color: var(--paper);
+  font-weight: 700;
+  font-size: 2.25rem;
+  border-radius: 4px;
+  transform: rotate(-4deg);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  animation: hankoPulse 1.6s ease-in-out infinite;
+}
+
+.loader-text {
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  letter-spacing: 0.06em;
+}
+
+@keyframes hankoPulse {
+  0%, 100% {
+    transform: scale(1) rotate(-4deg);
+  }
+  50% {
+    transform: scale(1.08) rotate(-1deg);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 section { margin-top: 2rem; }
 h2 { margin: 0 0 0.5rem; }
 .index { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
