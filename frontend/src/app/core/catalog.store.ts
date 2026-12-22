@@ -34,7 +34,7 @@ export class CatalogStore {
         this.tools.set(tools);
         setTimeout(() => {
           this.status.set('ready');
-        }, 5000);
+        }, 2000);
       },
       error: () => this.status.set('error')
     });
