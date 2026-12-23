@@ -15,34 +15,48 @@
   animation: fadeIn 0.3s ease-out;
 }
 
-.loader-hanko {
-  display: grid;
-  place-items: center;
-  width: 4.5rem;
-  height: 4.5rem;
-  background: var(--shu);
-  color: var(--paper);
-  font-weight: 700;
-  font-size: 2.25rem;
-  border-radius: 4px;
-  transform: rotate(-4deg);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-  animation: hankoPulse 1.6s ease-in-out infinite;
+.loader-logo {
+  display: block;
+  width: min(420px, 80vw);
+  height: auto;
+  animation: logoPulse 1.6s ease-in-out infinite;
 }
 
-.loader-text {
-  font-size: 1.05rem;
-  font-weight: 500;
-  color: var(--ink-soft);
-  letter-spacing: 0.06em;
+.loader-progress {
+  position: relative;
+  overflow: hidden;
+  width: min(320px, 72vw);
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(46, 139, 87, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(46, 139, 87, 0.22);
 }
 
-@keyframes hankoPulse {
+.loader-progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--ss-mint, #88D49E), var(--ss-primary, #2E8B57));
+  box-shadow: 0 0 12px rgba(46, 139, 87, 0.35);
+  animation: progressSlide 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes logoPulse {
   0%, 100% {
-    transform: scale(1) rotate(-4deg);
+    transform: scale(1);
   }
   50% {
-    transform: scale(1.08) rotate(-1deg);
+    transform: scale(1.04);
+  }
+}
+
+@keyframes progressSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
   }
 }
 
