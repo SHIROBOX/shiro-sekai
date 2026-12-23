@@ -29,7 +29,7 @@ export class NewsBanner {
 
   protected readonly slides: readonly NewsSlide[] = [
     {
-      image: 'news-01.png',
+      image: 'json_formater_v2.jpeg',
       altKey: 'home.news.slide1Title',
       titleKey: 'home.news.slide1Title',
       descKey: 'home.news.slide1Desc',
@@ -60,7 +60,7 @@ export class NewsBanner {
   protected readonly activeIndex = computed(() => this.position() % this.slides.length);
   protected readonly current = computed(() => this.slides[this.activeIndex()]);
   protected readonly featuredTool = computed<ToolInfo | null>(
-    () => this.catalog.tools().find(tool => tool.slug === this.current().toolSlug) ?? null
+    () => this.catalog.tools().find((tool) => tool.slug === this.current().toolSlug) ?? null,
   );
 
   constructor() {
@@ -70,7 +70,7 @@ export class NewsBanner {
 
   protected next(): void {
     this.animate.set(true);
-    this.position.update(p => Math.min(p + 1, this.slides.length));
+    this.position.update((p) => Math.min(p + 1, this.slides.length));
   }
 
   protected prev(): void {
@@ -82,7 +82,7 @@ export class NewsBanner {
       return;
     }
     this.animate.set(true);
-    this.position.update(p => p - 1);
+    this.position.update((p) => p - 1);
   }
 
   protected goTo(i: number): void {
