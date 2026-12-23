@@ -32,17 +32,16 @@
       </section>
       <section id="tools" class="section">
         <div class="section-heading">
-          <div><p class="eyebrow">{{ 'home.getStarted' | t }}</p>
-            <h2>{{ 'home.popularTools' | t }}</h2></div>
-          <span class="muted">{{ 'home.moreSoon' | t }}</span></div>
+          <h2>{{ 'home.popularTools' | t }}</h2>
+        </div>
         <div class="tool-grid">
-          <a class="tool-card" routerLink="/tools/json-formatter"><span class="tool-icon"></span>
+          <a class="tool-card" routerLink="/tools/json-formatter"><span class="tool-icon" aria-hidden="true">{{ '{}' }}</span>
             <h3>{{ 'home.tool.jsonFormatter.name' | t }}</h3>
             <p>{{ 'home.tool.jsonFormatter.desc' | t }}</p><span class="card-arrow">{{ 'home.tool.open' | t }}</span></a>
-          <article class="tool-card muted-card"><span class="tool-icon">Aa</span>
+          <article class="tool-card muted-card"><span class="tool-icon" aria-hidden="true">Aa</span>
             <h3>{{ 'home.tool.wordCounter.name' | t }}</h3>
             <p>{{ 'home.tool.wordCounter.desc' | t }}</p><span class="card-arrow">{{ 'home.tool.comingSoon' | t }}</span></article>
-          <article class="tool-card muted-card"><span class="tool-icon">％</span>
+          <article class="tool-card muted-card"><span class="tool-icon" aria-hidden="true">％</span>
             <h3>{{ 'home.tool.percentage.name' | t }}</h3>
             <p>{{ 'home.tool.percentage.desc' | t }}</p><span class="card-arrow">{{ 'home.tool.comingSoon' | t }}</span></article>
         </div>

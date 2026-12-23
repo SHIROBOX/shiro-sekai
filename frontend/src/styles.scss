@@ -62,13 +62,6 @@ a {
   max-width: 760px;
 }
 
-.eyebrow {
-  color: #3977ee;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1.6px;
-}
-
 h1 {
   font-size: clamp(44px, 7vw, 76px);
   letter-spacing: -4px;
@@ -105,67 +98,10 @@ h1 {
   padding: 35px 0 80px;
 }
 
-.section-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  margin-bottom: 24px;
-}
-
 h2 {
   font-size: 28px;
   letter-spacing: -.8px;
   margin: 8px 0;
-}
-
-.muted {
-  color: #8791a2;
-  font-size: 13px;
-}
-
-.tool-grid {
-  display: grid;
-  grid-template-columns:repeat(3, 1fr);
-  gap: 16px;
-}
-
-.tool-card {
-  display: block;
-  padding: 24px;
-  background: white;
-  border: 1px solid #e8ebf1;
-  border-radius: 14px;
-  min-height: 205px;
-}
-
-.tool-card h3 {
-  margin: 17px 0 8px;
-}
-
-.tool-card p, .content-section p, .content-section li {
-  color: #687487;
-  line-height: 1.7;
-}
-
-.tool-icon {
-  display: inline-grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  background: #edf3ff;
-  color: #245edb;
-  border-radius: 10px;
-  font-weight: 800;
-}
-
-.card-arrow {
-  color: #245edb;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.muted-card {
-  opacity: .75;
 }
 
 footer {
@@ -256,14 +192,6 @@ footer {
   }
   h1 {
     letter-spacing: -2px;
-  }
-  .tool-grid {
-    grid-template-columns:1fr;
-  }
-  .section-heading {
-    align-items: start;
-    flex-direction: column;
-    gap: 8px;
   }
   .tool-page h1 {
     font-size: 40px;
