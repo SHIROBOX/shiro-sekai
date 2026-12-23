@@ -43,8 +43,9 @@ describe('HomePage topbar', () => {
     fixture.detectChanges();
     const home: HTMLElement = fixture.nativeElement;
 
-    expect(home.querySelector('.hero h1')?.textContent).toContain('ทำให้การทำงานประจำวัน');
-    expect(home.querySelector('.hero .lead')?.textContent).toContain('เครื่องมือออนไลน์ฟรี');
+    expect(home.querySelector('.hero app-news-banner .speech-bubble')).toBeTruthy();
+    expect(home.querySelector('.hero app-news-banner .bubble-kicker')?.textContent).toContain('ชิโร่แนะนำ');
+    expect(home.querySelectorAll('.hero app-news-banner .slide-image')).toHaveLength(4);
     expect(home.querySelector('.section-heading h2')?.textContent).toContain('เครื่องมือยอดนิยม');
     expect(home.querySelector('.about h2')?.textContent).toContain('เครื่องมือที่เป็นประโยชน์');
   });

@@ -1,0 +1,45 @@
+<div class="news-slider" role="region" [attr.aria-label]="'home.news.aria' | t">
+  <div class="slide-viewport">
+    <div
+      class="slide-track"
+      [style.transform]="'translateX(-' + position() * 100 + '%)'"
+      [class.no-transition]="!animate()"
+      (transitionend)="onTrackEnd($event)"
+    >
+      @for (slide of trackSlides; track $index) {
+        <img class="slide-image" [src]="newsDir + '/' + slide.image" [alt]="slide.altKey | t" />
+      }
+    </div>
+
+    <a class="speech-bubble" [routerLink]="['/tools', current().toolSlug]">
+      <span class="bubble-kicker">{{ 'home.news.bubbleKicker' | t }}</span>
+      <strong class="bubble-title">{{ featuredTool()?.name || (current().titleKey | t) }}</strong>
+      <span class="bubble-desc">{{ featuredTool()?.description || (current().descKey | t) }}</span>
+      <span class="bubble-arrow">{{ 'home.news.open' | t }} <span aria-hidden="true">→</span></span>
+    </a>
+
+    <img class="show-character" src="character/shiro-sekai-character.png" alt="shiro-chan" />
+
+    <button type="button" class="nav prev" [attr.aria-label]="'home.news.prev' | t" (click)="prev()">
+      <span aria-hidden="true">‹</span>
+    </button>
+    <button type="button" class="nav next" [attr.aria-label]="'home.news.next' | t" (click)="next()">
+      <span aria-hidden="true">›</span>
+    </button>
+  </div>
+
+  <div class="slider-status">
+    <div class="dots">
+      @for (slide of slides; track slide.image; let i = $index) {
+        <button
+          type="button"
+          class="dot"
+          [class.active]="i === activeIndex()"
+          [attr.aria-label]="(slide.titleKey | t) + ' (' + (i + 1) + ')'"
+          (click)="goTo(i)"
+        ></button>
+      }
+    </div>
+    <span class="status-label">{{ 'home.news.status' | t }}</span>
+  </div>
+</div>
