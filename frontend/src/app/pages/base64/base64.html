@@ -1,17 +1,17 @@
 <header class="tool-head">
-  <h1>Base64</h1>
-  <p>แปลงข้อความเป็น Base64 และแปลงกลับ รองรับภาษาไทยและ UTF-8</p>
+  <h1>{{ 'tools.base64.title' | t }}</h1>
+  <p>{{ 'tools.base64.desc' | t }}</p>
 </header>
 
 <div class="row">
-  <div class="seg" role="group" aria-label="ทิศทาง">
-    <button type="button" [attr.aria-pressed]="direction() === 'encode'" (click)="direction.set('encode')">Encode</button>
-    <button type="button" [attr.aria-pressed]="direction() === 'decode'" (click)="direction.set('decode')">Decode</button>
+  <div class="seg" role="group" [attr.aria-label]="'tools.base64.directionAria' | t">
+    <button type="button" [attr.aria-pressed]="direction() === 'encode'" (click)="direction.set('encode')">{{ 'tools.base64.encode' | t }}</button>
+    <button type="button" [attr.aria-pressed]="direction() === 'decode'" (click)="direction.set('decode')">{{ 'tools.base64.decode' | t }}</button>
   </div>
 </div>
 
 <label class="field">
-  <span>Input</span>
+  <span>{{ 'common.input' | t }}</span>
   <textarea spellcheck="false" [ngModel]="input()" (ngModelChange)="input.set($event)"></textarea>
 </label>
 
@@ -20,7 +20,7 @@
 }
 
 <div class="row">
-  <span class="label" style="margin:0">Output</span>
+  <span class="label" style="margin:0">{{ 'common.output' | t }}</span>
   <app-copy-button [text]="result().out" />
 </div>
 <pre class="out">{{ result().out }}</pre>

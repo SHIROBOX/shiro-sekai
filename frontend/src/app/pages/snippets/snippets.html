@@ -1,12 +1,12 @@
 <header class="tool-head">
-  <h1>ที่บันทึกไว้</h1>
-  <p>ผลลัพธ์ที่คุณบันทึกจากเครื่องมือต่าง ๆ เรียงจากใหม่ไปเก่า</p>
+  <h1>{{ 'tools.snippets.title' | t }}</h1>
+  <p>{{ 'tools.snippets.desc' | t }}</p>
 </header>
 
 @if (error()) {
-  <p class="err">โหลดข้อมูลไม่สำเร็จ ตรวจสอบว่า backend ทำงานอยู่</p>
+  <p class="err">{{ 'tools.snippets.loadError' | t }}</p>
 } @else if (loaded() && items().length === 0) {
-  <p class="state">ยังไม่มีรายการ ลองใช้เครื่องมือสักตัวแล้วกด "บันทึกผลลัพธ์"</p>
+  <p class="state">{{ 'tools.snippets.empty' | t }}</p>
 }
 
 @for (item of items(); track item.id) {
@@ -14,11 +14,11 @@
     <div class="head">
       <div>
         <h2>{{ item.title }}</h2>
-        <small>{{ item.toolSlug }} · {{ item.createdAt | date: 'dd/MM/yyyy HH:mm' }}</small>
+        <small>{{ item.toolSlug }} · {{ i18n.formatDate(item.createdAt) }}</small>
       </div>
       <div class="actions">
         <app-copy-button [text]="item.content" />
-        <button type="button" class="btn quiet" (click)="remove(item)">ลบ</button>
+        <button type="button" class="btn quiet" (click)="remove(item)">{{ 'common.delete' | t }}</button>
       </div>
     </div>
     <pre class="out">{{ item.content }}</pre>

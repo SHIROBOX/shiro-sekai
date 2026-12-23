@@ -1,6 +1,5 @@
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { CatalogStore } from './core/catalog.store';
 
 @Component({
   selector: 'app-root',
@@ -8,6 +7,4 @@ import { CatalogStore } from './core/catalog.store';
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
-export class App {
-  protected readonly catalog = inject(CatalogStore);
-}
+export class App {}

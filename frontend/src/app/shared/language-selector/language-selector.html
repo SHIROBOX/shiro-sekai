@@ -1,0 +1,73 @@
+<div class="lang-picker">
+  <button
+    type="button"
+    class="lang-trigger"
+    (click)="toggle()"
+    [attr.aria-expanded]="open()"
+    [attr.aria-label]="('common.chooseLanguage' | t) + ': ' + i18n.currentOption().nativeName"
+    aria-haspopup="listbox"
+  >
+    <!-- Globe icon -->
+    <svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18" />
+      <path d="M12 3c3 3 3 15 0 18" />
+      <path d="M12 3c-3 3-3 15 0 18" />
+    </svg>
+    <span class="lang-code">{{ i18n.current().toUpperCase() }}</span>
+    <svg class="chevron" [class.up]="open()" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  </button>
+
+  @if (open()) {
+    <div class="lang-menu" role="dialog" [attr.aria-label]="'common.chooseLanguage' | t">
+      <div class="lang-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <input
+          #searchInput
+          type="search"
+          [placeholder]="'common.searchLanguage' | t"
+          [attr.aria-label]="'common.searchLanguage' | t"
+          [value]="query()"
+          (input)="query.set($any($event.target).value)"
+        >
+      </div>
+
+      <ul class="lang-list" role="listbox" [attr.aria-label]="'common.chooseLanguage' | t">
+        @for (lang of filtered(); track lang.code) {
+          <li role="option" [attr.aria-selected]="lang.code === i18n.current()">
+            <button
+              type="button"
+              class="lang-option"
+              [class.selected]="lang.code === i18n.current()"
+              (click)="choose(lang.code)"
+            >
+              <span class="lang-names">
+                <span class="lang-native" [attr.lang]="lang.code" [attr.dir]="lang.rtl ? 'rtl' : 'ltr'">
+                  {{ lang.nativeName }}
+                </span>
+                <span class="lang-english">{{ lang.englishName }}</span>
+              </span>
+              <span class="lang-code-badge">{{ lang.code.toUpperCase() }}</span>
+              @if (lang.code === i18n.current()) {
+                <svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m5 13 4 4L19 7" />
+                </svg>
+              }
+            </button>
+          </li>
+        } @empty {
+          <li class="lang-empty">{{ 'common.noLanguageMatch' | t }}</li>
+        }
+      </ul>
+    </div>
+  }
+</div>

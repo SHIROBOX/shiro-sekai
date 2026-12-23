@@ -1,27 +1,27 @@
 <header class="tool-head">
-  <h1>JSON Formatter</h1>
-  <p>วาง JSON เพื่อจัดรูปแบบ ย่อให้เหลือบรรทัดเดียว หรือตรวจว่าถูกต้องหรือไม่</p>
+  <h1>{{ 'tools.jsonFormatter.title' | t }}</h1>
+  <p>{{ 'tools.jsonFormatter.desc' | t }}</p>
 </header>
 
 <label class="field">
-  <span>Input</span>
+  <span>{{ 'common.input' | t }}</span>
   <textarea spellcheck="false" [ngModel]="input()" (ngModelChange)="input.set($event)" placeholder='{"name":"shiro"}'></textarea>
 </label>
 
 <div class="row">
-  <div class="seg" role="group" aria-label="รูปแบบ">
-    <button type="button" [attr.aria-pressed]="mode() === '2'" (click)="mode.set('2')">เยื้อง 2</button>
-    <button type="button" [attr.aria-pressed]="mode() === '4'" (click)="mode.set('4')">เยื้อง 4</button>
-    <button type="button" [attr.aria-pressed]="mode() === 'min'" (click)="mode.set('min')">ย่อ</button>
+  <div class="seg" role="group" [attr.aria-label]="'tools.jsonFormatter.groupAria' | t">
+    <button type="button" [attr.aria-pressed]="mode() === '2'" (click)="mode.set('2')">{{ 'tools.jsonFormatter.indent2' | t }}</button>
+    <button type="button" [attr.aria-pressed]="mode() === '4'" (click)="mode.set('4')">{{ 'tools.jsonFormatter.indent4' | t }}</button>
+    <button type="button" [attr.aria-pressed]="mode() === 'min'" (click)="mode.set('min')">{{ 'tools.jsonFormatter.minify' | t }}</button>
   </div>
   <app-copy-button [text]="result().out" />
 </div>
 
 @if (result().error) {
-  <p class="err" role="alert">JSON ไม่ถูกต้อง: {{ result().error }}</p>
+  <p class="err" role="alert">{{ result().error }}</p>
 }
 
-<span class="label">Output</span>
+<span class="label">{{ 'common.output' | t }}</span>
 <pre class="out">{{ result().out }}</pre>
 
 <app-save-snippet toolSlug="json-formatter" [content]="result().out" />

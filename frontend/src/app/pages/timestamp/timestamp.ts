@@ -1,14 +1,18 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { I18nService } from '../../core/i18n.service';
+import { TranslatePipe } from '../../core/translate.pipe';
 import { CopyButton } from '../../shared/copy-button/copy-button';
 
 @Component({
   selector: 'app-timestamp',
-  imports: [FormsModule, CopyButton],
+  imports: [FormsModule, TranslatePipe, CopyButton],
   templateUrl: './timestamp.html',
   styleUrl: './timestamp.scss'
 })
 export class TimestampTool {
+  private readonly i18n = inject(I18nService);
+
   protected readonly input = signal('');
 
   private readonly date = computed<Date | null>(() => {
@@ -31,10 +35,13 @@ export class TimestampTool {
     const d = this.date();
     if (!d || isNaN(d.getTime())) return [];
     return [
-      { label: 'Unix (วินาที)', value: String(Math.floor(d.getTime() / 1000)) },
-      { label: 'Unix (มิลลิวินาที)', value: String(d.getTime()) },
-      { label: 'ISO 8601 (UTC)', value: d.toISOString() },
-      { label: 'เวลาท้องถิ่น', value: d.toLocaleString('th-TH', { dateStyle: 'full', timeStyle: 'medium' }) }
+      { label: this.i18n.t('tools.timestamp.seconds'), value: String(Math.floor(d.getTime() / 1000)) },
+      { label: this.i18n.t('tools.timestamp.millis'), value: String(d.getTime()) },
+      { label: this.i18n.t('tools.timestamp.iso'), value: d.toISOString() },
+      {
+        label: this.i18n.t('tools.timestamp.local'),
+        value: this.i18n.formatDate(d, { dateStyle: 'full', timeStyle: 'medium' })
+      }
     ];
   });
 

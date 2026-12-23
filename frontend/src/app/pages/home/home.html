@@ -3,7 +3,7 @@
     <div class="full-loading-screen">
       <div class="loader-box">
         <img class="loader-logo" src="logos/shiro-sekai-logo-horizontal.png" alt="SHIRO SEKAI">
-        <div class="loader-progress" role="progressbar" aria-label="กำลังโหลดรายการเครื่องมือ">
+        <div class="loader-progress" role="progressbar" [attr.aria-label]="'home.loadingAria' | t">
           <div class="loader-progress-fill"></div>
         </div>
       </div>
@@ -11,14 +11,12 @@
   }
   @case ('error') {
     <header class="tool-head">
-      <h1>เครื่องมือสำหรับนักพัฒนา</h1>
-      <p>รวมเครื่องมือที่ใช้บ่อยไว้ที่เดียว ทุกอย่างประมวลผลในเบราว์เซอร์ ข้อมูลที่ป้อนจะไม่ถูกส่งไปไหน
-        เว้นแต่คุณกดบันทึก</p>
+      <h1>{{ 'home.fallbackTitle' | t }}</h1>
+      <p>{{ 'home.fallbackLead' | t }}</p>
     </header>
     <div class="state">
-      <p><strong>โหลดรายการเครื่องมือไม่ได้</strong> ตรวจสอบว่า backend รันอยู่ที่พอร์ต 8080 และ PostgreSQL
-        เริ่มทำงานแล้ว</p>
-      <button type="button" class="btn" (click)="catalog.load()">ลองอีกครั้ง</button>
+      <p><strong>{{ 'home.loadFailed' | t }}</strong></p>
+      <button type="button" class="btn" (click)="catalog.load()">{{ 'common.retry' | t }}</button>
     </div>
   }
   @case ('ready') {
@@ -27,33 +25,33 @@
         <a class="brand" routerLink="/">
           <img src="logos/shiro-sekai-primary-logo.png" alt="icon-primary">
         </a>
+        <app-language-selector />
       </header>
       <section class="hero">
-        <p class="eyebrow">ONE PLACE. MANY USEFUL TOOLS.</p>
-        <h1>Make everyday work<br><span>simpler.</span></h1>
-        <p class="lead">Free online tools for developers, creators and everyday tasks.</p>
-        <a class="primary-link" routerLink="/en/tools/json-formatter">Try JSON Formatter <span>→</span></a>
+        <p class="eyebrow">{{ 'home.eyebrow' | t }}</p>
+        <h1>{{ 'home.heroLine1' | t }}<br><span>{{ 'home.heroLine2' | t }}</span></h1>
+        <p class="lead">{{ 'home.lead' | t }}</p>
+        <a class="primary-link" routerLink="/tools/json-formatter">{{ 'home.tryJson' | t }} <span>→</span></a>
       </section>
       <section id="tools" class="section">
         <div class="section-heading">
-          <div><p class="eyebrow">GET STARTED</p>
-            <h2>Popular tools</h2></div>
-          <span class="muted">More tools coming soon</span></div>
+          <div><p class="eyebrow">{{ 'home.getStarted' | t }}</p>
+            <h2>{{ 'home.popularTools' | t }}</h2></div>
+          <span class="muted">{{ 'home.moreSoon' | t }}</span></div>
         <div class="tool-grid">
-          <a class="tool-card" routerLink="/en/tools/json-formatter"><span class="tool-icon"></span>
-            <h3>JSON Formatter</h3>
-            <p>Format and validate JSON data in your browser.</p><span class="card-arrow">Open tool →</span></a>
+          <a class="tool-card" routerLink="/tools/json-formatter"><span class="tool-icon"></span>
+            <h3>{{ 'home.tool.jsonFormatter.name' | t }}</h3>
+            <p>{{ 'home.tool.jsonFormatter.desc' | t }}</p><span class="card-arrow">{{ 'home.tool.open' | t }}</span></a>
           <article class="tool-card muted-card"><span class="tool-icon">Aa</span>
-            <h3>Word Counter</h3>
-            <p>Count words and characters in text.</p><span class="card-arrow">Coming soon</span></article>
+            <h3>{{ 'home.tool.wordCounter.name' | t }}</h3>
+            <p>{{ 'home.tool.wordCounter.desc' | t }}</p><span class="card-arrow">{{ 'home.tool.comingSoon' | t }}</span></article>
           <article class="tool-card muted-card"><span class="tool-icon">％</span>
-            <h3>Percentage Calculator</h3>
-            <p>Calculate percentages quickly and easily.</p><span class="card-arrow">Coming soon</span></article>
+            <h3>{{ 'home.tool.percentage.name' | t }}</h3>
+            <p>{{ 'home.tool.percentage.desc' | t }}</p><span class="card-arrow">{{ 'home.tool.comingSoon' | t }}</span></article>
         </div>
       </section>
-      <section id="about" class="about"><h2>Useful tools, without the hassle.</h2>
-        <p>Shiro Sekai is being built to make everyday digital tasks faster. Browser-based tools process your input
-          locally whenever possible.</p></section>
+      <section id="about" class="about"><h2>{{ 'home.aboutTitle' | t }}</h2>
+        <p>{{ 'home.aboutText' | t }}</p></section>
       <footer>©2027 SHIRO SEKAI</footer>
     </main>
   }

@@ -1,5 +1,7 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { I18nService } from '../../core/i18n.service';
+import { TranslatePipe } from '../../core/translate.pipe';
 import { CopyButton } from '../../shared/copy-button/copy-button';
 import { SaveSnippet } from '../../shared/save-snippet/save-snippet';
 
@@ -18,11 +20,13 @@ function decode(text: string): string {
 
 @Component({
   selector: 'app-base64',
-  imports: [FormsModule, CopyButton, SaveSnippet],
+  imports: [FormsModule, TranslatePipe, CopyButton, SaveSnippet],
   templateUrl: './base64.html',
   styleUrl: './base64.scss'
 })
 export class Base64Tool {
+  private readonly i18n = inject(I18nService);
+
   protected readonly input = signal('');
   protected readonly direction = signal<'encode' | 'decode'>('encode');
 
@@ -32,7 +36,7 @@ export class Base64Tool {
     try {
       return { out: this.direction() === 'encode' ? encode(text) : decode(text), error: '' };
     } catch {
-      return { out: '', error: 'ข้อมูลไม่ใช่ Base64 ที่ถูกต้อง หรือไม่ใช่ข้อความ UTF-8' };
+      return { out: '', error: this.i18n.t('tools.base64.invalid') };
     }
   });
 }

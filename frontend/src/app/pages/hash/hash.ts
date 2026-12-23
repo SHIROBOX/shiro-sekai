@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { TranslatePipe } from '../../core/translate.pipe';
 import { CopyButton } from '../../shared/copy-button/copy-button';
 import { SaveSnippet } from '../../shared/save-snippet/save-snippet';
 
@@ -7,7 +8,7 @@ type Algo = 'SHA-1' | 'SHA-256' | 'SHA-384' | 'SHA-512';
 
 @Component({
   selector: 'app-hash',
-  imports: [FormsModule, CopyButton, SaveSnippet],
+  imports: [FormsModule, TranslatePipe, CopyButton, SaveSnippet],
   templateUrl: './hash.html',
   styleUrl: './hash.scss'
 })

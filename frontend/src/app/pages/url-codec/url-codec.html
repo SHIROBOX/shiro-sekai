@@ -1,17 +1,17 @@
 <header class="tool-head">
-  <h1>URL Encode / Decode</h1>
-  <p>เข้ารหัสข้อความให้ใช้ใน query string ได้อย่างปลอดภัย หรือถอดรหัสกลับ</p>
+  <h1>{{ 'tools.urlCodec.title' | t }}</h1>
+  <p>{{ 'tools.urlCodec.desc' | t }}</p>
 </header>
 
 <div class="row">
-  <div class="seg" role="group" aria-label="ทิศทาง">
-    <button type="button" [attr.aria-pressed]="direction() === 'encode'" (click)="direction.set('encode')">Encode</button>
-    <button type="button" [attr.aria-pressed]="direction() === 'decode'" (click)="direction.set('decode')">Decode</button>
+  <div class="seg" role="group" [attr.aria-label]="'tools.urlCodec.directionAria' | t">
+    <button type="button" [attr.aria-pressed]="direction() === 'encode'" (click)="direction.set('encode')">{{ 'tools.urlCodec.encode' | t }}</button>
+    <button type="button" [attr.aria-pressed]="direction() === 'decode'" (click)="direction.set('decode')">{{ 'tools.urlCodec.decode' | t }}</button>
   </div>
 </div>
 
 <label class="field">
-  <span>Input</span>
+  <span>{{ 'common.input' | t }}</span>
   <textarea spellcheck="false" [ngModel]="input()" (ngModelChange)="input.set($event)"></textarea>
 </label>
 
@@ -20,7 +20,7 @@
 }
 
 <div class="row">
-  <span class="label" style="margin:0">Output</span>
+  <span class="label" style="margin:0">{{ 'common.output' | t }}</span>
   <app-copy-button [text]="result().out" />
 </div>
 <pre class="out">{{ result().out }}</pre>

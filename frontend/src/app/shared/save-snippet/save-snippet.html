@@ -1,7 +1,7 @@
 <div class="row">
-  <input type="text" class="title" maxlength="120" placeholder="ตั้งชื่อก่อนบันทึก (ไม่บังคับ)"
-         aria-label="ชื่อที่จะบันทึก" [ngModel]="title()" (ngModelChange)="title.set($event)">
-  <button type="button" class="btn" [disabled]="!content() || busy()" (click)="save()">บันทึกผลลัพธ์</button>
+  <input type="text" class="title" maxlength="120" [placeholder]="'common.saveTitlePlaceholder' | t"
+         [attr.aria-label]="'common.saveTitleAria' | t" [ngModel]="title()" (ngModelChange)="title.set($event)">
+  <button type="button" class="btn" [disabled]="!content() || busy()" (click)="save()">{{ 'common.saveResult' | t }}</button>
   @if (message()) {
     <span role="status">{{ message() }}</span>
   }

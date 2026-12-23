@@ -1,13 +1,16 @@
 import { Component, input, signal } from '@angular/core';
+import { TranslatePipe } from '../../core/translate.pipe';
 
 @Component({
   selector: 'app-copy-button',
+  imports: [TranslatePipe],
   templateUrl: './copy-button.html',
   styleUrl: './copy-button.scss'
 })
 export class CopyButton {
+  /** Translation key for the button label. */
   readonly text = input.required<string>();
-  readonly label = input('คัดลอก');
+  readonly label = input('common.copy');
   protected readonly done = signal(false);
 
   async copy() {

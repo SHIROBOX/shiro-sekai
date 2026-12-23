@@ -1,11 +1,12 @@
 import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { TranslatePipe } from '../../core/translate.pipe';
 import { CopyButton } from '../../shared/copy-button/copy-button';
 import { SaveSnippet } from '../../shared/save-snippet/save-snippet';
 
 @Component({
   selector: 'app-uuid',
-  imports: [FormsModule, CopyButton, SaveSnippet],
+  imports: [FormsModule, TranslatePipe, CopyButton, SaveSnippet],
   templateUrl: './uuid.html',
   styleUrl: './uuid.scss'
 })

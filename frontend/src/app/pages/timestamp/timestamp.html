@@ -1,18 +1,18 @@
 <header class="tool-head">
-  <h1>Timestamp Converter</h1>
-  <p>ใส่ Unix timestamp (วินาทีหรือมิลลิวินาที) หรือวันเวลา เช่น 2026-12-21 14:30 แล้วดูผลทุกรูปแบบ</p>
+  <h1>{{ 'tools.timestamp.title' | t }}</h1>
+  <p>{{ 'tools.timestamp.desc' | t }}</p>
 </header>
 
 <div class="row">
   <label class="field" style="flex:1; min-width:16rem">
-    <span>Input</span>
-    <input type="text" [ngModel]="input()" (ngModelChange)="input.set($event)" placeholder="1766300000 หรือ 2026-12-21T14:30:00+07:00">
+    <span>{{ 'common.input' | t }}</span>
+    <input type="text" [ngModel]="input()" (ngModelChange)="input.set($event)" placeholder="1766300000 / 2026-12-21T14:30:00+07:00">
   </label>
-  <button type="button" class="btn quiet" style="align-self:end" (click)="useNow()">ใช้เวลาตอนนี้</button>
+  <button type="button" class="btn quiet" style="align-self:end" (click)="useNow()">{{ 'tools.timestamp.useNow' | t }}</button>
 </div>
 
 @if (error()) {
-  <p class="err" role="alert">อ่านค่าไม่ได้ ลองใส่เป็นตัวเลข timestamp หรือรูปแบบ YYYY-MM-DD HH:mm</p>
+  <p class="err" role="alert">{{ 'tools.timestamp.parseError' | t }}</p>
 }
 
 @if (rows().length) {

@@ -1,10 +1,10 @@
 <header class="tool-head">
-  <h1>Hash Generator</h1>
-  <p>สร้างค่า hash จากข้อความ ผ่าน Web Crypto API ในเบราว์เซอร์</p>
+  <h1>{{ 'tools.hash.title' | t }}</h1>
+  <p>{{ 'tools.hash.desc' | t }}</p>
 </header>
 
 <div class="row">
-  <div class="seg" role="group" aria-label="อัลกอริทึม">
+  <div class="seg" role="group" [attr.aria-label]="'tools.hash.algoAria' | t">
     @for (a of algos; track a) {
       <button type="button" [attr.aria-pressed]="algo() === a" (click)="setAlgo(a)">{{ a }}</button>
     }
@@ -12,12 +12,12 @@
 </div>
 
 <label class="field">
-  <span>Input</span>
+  <span>{{ 'common.input' | t }}</span>
   <textarea spellcheck="false" [ngModel]="input()" (ngModelChange)="setInput($event)"></textarea>
 </label>
 
 <div class="row">
-  <span class="label" style="margin:0">Hex digest</span>
+  <span class="label" style="margin:0">{{ 'tools.hash.hexDigest' | t }}</span>
   <app-copy-button [text]="out()" />
 </div>
 <pre class="out">{{ out() }}</pre>
