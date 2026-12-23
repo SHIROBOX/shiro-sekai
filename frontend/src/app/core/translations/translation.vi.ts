@@ -40,8 +40,6 @@ export const vi: TranslationDict = {
   'home.tool.percentage.desc': 'Tính phần trăm nhanh chóng và dễ dàng.',
   'home.tool.open': 'Mở công cụ →',
   'home.tool.comingSoon': 'Sắp ra mắt',
-  'home.aboutTitle': 'Công cụ hữu ích, không rắc rối.',
-  'home.aboutText': 'Shiro Sekai được xây dựng để tăng tốc các tác vụ số hằng ngày. Các công cụ xử lý dữ liệu cục bộ trên trình duyệt khi có thể.',
 
   'tools.jsonFormatter.title': 'JSON Formatter',
   'tools.jsonFormatter.desc': 'Dán JSON để định dạng, nén hoặc kiểm tra tính hợp lệ.',

@@ -40,8 +40,6 @@ export const my: TranslationDict = {
   'home.tool.percentage.desc': 'ရာခိုင်နှုန်းကို မြန်မြန်လွယ်လွယ် တွက်ချက်ပါ။',
   'home.tool.open': 'ကိရိယာဖွင့်ပါ →',
   'home.tool.comingSoon': 'မကြာမီ ထွက်ရှိမည်',
-  'home.aboutTitle': 'အသုံးဝင်သော ကိရိယာများ၊ အခက်အခဲမရှိဘဲ။',
-  'home.aboutText': 'Shiro Sekai ကို နေ့စဉ် ဒစ်ဂျစ်တယ်လုပ်ငန်းများ ပိုမိုမြန်ဆန်စေရန် တည်ဆောက်လျက်ရှိပါသည်။ ဘရောင်ဇာအခြေခံ ကိရိယာများက ဖြစ်နိုင်သမျှ ဒေတာကို စက်တွင်း၌သာ လုပ်ဆောင်ပါသည်။',
 
   'tools.jsonFormatter.title': 'JSON Formatter',
   'tools.jsonFormatter.desc': 'ဖော်မတ်ချုပ်၊ ကျုံ့ရန် သို့မဟုတ် မှန်ကန်မှု စစ်ဆေးရန် JSON ကို ထည့်ပါ။',

@@ -40,8 +40,6 @@ export const pt: TranslationDict = {
   'home.tool.percentage.desc': 'Calcule porcentagens de forma rápida e fácil.',
   'home.tool.open': 'Abrir ferramenta →',
   'home.tool.comingSoon': 'Em breve',
-  'home.aboutTitle': 'Ferramentas úteis, sem complicação.',
-  'home.aboutText': 'O Shiro Sekai foi criado para acelerar tarefas digitais cotidianas. As ferramentas processam sua entrada localmente no navegador sempre que possível.',
 
   'tools.jsonFormatter.title': 'JSON Formatter',
   'tools.jsonFormatter.desc': 'Cole JSON para formatar, minificar ou verificar se é válido.',

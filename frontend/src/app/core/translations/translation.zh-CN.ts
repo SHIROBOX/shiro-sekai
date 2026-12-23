@@ -40,8 +40,6 @@ export const zhCN: TranslationDict = {
   'home.tool.percentage.desc': '快速轻松地计算百分比。',
   'home.tool.open': '打开工具 →',
   'home.tool.comingSoon': '即将推出',
-  'home.aboutTitle': '实用工具，毫无负担。',
-  'home.aboutText': 'Shiro Sekai 致力于让日常数字任务更快。基于浏览器的工具会尽可能在本地处理您的输入。',
 
   'tools.jsonFormatter.title': 'JSON Formatter',
   'tools.jsonFormatter.desc': '粘贴 JSON 以格式化、压缩或校验是否有效。',

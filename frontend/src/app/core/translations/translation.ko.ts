@@ -40,8 +40,6 @@ export const ko: TranslationDict = {
   'home.tool.percentage.desc': '백분율을 빠르고 쉽게 계산합니다.',
   'home.tool.open': '도구 열기 →',
   'home.tool.comingSoon': '곧 출시',
-  'home.aboutTitle': '번거로움 없는 유용한 도구.',
-  'home.aboutText': 'Shiro Sekai는 일상적인 디지털 작업을 더 빠르게 하기 위해 만들어졌습니다. 가능한 한 브라우저에서 로컬로 처리합니다.',
 
   'tools.jsonFormatter.title': 'JSON Formatter',
   'tools.jsonFormatter.desc': 'JSON을 붙여 넣어 포맷, 압축 또는 유효성 검사를 합니다.',

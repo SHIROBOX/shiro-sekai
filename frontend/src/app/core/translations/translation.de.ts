@@ -40,8 +40,6 @@ export const de: TranslationDict = {
   'home.tool.percentage.desc': 'Prozentsätze schnell und einfach berechnen.',
   'home.tool.open': 'Tool öffnen →',
   'home.tool.comingSoon': 'Demnächst',
-  'home.aboutTitle': 'Nützliche Tools, ohne Aufwand.',
-  'home.aboutText': 'Shiro Sekai macht alltägliche digitale Aufgaben schneller. Browserbasierte Tools verarbeiten Ihre Eingaben nach Möglichkeit lokal.',
 
   'tools.jsonFormatter.title': 'JSON Formatter',
   'tools.jsonFormatter.desc': 'JSON einfügen zum Formatieren, Minimieren oder Prüfen.',

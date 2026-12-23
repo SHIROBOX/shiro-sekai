@@ -40,8 +40,6 @@ export const hi: TranslationDict = {
   'home.tool.percentage.desc': 'प्रतिशत जल्दी और आसानी से निकालें।',
   'home.tool.open': 'टूल खोलें →',
   'home.tool.comingSoon': 'जल्द आ रहा है',
-  'home.aboutTitle': 'उपयोगी टूल, बिना झंझट के।',
-  'home.aboutText': 'Shiro Sekai को रोज़मर्रा के डिजिटल काम तेज़ बनाने के लिए बनाया जा रहा है। ब्राउज़र-आधारित टूल संभव होने पर आपका इनपुट स्थानीय रूप से संसाधित करते हैं।',
 
   'tools.jsonFormatter.title': 'JSON Formatter',
   'tools.jsonFormatter.desc': 'फ़ॉर्मैट करने, मिनिमाइज़ करने या मान्यता जाँचने के लिए JSON पेस्ट करें।',

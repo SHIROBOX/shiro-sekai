@@ -40,8 +40,6 @@ export const lo: TranslationDict = {
   'home.tool.percentage.desc': 'ຄຳນວນເປີເຊັນໄດ້ໄວ ແລະ ງ່າຍ.',
   'home.tool.open': 'ເປີດເຄື່ອງມື →',
   'home.tool.comingSoon': 'ໄວໆນີ້',
-  'home.aboutTitle': 'ເຄື່ອງມືທີ່ເປັນປະໂຫຍດ ບໍ່ມີຄວາມຍຸ່ງຍາກ.',
-  'home.aboutText': 'Shiro Sekai ກຳລັງຖືກພັດທະນາເພື່ອໃຫ້ວຽກງານດິຈິຕອນປະຈຳວັນໄວຂຶ້ນ ເຄື່ອງມືທີ່ເຮັດວຽກໃນເບຣາວເຊີຈະປະມວນຜົນຂໍ້ມູນໃນເຄື່ອງຂອງທ່ານເມື່ອເປັນໄປໄດ້.',
 
   'tools.jsonFormatter.title': 'JSON Formatter',
   'tools.jsonFormatter.desc': 'ວາງ JSON ເພື່ອຈັດຮູບແບບ ຍໍ້ໃຫ້ເຫຼືອບັນທັດດຽວ ຫຼື ກວດສອບວ່າຖືກຕ້ອງຫຼືບໍ່',

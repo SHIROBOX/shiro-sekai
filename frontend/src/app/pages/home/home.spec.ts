@@ -47,6 +47,6 @@ describe('HomePage topbar', () => {
     expect(home.querySelector('.hero app-news-banner .bubble-kicker')?.textContent).toContain('ชิโร่แนะนำ');
     expect(home.querySelectorAll('.hero app-news-banner .slide-image')).toHaveLength(4);
     expect(home.querySelector('.section-heading h2')?.textContent).toContain('เครื่องมือยอดนิยม');
-    expect(home.querySelector('.about h2')?.textContent).toContain('เครื่องมือที่เป็นประโยชน์');
+    expect(home.querySelector('.about')).toBeNull();
   });
 });

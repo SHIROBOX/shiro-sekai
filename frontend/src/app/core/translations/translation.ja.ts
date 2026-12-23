@@ -57,8 +57,6 @@ export const ja: TranslationDict = {
   'home.tool.percentage.desc': '割合をすばやく計算します。',
   'home.tool.open': 'ツールを開く →',
   'home.tool.comingSoon': '近日公開',
-  'home.aboutTitle': '手間なく使える便利なツール。',
-  'home.aboutText': 'Shiro Sekai は日々のデジタル作業を速くするために作られています。可能な限りブラウザ内でローカルに処理します。',
 
   'tools.jsonFormatter.title': 'JSON Formatter',
   'tools.jsonFormatter.desc': 'JSON を貼り付けて整形・圧縮・構文チェックができます。',

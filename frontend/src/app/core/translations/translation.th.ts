@@ -57,8 +57,6 @@ export const th: TranslationDict = {
   'home.tool.percentage.desc': 'คำนวณเปอร์เซ็นต์ได้เร็วและง่าย',
   'home.tool.open': 'เปิดเครื่องมือ →',
   'home.tool.comingSoon': 'เร็ว ๆ นี้',
-  'home.aboutTitle': 'เครื่องมือที่เป็นประโยชน์ ไม่มีเรื่องยุ่งยาก',
-  'home.aboutText': 'Shiro Sekai กำลังพัฒนาขึ้นเพื่อให้งานดิจิทัลในชีวิตประจำวันเร็วขึ้น เครื่องมือที่ทำงานในเบราว์เซอร์จะประมวลผลข้อมูลบนเครื่องคุณเองเมื่อเป็นไปได้',
 
   'tools.jsonFormatter.title': 'JSON Formatter',
   'tools.jsonFormatter.desc': 'วาง JSON เพื่อจัดรูปแบบ ย่อให้เหลือบรรทัดเดียว หรือตรวจว่าถูกต้องหรือไม่',

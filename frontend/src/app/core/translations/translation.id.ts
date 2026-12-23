@@ -40,8 +40,6 @@ export const id: TranslationDict = {
   'home.tool.percentage.desc': 'Hitung persentase dengan cepat dan mudah.',
   'home.tool.open': 'Buka alat →',
   'home.tool.comingSoon': 'Segera hadir',
-  'home.aboutTitle': 'Alat berguna, tanpa ribet.',
-  'home.aboutText': 'Shiro Sekai dibangun untuk mempercepat tugas digital sehari-hari. Alat berbasis browser memproses masukan Anda secara lokal bila memungkinkan.',
 
   'tools.jsonFormatter.title': 'JSON Formatter',
   'tools.jsonFormatter.desc': 'Tempel JSON untuk memformat, memperkecil, atau memeriksa keabsahannya.',

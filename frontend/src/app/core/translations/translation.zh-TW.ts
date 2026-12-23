@@ -40,8 +40,6 @@ export const zhTW: TranslationDict = {
   'home.tool.percentage.desc': '快速輕鬆地計算百分比。',
   'home.tool.open': '開啟工具 →',
   'home.tool.comingSoon': '即將推出',
-  'home.aboutTitle': '實用工具，毫無負擔。',
-  'home.aboutText': 'Shiro Sekai 致力於讓日常數位任務更快速。瀏覽器工具會盡可能在本機處理您的輸入。',
 
   'tools.jsonFormatter.title': 'JSON Formatter',
   'tools.jsonFormatter.desc': '貼上 JSON 以格式化、壓縮或檢查是否有效。',
