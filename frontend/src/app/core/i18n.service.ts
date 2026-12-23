@@ -20,7 +20,7 @@ const STORAGE_KEY = 'shiro-sekai-lang';
  * offer every language without shipping a hardcoded label table.
  */
 const LANGUAGE_CODES = [
-  'aa', 'ab', 'ae', 'af', 'ak', 'am', 'an', 'ar', 'as', 'av', 'ay', 'az',
+  'aa', 'ab', 'ae', 'af', 'ak', 'am', 'an', 'as', 'av', 'ay', 'az',
   'ba', 'be', 'bg', 'bh', 'bi', 'bm', 'bn', 'bo', 'br', 'bs', 'ca', 'ce',
   'ch', 'co', 'cr', 'cs', 'cu', 'cv', 'cy', 'da', 'de', 'dv', 'dz', 'ee',
   'el', 'en', 'eo', 'es', 'et', 'eu', 'fa', 'ff', 'fi', 'fj', 'fo', 'fr',
@@ -39,15 +39,15 @@ const LANGUAGE_CODES = [
 ];
 
 const RTL_CODES = new Set([
-  'ar', 'dv', 'fa', 'he', 'ks', 'ps', 'sd', 'ug', 'ur', 'yi'
+  'dv', 'fa', 'he', 'ks', 'ps', 'sd', 'ug', 'ur', 'yi'
 ]);
 
 /**
- * Top 10 most spoken languages in the world (ranks 1-10),
- * followed by the additionally requested Thai, Lao, Burmese and Japanese (11-14).
+ * Top most spoken languages in the world,
+ * followed by the additionally requested Thai, Lao, Burmese and Japanese.
  */
 const TOP_LANGUAGE_CODES = [
-  'en', 'zh-CN', 'hi', 'es', 'ar', 'fr', 'bn', 'pt', 'ru', 'id',
+  'en', 'zh-CN', 'hi', 'es', 'fr', 'bn', 'pt', 'ru', 'id',
   'th', 'lo', 'my', 'ja'
 ];
 
@@ -83,7 +83,7 @@ function interpolate(text: string, params?: TranslationParams): string {
   );
 }
 
-/** Only the 14 languages offered in the dropdown are auto-detected from the device locale. */
+/** Only the 13 featured languages are auto-detected from the device locale. */
 const FEATURED_CODES = new Map(TOP_LANGUAGE_CODES.map(code => [code.toLowerCase(), code]));
 
 function readStoredLanguage(): string | null {

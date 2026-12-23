@@ -23,13 +23,14 @@ describe('I18nService', () => {
     expect(languages.length).toBeGreaterThan(180);
     expect(languages.find(l => l.code === 'th')?.nativeName).toBe('ไทย');
     expect(languages.find(l => l.code === 'ja')?.nativeName).toBe('日本語');
-    expect(languages.find(l => l.code === 'ar')?.rtl).toBe(true);
+    expect(languages.find(l => l.code === 'fa')?.rtl).toBe(true);
     expect(languages.find(l => l.code === 'en')?.rtl).toBe(false);
+    expect(languages.find(l => l.code === 'ar')).toBeUndefined();
   });
 
-  it('ranks the top 10 languages plus Thai, Lao, Burmese and Japanese', () => {
+  it('ranks the featured languages with Thai, Lao, Burmese and Japanese', () => {
     expect(i18n.topLanguages().map(l => l.code)).toEqual([
-      'en', 'zh-CN', 'hi', 'es', 'ar', 'fr', 'bn', 'pt', 'ru', 'id',
+      'en', 'zh-CN', 'hi', 'es', 'fr', 'bn', 'pt', 'ru', 'id',
       'th', 'lo', 'my', 'ja'
     ]);
     i18n.setLanguage('hi');
@@ -47,15 +48,15 @@ describe('I18nService', () => {
   });
 
   it('switches language, updates document lang/dir and persists choice', () => {
-    i18n.setLanguage('ar');
-    expect(i18n.current()).toBe('ar');
-    expect(document.documentElement.lang).toBe('ar');
+    i18n.setLanguage('fa');
+    expect(i18n.current()).toBe('fa');
+    expect(document.documentElement.lang).toBe('fa');
     expect(document.documentElement.dir).toBe('rtl');
-    expect(localStorage.getItem('shiro-sekai-lang')).toBe('ar');
-    expect(i18n.t('common.copy')).toBe('نسخ');
+    expect(localStorage.getItem('shiro-sekai-lang')).toBe('fa');
 
     i18n.setLanguage('ja');
     expect(document.documentElement.dir).toBe('ltr');
+    expect(localStorage.getItem('shiro-sekai-lang')).toBe('ja');
     expect(i18n.t('common.copy')).toBe('コピー');
   });
 
@@ -98,7 +99,7 @@ describe('first-visit device locale detection', () => {
     TestBed.configureTestingModule({});
   });
 
-  it('selects the matching one of the 14 languages and remembers it', () => {
+  it('selects the matching one of the featured languages and remembers it', () => {
     stubLocale(['ja-JP', 'en-US']);
     const i18n = TestBed.inject(I18nService);
     expect(i18n.current()).toBe('ja');
@@ -123,7 +124,7 @@ describe('first-visit device locale detection', () => {
     }
   });
 
-  it('falls back to English when the device locale is outside the 14 languages', () => {
+  it('falls back to English when the device locale is outside the featured languages', () => {
     stubLocale(['sw-KE', 'ko-KR']);
     const i18n = TestBed.inject(I18nService);
     expect(i18n.current()).toBe('en');
