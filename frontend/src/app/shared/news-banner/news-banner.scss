@@ -27,7 +27,7 @@
   background: var(--ss-primary);
   color: var(--ss-white, #fff);
   box-shadow: 3px 3px 0 var(--ss-dark);
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'JetBrains Mono', Sarabun, ui-monospace, monospace;
   font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.14em;
@@ -325,7 +325,7 @@
 }
 
 .status-label {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'JetBrains Mono', Sarabun, ui-monospace, monospace;
   font-size: 10px;
   font-weight: 900;
   letter-spacing: 0.12em;
