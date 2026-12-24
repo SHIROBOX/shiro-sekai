@@ -2,7 +2,9 @@
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: var(--paper);
+  background:
+    radial-gradient(rgba(30, 34, 41, 0.1) 1.2px, transparent 1.4px) 0 0 / 12px 12px,
+    var(--ss-white, #fff);
   display: grid;
   place-items: center;
 }
@@ -11,13 +13,18 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.5rem;
+  gap: 0.55rem;
+  padding: 26px 34px 30px;
+  border: 3px solid var(--ss-dark);
+  border-radius: 14px 14px 14px 4px;
+  background: var(--ss-white, #fff);
+  box-shadow: 7px 7px 0 var(--ss-dark);
   animation: fadeIn 0.3s ease-out;
 }
 
 .loader-logo {
   display: block;
-  width: min(420px, 80vw);
+  width: min(360px, 72vw);
   height: auto;
   animation: logoPulse 1.6s ease-in-out infinite;
 }
@@ -25,20 +32,24 @@
 .loader-progress {
   position: relative;
   overflow: hidden;
-  width: min(320px, 72vw);
-  height: 8px;
-  border-radius: 999px;
-  background: rgba(46, 139, 87, 0.14);
-  box-shadow: inset 0 0 0 1px rgba(46, 139, 87, 0.22);
+  width: min(300px, 68vw);
+  height: 16px;
+  border: 3px solid var(--ss-dark);
+  border-radius: 6px 6px 6px 2px;
+  background:
+    repeating-linear-gradient(-45deg, rgba(30, 34, 41, 0.1) 0 4px, transparent 4px 8px),
+    var(--ss-white, #fff);
+  box-shadow: 3px 3px 0 var(--ss-dark);
 }
 
 .loader-progress-fill {
   position: absolute;
   inset: 0 auto 0 0;
   width: 40%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--ss-mint, #88D49E), var(--ss-primary, #2E8B57));
-  box-shadow: 0 0 12px rgba(46, 139, 87, 0.35);
+  border-right: 3px solid var(--ss-dark);
+  background:
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.28) 0 6px, transparent 6px 12px),
+    var(--ss-primary, #2E8B57);
   animation: progressSlide 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 
@@ -63,11 +74,11 @@
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(4px) rotate(-1deg);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) rotate(-1deg);
   }
 }
 
