@@ -1,27 +1,116 @@
-<header class="tool-head">
-  <h1>{{ 'tools.jsonFormatter.title' | t }}</h1>
-  <p>{{ 'tools.jsonFormatter.desc' | t }}</p>
-</header>
+<main class="page-shell">
+  <header class="topbar">
+    <a class="brand" routerLink="/">
+      <img src="logos/shiro-sekai-logo-horizontal-v2.png" alt="icon-primary">
+    </a>
+    <app-language-selector />
+  </header>
 
-<label class="field">
-  <span>{{ 'common.input' | t }}</span>
-  <textarea spellcheck="false" [ngModel]="input()" (ngModelChange)="input.set($event)" placeholder='{"name":"shiro"}'></textarea>
-</label>
+  <header class="tool-head">
+    <h1>{{ 'tools.jsonFormatter.title' | t }}</h1>
+    <p>{{ 'tools.jsonFormatter.desc' | t }}</p>
+  </header>
 
-<div class="row">
-  <div class="seg" role="group" [attr.aria-label]="'tools.jsonFormatter.groupAria' | t">
-    <button type="button" [attr.aria-pressed]="mode() === '2'" (click)="mode.set('2')">{{ 'tools.jsonFormatter.indent2' | t }}</button>
-    <button type="button" [attr.aria-pressed]="mode() === '4'" (click)="mode.set('4')">{{ 'tools.jsonFormatter.indent4' | t }}</button>
-    <button type="button" [attr.aria-pressed]="mode() === 'min'" (click)="mode.set('min')">{{ 'tools.jsonFormatter.minify' | t }}</button>
+  <div class="formatter-layout">
+    <!-- Toolbar / Action Buttons -->
+    <div class="formatter-toolbar">
+      <div class="toolbar-group">
+        <label class="btn-action upload-btn">
+          <input type="file" accept=".json,.txt" (change)="uploadData($event)" hidden />
+          📁 Upload Data
+        </label>
+        <button type="button" class="btn-action" (click)="validateJson()">
+          ✓ Validate
+        </button>
+        <select class="select-space" [ngModel]="indentMode()" (ngModelChange)="indentMode.set($event)">
+          <option value="2">2 Tab Space</option>
+          <option value="4">4 Tab Space</option>
+        </select>
+      </div>
+
+      <div class="toolbar-group center-actions">
+        <button type="button" class="btn-primary-action" (click)="formatJson()">
+          Format / Beautify
+        </button>
+        <button type="button" class="btn-primary-action" (click)="minifyJson()">
+          Minify / Compact
+        </button>
+      </div>
+
+      <div class="toolbar-group dropdown-group">
+        <div class="dropdown-wrapper">
+          <button type="button" class="btn-action dropdown-toggle">
+            Convert JSON to ▾
+          </button>
+          <div class="dropdown-menu">
+            <button type="button" (click)="downloadFile(xmlResult(), 'converted.xml', 'application/xml')">XML (.xml)</button>
+            <button type="button" (click)="downloadFile(csvResult(), 'converted.csv', 'text/csv')">CSV (.csv)</button>
+            <button type="button" (click)="downloadFile(yamlResult(), 'converted.yaml', 'text/yaml')">YAML (.yaml)</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn-action" (click)="downloadFile(formattedResult().out || input(), 'formatted.json', 'application/json')">
+          ⬇ Download
+        </button>
+        <button type="button" class="btn-action sample-btn" (click)="loadSample()">
+          Sample
+        </button>
+      </div>
+    </div>
+
+    @if (validationStatus()) {
+      <div class="status-alert" [class.success]="validationStatus()?.valid" [class.error]="!validationStatus()?.valid">
+        {{ validationStatus()?.message }}
+      </div>
+    }
+
+    <!-- Editors Container with Line Numbers -->
+    <div class="editors-grid">
+      <!-- Input Section with Line Numbers -->
+      <div class="editor-pane">
+        <div class="pane-header">
+          <span>{{ 'common.input' | t }}</span>
+          <span class="line-col-info">Lines: {{ inputLines().length }}</span>
+        </div>
+        <div class="editor-container">
+          <div class="line-numbers" aria-hidden="true">
+            @for (ln of lineNumbers(); track ln) {
+              <span>{{ ln }}</span>
+            }
+          </div>
+          <textarea
+            class="code-textarea"
+            spellcheck="false"
+            [ngModel]="input()"
+            (ngModelChange)="input.set($event)"
+            placeholder="Paste or type JSON here..."
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Output Section with Line Numbers -->
+      <div class="editor-pane">
+        <div class="pane-header">
+          <span>{{ 'common.output' | t }}</span>
+          <div class="pane-actions">
+            <app-copy-button [text]="formattedResult().out || input()" />
+          </div>
+        </div>
+        <div class="editor-container output-container">
+          <div class="line-numbers" aria-hidden="true">
+            @for (ln of lineNumbers(); track ln) {
+              <span>{{ ln }}</span>
+            }
+          </div>
+          <pre class="code-output"><code>{{ formattedResult().out || input() }}</code></pre>
+        </div>
+      </div>
+    </div>
   </div>
-  <app-copy-button [text]="result().out" />
-</div>
 
-@if (result().error) {
-  <p class="err" role="alert">{{ result().error }}</p>
-}
+  <div class="snippet-footer">
+    <app-save-snippet toolSlug="json-formatter" [content]="formattedResult().out || input()" />
+  </div>
 
-<span class="label">{{ 'common.output' | t }}</span>
-<pre class="out">{{ result().out }}</pre>
-
-<app-save-snippet toolSlug="json-formatter" [content]="result().out" />
+  <footer>©2027 SHIRO SEKAI</footer>
+</main>
