@@ -15,8 +15,8 @@
 
     <a class="speech-bubble" [routerLink]="['/tools', current().toolSlug]">
       <span class="bubble-kicker">{{ 'home.news.bubbleKicker' | t }}</span>
-      <strong class="bubble-title">{{ featuredTool()?.name || (current().titleKey | t) }}</strong>
-      <span class="bubble-desc">{{ featuredTool()?.description || (current().descKey | t) }}</span>
+      <strong class="bubble-title">{{ current().titleKey | t }}</strong>
+      <span class="bubble-desc">{{ current().descKey | t }}</span>
     </a>
 
     <img class="show-character" src="character/shiro-sekai-character.png" alt="shiro-chan" />

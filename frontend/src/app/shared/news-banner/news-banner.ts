@@ -1,7 +1,5 @@
 import { Component, DestroyRef, NgZone, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CatalogStore } from '../../core/catalog.store';
-import type { ToolInfo } from '../../core/api.service';
 import { TranslatePipe } from '../../core/translate.pipe';
 
 interface NewsSlide {
@@ -20,7 +18,6 @@ interface NewsSlide {
   styleUrl: './news-banner.scss',
 })
 export class NewsBanner {
-  private readonly catalog = inject(CatalogStore);
   private readonly zone = inject(NgZone);
 
   protected readonly newsDir = '/news';
@@ -59,9 +56,6 @@ export class NewsBanner {
 
   protected readonly activeIndex = computed(() => this.position() % this.slides.length);
   protected readonly current = computed(() => this.slides[this.activeIndex()]);
-  protected readonly featuredTool = computed<ToolInfo | null>(
-    () => this.catalog.tools().find((tool) => tool.slug === this.current().toolSlug) ?? null,
-  );
 
   constructor() {
     const timer = setInterval(() => this.next(), 5000);
