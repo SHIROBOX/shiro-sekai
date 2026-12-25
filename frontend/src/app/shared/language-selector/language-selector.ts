@@ -47,9 +47,10 @@ export class LanguageSelector {
   }
 
   choose(code: string): void {
+    // Signals + impure TranslatePipe update every label in place, so the user stays
+    // on the current route (and keeps any unsaved editor content) without a reload.
     this.i18n.setLanguage(code);
     this.close();
-    this.i18n.reload();
   }
 
   onDocumentClick(event: MouseEvent): void {

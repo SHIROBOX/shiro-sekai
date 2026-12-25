@@ -49,7 +49,7 @@
           </div>
         </div>
 
-        <button type="button" class="btn-action" (click)="downloadFile(formattedResult().out || input(), 'formatted.json', 'application/json')">
+        <button type="button" class="btn-action" (click)="downloadOutput()">
           ⬇ Download
         </button>
         <button type="button" class="btn-action sample-btn" (click)="loadSample()">
@@ -73,16 +73,18 @@
           <span class="line-col-info">Lines: {{ inputLines().length }}</span>
         </div>
         <div class="editor-container">
-          <div class="line-numbers" aria-hidden="true">
-            @for (ln of lineNumbers(); track ln) {
+          <div class="line-numbers" #inputGutter aria-hidden="true">
+            @for (ln of inputLineNumbers(); track ln) {
               <span>{{ ln }}</span>
             }
           </div>
           <textarea
+            #inputArea
             class="code-textarea"
             spellcheck="false"
             [ngModel]="input()"
-            (ngModelChange)="input.set($event)"
+            (ngModelChange)="updateInput($event)"
+            (scroll)="syncScroll(inputGutter, inputArea)"
             placeholder="Paste or type JSON here..."
           ></textarea>
         </div>
@@ -93,23 +95,30 @@
         <div class="pane-header">
           <span>{{ 'common.output' | t }}</span>
           <div class="pane-actions">
-            <app-copy-button [text]="formattedResult().out || input()" />
+            @if (output()) {
+              <span class="line-col-info">Lines: {{ outputLines().length }}</span>
+              <app-copy-button [text]="output()" />
+            }
           </div>
         </div>
         <div class="editor-container output-container">
-          <div class="line-numbers" aria-hidden="true">
-            @for (ln of lineNumbers(); track ln) {
-              <span>{{ ln }}</span>
-            }
-          </div>
-          <pre class="code-output"><code>{{ formattedResult().out || input() }}</code></pre>
+          @if (output()) {
+            <div class="editor-scroll">
+              <div class="editor-scroll-inner">
+                <div class="line-numbers" aria-hidden="true">
+                  @for (ln of outputLineNumbers(); track ln) {
+                    <span>{{ ln }}</span>
+                  }
+                </div>
+                <pre class="code-output"><code>{{ output() }}</code></pre>
+              </div>
+            </div>
+          } @else {
+            <div class="empty-output">กด Format / Beautify หรือ Minify / Compact เพื่อดูผลลัพธ์</div>
+          }
         </div>
       </div>
     </div>
-  </div>
-
-  <div class="snippet-footer">
-    <app-save-snippet toolSlug="json-formatter" [content]="formattedResult().out || input()" />
   </div>
 
   <footer>©2027 SHIRO SEKAI</footer>

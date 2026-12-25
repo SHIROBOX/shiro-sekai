@@ -46,7 +46,7 @@ describe('LanguageSelector', () => {
     ]);
   });
 
-  it('saves the selected language and refreshes the page', () => {
+  it('saves the selected language without reloading or leaving the current page', () => {
     const reloadSpy = vi.spyOn(i18n, 'reload').mockImplementation(() => {});
     const [japanese] = search('日本語');
     expect(japanese).toBeTruthy();
@@ -57,7 +57,7 @@ describe('LanguageSelector', () => {
     expect(i18n.current()).toBe('ja');
     expect(localStorage.getItem('shiro-sekai-lang')).toBe('ja');
     expect(document.documentElement.lang).toBe('ja');
-    expect(reloadSpy).toHaveBeenCalledTimes(1);
+    expect(reloadSpy).not.toHaveBeenCalled();
     expect(fixture.nativeElement.querySelector('.lang-menu')).toBeNull();
   });
 
