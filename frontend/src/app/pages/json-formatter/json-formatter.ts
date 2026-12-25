@@ -1,12 +1,12 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { I18nService } from '../../core/i18n.service';
+import type { TranslationParams } from '../../core/i18n.service';
 import { TranslatePipe } from '../../core/translate.pipe';
 import { CopyButton } from '../../shared/copy-button/copy-button';
 import { LanguageSelector } from '../../shared/language-selector/language-selector';
 
-type SafeParse = { ok: true; value: any } | { ok: false; error: string };
+type SafeParse = { ok: true; value: any } | { ok: false; key: string; params?: TranslationParams };
 
 @Component({
   selector: 'app-json-formatter',
@@ -20,12 +20,10 @@ export class JsonFormatterTool {
   private static readonly MAX_JSON_DEPTH = 64;
   private static readonly MAX_JSON_NODES = 100_000;
 
-  private readonly i18n = inject(I18nService);
-
   protected readonly input = signal<string>('{\n  "name": "shiro-sekai",\n  "version": "1.0.0",\n  "active": true,\n  "features": ["json", "format", "validate"]\n}');
   protected readonly output = signal<string>('');
   protected readonly indentMode = signal<'2' | '4'>('2');
-  protected readonly validationStatus = signal<{ valid: boolean; message: string } | null>(null);
+  protected readonly validationStatus = signal<{ valid: boolean; key: string; params?: TranslationParams } | null>(null);
 
   protected readonly inputLines = computed(() => this.input().split('\n'));
   protected readonly inputLineNumbers = computed(() =>
@@ -44,24 +42,36 @@ export class JsonFormatterTool {
     gutter.scrollTop = area.scrollTop;
   }
 
+  private status(valid: boolean, key: string, params?: TranslationParams): void {
+    this.validationStatus.set({ valid, key, params });
+  }
+
   /** Single validated parse shared by every operation — no eval, no scripting. */
   private readonly parsedSafe = computed<SafeParse>(() => this.parseSafe(this.input()));
 
   private parseSafe(text: string): SafeParse {
     const trimmed = text.trim();
-    if (!trimmed) return { ok: false, error: 'Input is empty.' };
+    if (!trimmed) return { ok: false, key: 'tools.jsonFormatter.statusEmpty' };
 
     // Cap size in UTF-8 bytes before parsing to avoid browser lockups.
     const bytes = new TextEncoder().encode(trimmed).length;
     if (bytes > JsonFormatterTool.MAX_INPUT_BYTES) {
-      return { ok: false, error: `Input exceeds the ${JsonFormatterTool.MAX_INPUT_BYTES / 1024 / 1024} MB limit.` };
+      return {
+        ok: false,
+        key: 'tools.jsonFormatter.statusSizeLimit',
+        params: { size: JsonFormatterTool.MAX_INPUT_BYTES / 1024 / 1024 }
+      };
     }
 
     let value: any;
     try {
       value = JSON.parse(trimmed);
     } catch (e) {
-      return { ok: false, error: `Invalid JSON: ${(e as Error).message}` };
+      return {
+        ok: false,
+        key: 'tools.jsonFormatter.invalid',
+        params: { error: (e as Error).message }
+      };
     }
 
     // Iterative depth / node check (stack-based so it cannot overflow on hostile input)
@@ -73,10 +83,18 @@ export class JsonFormatterTool {
       const current = stack.pop()!;
       if (current.depth > maxDepth) maxDepth = current.depth;
       if (maxDepth > JsonFormatterTool.MAX_JSON_DEPTH) {
-        return { ok: false, error: `JSON nesting exceeds ${JsonFormatterTool.MAX_JSON_DEPTH} levels.` };
+        return {
+          ok: false,
+          key: 'tools.jsonFormatter.statusDepthLimit',
+          params: { count: JsonFormatterTool.MAX_JSON_DEPTH }
+        };
       }
       if (++nodes > JsonFormatterTool.MAX_JSON_NODES) {
-        return { ok: false, error: `JSON contains more than ${JsonFormatterTool.MAX_JSON_NODES} values.` };
+        return {
+          ok: false,
+          key: 'tools.jsonFormatter.statusNodeLimit',
+          params: { count: JsonFormatterTool.MAX_JSON_NODES }
+        };
       }
       if (current.value && typeof current.value === 'object') {
         if (Array.isArray(current.value)) {
@@ -94,21 +112,21 @@ export class JsonFormatterTool {
 
   protected readonly formattedResult = computed(() => {
     const parsed = this.parsedSafe();
-    if (!parsed.ok) return { out: '', error: parsed.error };
+    if (!parsed.ok) return { out: '', key: parsed.key, params: parsed.params };
     try {
-      return { out: JSON.stringify(parsed.value, null, Number(this.indentMode())), error: '' };
+      return { out: JSON.stringify(parsed.value, null, Number(this.indentMode())), key: '', params: undefined };
     } catch (e) {
-      return { out: '', error: `Format error: ${(e as Error).message}` };
+      return { out: '', key: 'tools.jsonFormatter.statusFormatError', params: { error: (e as Error).message } };
     }
   });
 
   protected readonly minifiedResult = computed(() => {
     const parsed = this.parsedSafe();
-    if (!parsed.ok) return { out: '', error: parsed.error };
+    if (!parsed.ok) return { out: '', key: parsed.key, params: parsed.params };
     try {
-      return { out: JSON.stringify(parsed.value), error: '' };
+      return { out: JSON.stringify(parsed.value), key: '', params: undefined };
     } catch (e) {
-      return { out: '', error: `Minify error: ${(e as Error).message}` };
+      return { out: '', key: 'tools.jsonFormatter.statusMinifyError', params: { error: (e as Error).message } };
     }
   });
 
@@ -153,38 +171,38 @@ export class JsonFormatterTool {
     this.input.set(value);
     this.output.set('');
     const parsed = this.parsedSafe();
-    this.validationStatus.set(parsed.ok ? null : { valid: false, message: parsed.error });
+    this.validationStatus.set(parsed.ok ? null : { valid: false, key: parsed.key, params: parsed.params });
   }
 
   protected formatJson() {
     const res = this.formattedResult();
-    if (!res.error && res.out) {
+    if (!res.key && res.out) {
       this.output.set(res.out);
-      this.validationStatus.set({ valid: true, message: 'JSON formatted successfully!' });
+      this.status(true, 'tools.jsonFormatter.statusFormatted');
     } else {
       this.output.set('');
-      this.validationStatus.set({ valid: false, message: `Format error: ${res.error}` });
+      this.status(false, res.key || 'tools.jsonFormatter.statusFormatError', res.params);
     }
   }
 
   protected minifyJson() {
     const res = this.minifiedResult();
-    if (!res.error && res.out) {
+    if (!res.key && res.out) {
       this.output.set(res.out);
-      this.validationStatus.set({ valid: true, message: 'JSON minified successfully!' });
+      this.status(true, 'tools.jsonFormatter.statusMinified');
     } else {
       this.output.set('');
-      this.validationStatus.set({ valid: false, message: `Minify error: ${res.error}` });
+      this.status(false, res.key || 'tools.jsonFormatter.statusMinifyError', res.params);
     }
   }
 
   protected validateJson() {
     const parsed = this.parsedSafe();
-    this.validationStatus.set(
-      parsed.ok
-        ? { valid: true, message: 'Valid JSON! ✨' }
-        : { valid: false, message: parsed.error }
-    );
+    if (parsed.ok) {
+      this.status(true, 'tools.jsonFormatter.statusValid');
+    } else {
+      this.status(false, parsed.key, parsed.params);
+    }
   }
 
   protected uploadData(event: Event) {
@@ -194,9 +212,8 @@ export class JsonFormatterTool {
     if (!file) return;
 
     if (file.size > JsonFormatterTool.MAX_INPUT_BYTES) {
-      this.validationStatus.set({
-        valid: false,
-        message: `File is too large (max ${JsonFormatterTool.MAX_INPUT_BYTES / 1024 / 1024} MB).`
+      this.status(false, 'tools.jsonFormatter.statusFileTooLarge', {
+        size: JsonFormatterTool.MAX_INPUT_BYTES / 1024 / 1024
       });
       return;
     }
@@ -210,7 +227,7 @@ export class JsonFormatterTool {
       }
     };
     reader.onerror = () => {
-      this.validationStatus.set({ valid: false, message: 'Could not read the selected file.' });
+      this.status(false, 'tools.jsonFormatter.statusFileReadError');
     };
     reader.readAsText(file, 'UTF-8');
   }
@@ -218,7 +235,7 @@ export class JsonFormatterTool {
   protected downloadOutput() {
     const content = this.output();
     if (!content) {
-      this.validationStatus.set({ valid: false, message: 'Please click Format / Beautify or Minify / Compact first.' });
+      this.status(false, 'tools.jsonFormatter.statusDownloadFirst');
       return;
     }
     this.downloadFile(content, 'formatted.json', 'application/json;charset=utf-8');
@@ -226,8 +243,12 @@ export class JsonFormatterTool {
 
   protected downloadFile(content: string, filename: string, mimeType: string) {
     const parsed = this.parsedSafe();
-    if (!parsed.ok || !content) {
-      this.validationStatus.set({ valid: false, message: parsed.ok ? 'Nothing to download.' : parsed.error });
+    if (!parsed.ok) {
+      this.status(false, parsed.key, parsed.params);
+      return;
+    }
+    if (!content) {
+      this.status(false, 'tools.jsonFormatter.statusNothingToDownload');
       return;
     }
     // Blob URL from generated text only, fixed safe filename, download attribute enforced.

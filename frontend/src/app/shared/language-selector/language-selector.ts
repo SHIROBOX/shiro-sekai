@@ -1,5 +1,6 @@
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { I18nService, LanguageOption } from '../../core/i18n.service';
+import { LoadingService } from '../../core/loading.service';
 import { TranslatePipe } from '../../core/translate.pipe';
 
 @Component({
@@ -14,6 +15,7 @@ import { TranslatePipe } from '../../core/translate.pipe';
 })
 export class LanguageSelector {
   protected readonly i18n = inject(I18nService);
+  private readonly loading = inject(LoadingService);
   private readonly hostEl = inject(ElementRef<HTMLElement>);
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
@@ -51,6 +53,7 @@ export class LanguageSelector {
     // on the current route (and keeps any unsaved editor content) without a reload.
     this.i18n.setLanguage(code);
     this.close();
+    this.loading.trigger();
   }
 
   onDocumentClick(event: MouseEvent): void {

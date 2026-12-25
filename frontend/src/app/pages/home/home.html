@@ -1,13 +1,6 @@
 @switch (catalog.status()) {
   @case ('loading') {
-    <div class="full-loading-screen">
-      <div class="loader-box">
-        <img class="loader-logo" src="logos/shiro-sekai-primary-logo-v2.png" alt="SHIRO SEKAI">
-        <div class="loader-progress" role="progressbar" [attr.aria-label]="'home.loadingAria' | t">
-          <div class="loader-progress-fill"></div>
-        </div>
-      </div>
-    </div>
+    <app-full-loading />
   }
   @case ('error') {
     <header class="tool-head">

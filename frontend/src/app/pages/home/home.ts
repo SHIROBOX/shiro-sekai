@@ -2,12 +2,13 @@ import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CatalogStore } from '../../core/catalog.store';
 import { TranslatePipe } from '../../core/translate.pipe';
+import { FullLoading } from '../../shared/full-loading/full-loading';
 import { LanguageSelector } from '../../shared/language-selector/language-selector';
 import { NewsBanner } from '../../shared/news-banner/news-banner';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, TranslatePipe, LanguageSelector, NewsBanner],
+  imports: [RouterLink, TranslatePipe, LanguageSelector, NewsBanner, FullLoading],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })

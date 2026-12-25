@@ -17,50 +17,50 @@
       <div class="toolbar-group">
         <label class="btn-action upload-btn">
           <input type="file" accept=".json,.txt" (change)="uploadData($event)" hidden />
-          📁 Upload Data
+          📁 {{ 'tools.jsonFormatter.upload' | t }}
         </label>
         <button type="button" class="btn-action" (click)="validateJson()">
-          ✓ Validate
+          ✓ {{ 'tools.jsonFormatter.validate' | t }}
         </button>
         <select class="select-space" [ngModel]="indentMode()" (ngModelChange)="indentMode.set($event)">
-          <option value="2">2 Tab Space</option>
-          <option value="4">4 Tab Space</option>
+          <option value="2">{{ 'tools.jsonFormatter.tabSpace2' | t }}</option>
+          <option value="4">{{ 'tools.jsonFormatter.tabSpace4' | t }}</option>
         </select>
       </div>
 
       <div class="toolbar-group center-actions">
         <button type="button" class="btn-primary-action" (click)="formatJson()">
-          Format / Beautify
+          {{ 'tools.jsonFormatter.format' | t }}
         </button>
         <button type="button" class="btn-primary-action" (click)="minifyJson()">
-          Minify / Compact
+          {{ 'tools.jsonFormatter.minifyCompact' | t }}
         </button>
       </div>
 
       <div class="toolbar-group dropdown-group">
         <div class="dropdown-wrapper">
           <button type="button" class="btn-action dropdown-toggle">
-            Convert JSON to ▾
+            {{ 'tools.jsonFormatter.convertTo' | t }} ▾
           </button>
           <div class="dropdown-menu">
-            <button type="button" (click)="downloadFile(xmlResult(), 'converted.xml', 'application/xml')">XML (.xml)</button>
-            <button type="button" (click)="downloadFile(csvResult(), 'converted.csv', 'text/csv')">CSV (.csv)</button>
-            <button type="button" (click)="downloadFile(yamlResult(), 'converted.yaml', 'text/yaml')">YAML (.yaml)</button>
+            <button type="button" (click)="downloadFile(xmlResult(), 'converted.xml', 'application/xml;charset=utf-8')">XML (.xml)</button>
+            <button type="button" (click)="downloadFile(csvResult(), 'converted.csv', 'text/csv;charset=utf-8')">CSV (.csv)</button>
+            <button type="button" (click)="downloadFile(yamlResult(), 'converted.yaml', 'text/yaml;charset=utf-8')">YAML (.yaml)</button>
           </div>
         </div>
 
         <button type="button" class="btn-action" (click)="downloadOutput()">
-          ⬇ Download
+          ⬇ {{ 'tools.jsonFormatter.download' | t }}
         </button>
         <button type="button" class="btn-action sample-btn" (click)="loadSample()">
-          Sample
+          {{ 'tools.jsonFormatter.sample' | t }}
         </button>
       </div>
     </div>
 
-    @if (validationStatus()) {
-      <div class="status-alert" [class.success]="validationStatus()?.valid" [class.error]="!validationStatus()?.valid">
-        {{ validationStatus()?.message }}
+    @if (validationStatus(); as status) {
+      <div class="status-alert" [class.success]="status.valid" [class.error]="!status.valid">
+        {{ status.key | t: status.params }}
       </div>
     }
 
@@ -70,7 +70,7 @@
       <div class="editor-pane">
         <div class="pane-header">
           <span>{{ 'common.input' | t }}</span>
-          <span class="line-col-info">Lines: {{ inputLines().length }}</span>
+          <span class="line-col-info">{{ 'tools.jsonFormatter.lines' | t: { count: inputLines().length } }}</span>
         </div>
         <div class="editor-container">
           <div class="line-numbers" #inputGutter aria-hidden="true">
@@ -85,7 +85,7 @@
             [ngModel]="input()"
             (ngModelChange)="updateInput($event)"
             (scroll)="syncScroll(inputGutter, inputArea)"
-            placeholder="Paste or type JSON here..."
+            [placeholder]="'tools.jsonFormatter.inputPlaceholder' | t"
           ></textarea>
         </div>
       </div>
@@ -96,7 +96,7 @@
           <span>{{ 'common.output' | t }}</span>
           <div class="pane-actions">
             @if (output()) {
-              <span class="line-col-info">Lines: {{ outputLines().length }}</span>
+              <span class="line-col-info">{{ 'tools.jsonFormatter.lines' | t: { count: outputLines().length } }}</span>
               <app-copy-button [text]="output()" />
             }
           </div>
@@ -114,12 +114,118 @@
               </div>
             </div>
           } @else {
-            <div class="empty-output">กด Format / Beautify หรือ Minify / Compact เพื่อดูผลลัพธ์</div>
+            <div class="empty-output">{{ 'tools.jsonFormatter.emptyOutput' | t }}</div>
           }
         </div>
       </div>
     </div>
   </div>
+
+  <section class="json-guide" aria-labelledby="json-guide-title">
+    <div class="section-heading">
+      <h2 id="json-guide-title">{{ 'tools.jsonFormatter.guide.title' | t }}</h2>
+    </div>
+
+    <div class="guide-mascot">
+      <img src="character/shiro-sekai-character.png" alt="Shiro-chan" loading="lazy">
+      <div class="guide-bubble">
+        <span class="guide-kicker">{{ 'tools.jsonFormatter.guide.kicker' | t }}</span>
+        <p>{{ 'tools.jsonFormatter.guide.intro' | t }}</p>
+      </div>
+    </div>
+
+    <figure class="guide-figure">
+      <img src="guide/workflow.svg" alt="JSON Formatter workflow" loading="lazy">
+      <figcaption>{{ 'tools.jsonFormatter.guide.overviewCaption' | t }}</figcaption>
+    </figure>
+
+    <div class="guide-grid">
+      <article class="guide-card">
+        <span class="guide-step">01</span>
+        <h3>{{ 'tools.jsonFormatter.guide.step1Title' | t }}</h3>
+        <p>{{ 'tools.jsonFormatter.guide.step1Body' | t }}</p>
+      </article>
+
+      <article class="guide-card">
+        <span class="guide-step">02</span>
+        <h3>{{ 'tools.jsonFormatter.guide.step2Title' | t }}</h3>
+        <p>{{ 'tools.jsonFormatter.guide.step2Body' | t }}</p>
+      </article>
+
+      <article class="guide-card">
+        <span class="guide-step">03</span>
+        <h3>{{ 'tools.jsonFormatter.guide.step3Title' | t }}</h3>
+        <p>{{ 'tools.jsonFormatter.guide.step3Body' | t }}</p>
+      </article>
+
+      <article class="guide-card">
+        <span class="guide-step">04</span>
+        <h3>{{ 'tools.jsonFormatter.guide.step4Title' | t }}</h3>
+        <p>{{ 'tools.jsonFormatter.guide.step4Body' | t }}</p>
+      </article>
+
+      <article class="guide-card">
+        <span class="guide-step">05</span>
+        <h3>{{ 'tools.jsonFormatter.guide.step5Title' | t }}</h3>
+        <p>{{ 'tools.jsonFormatter.guide.step5Body' | t }}</p>
+      </article>
+
+      <article class="guide-card">
+        <span class="guide-step">06</span>
+        <h3>{{ 'tools.jsonFormatter.guide.step6Title' | t }}</h3>
+        <p>{{ 'tools.jsonFormatter.guide.step6Body' | t }}</p>
+      </article>
+
+      <article class="guide-card guide-card-wide">
+        <span class="guide-step">07</span>
+        <h3>{{ 'tools.jsonFormatter.guide.step7Title' | t }}</h3>
+        <p>{{ 'tools.jsonFormatter.guide.step7Body' | t }}</p>
+        <ul>
+          <li>{{ 'tools.jsonFormatter.guide.xml' | t }}</li>
+          <li>{{ 'tools.jsonFormatter.guide.csv' | t }}</li>
+          <li>{{ 'tools.jsonFormatter.guide.yaml' | t }}</li>
+        </ul>
+      </article>
+    </div>
+
+    <figure class="guide-figure">
+      <img src="guide/convert-formats.svg" alt="Convert JSON to XML, CSV and YAML" loading="lazy">
+      <figcaption>{{ 'tools.jsonFormatter.guide.convertCaption' | t }}</figcaption>
+    </figure>
+
+    <div class="guide-split">
+      <figure class="guide-figure">
+        <img src="guide/line-numbers.svg" alt="Line numbers synced while scrolling" loading="lazy">
+        <figcaption>{{ 'tools.jsonFormatter.guide.tipsTitle' | t }}</figcaption>
+      </figure>
+      <div class="guide-tips">
+        <h3>{{ 'tools.jsonFormatter.guide.tipsTitle' | t }}</h3>
+        <ul>
+          <li>{{ 'tools.jsonFormatter.guide.tip1' | t }}</li>
+          <li>{{ 'tools.jsonFormatter.guide.tip2' | t }}</li>
+          <li>{{ 'tools.jsonFormatter.guide.tip3' | t }}</li>
+          <li>{{ 'tools.jsonFormatter.guide.tip4' | t }}</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="guide-security">
+      <h3>🔒 {{ 'tools.jsonFormatter.guide.securityTitle' | t }}</h3>
+      <ul>
+        <li>{{ 'tools.jsonFormatter.guide.sec1' | t }}</li>
+        <li>{{ 'tools.jsonFormatter.guide.sec2' | t }}</li>
+        <li>{{ 'tools.jsonFormatter.guide.sec3' | t }}</li>
+        <li>{{ 'tools.jsonFormatter.guide.sec4' | t }}</li>
+      </ul>
+    </div>
+
+    <details class="guide-faq">
+      <summary>{{ 'tools.jsonFormatter.guide.faqTitle' | t }}</summary>
+      <p><strong>{{ 'tools.jsonFormatter.guide.faq1Q' | t }}</strong> {{ 'tools.jsonFormatter.guide.faq1A' | t }}</p>
+      <p><strong>{{ 'tools.jsonFormatter.guide.faq2Q' | t }}</strong> {{ 'tools.jsonFormatter.guide.faq2A' | t }}</p>
+      <p><strong>{{ 'tools.jsonFormatter.guide.faq3Q' | t }}</strong> {{ 'tools.jsonFormatter.guide.faq3A' | t }}</p>
+    </details>
+  </section>
 
   <footer>©2027 SHIRO SEKAI</footer>
 </main>

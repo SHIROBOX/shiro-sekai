@@ -32,9 +32,8 @@ export class CatalogStore {
     this.api.tools().subscribe({
       next: tools => {
         this.tools.set(tools);
-        setTimeout(() => {
-          this.status.set('ready');
-        }, 2000);
+        // The global LoadingService owns the 1.5s full-screen loader timing.
+        this.status.set('ready');
       },
       error: () => this.status.set('error')
     });
