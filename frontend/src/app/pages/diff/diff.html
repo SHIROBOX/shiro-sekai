@@ -1,0 +1,160 @@
+<main class="page-shell">
+  <header class="topbar">
+    <a class="brand" routerLink="/">
+      <img src="logos/shiro-sekai-logo-horizontal-v2.png" alt="icon-primary">
+    </a>
+    <app-language-selector />
+  </header>
+
+  <header class="tool-head">
+    <img class="head-character" src="character/chibi_work_diff.png" alt="Shiro-chan" />
+    <h1>{{ 'tools.diff.title' | t }}</h1>
+    <p>{{ 'tools.diff.desc' | t }}</p>
+  </header>
+
+  <section class="diff-workspace" [attr.aria-label]="'tools.diff.title' | t">
+    <div class="inputs-grid">
+      <label class="input-pane">
+        <span class="pane-label">{{ 'tools.diff.before' | t }}</span>
+        <textarea
+          spellcheck="false"
+          [ngModel]="before()"
+          (ngModelChange)="updateBefore($event)"
+          [placeholder]="'tools.diff.beforePlaceholder' | t"
+        ></textarea>
+      </label>
+
+      <label class="input-pane">
+        <span class="pane-label">{{ 'tools.diff.after' | t }}</span>
+        <textarea
+          spellcheck="false"
+          [ngModel]="after()"
+          (ngModelChange)="updateAfter($event)"
+          [placeholder]="'tools.diff.afterPlaceholder' | t"
+        ></textarea>
+      </label>
+    </div>
+
+    <div class="action-bar">
+      <button
+        type="button"
+        class="btn-sample"
+        [attr.title]="'tools.diff.sample' | t"
+        [attr.aria-label]="'tools.diff.sample' | t"
+        (click)="loadSample()"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 3h6" />
+          <path d="M10 3v6.2L4.8 18a2 2 0 0 0 1.7 3h10.9a2 2 0 0 0 1.7-3L14 9.2V3" />
+          <path d="M7.4 15h9.2" />
+        </svg>
+      </button>
+
+      <div class="action-group">
+        <button type="button" class="btn-reset" (click)="reset()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span>{{ 'tools.diff.reset' | t }}</span>
+        </button>
+
+        <button type="button" class="btn-run" (click)="run()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="6 4 20 12 6 20 6 4" />
+          </svg>
+          <span>{{ 'tools.diff.run' | t }}</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  @if (error(); as err) {
+    <div class="status-alert" role="alert">{{ err.key | t: err.params }}</div>
+  }
+
+  <section class="diff-result-card" [attr.aria-label]="'tools.diff.resultTitle' | t">
+    <div class="result-header">
+      <h2>{{ 'tools.diff.resultTitle' | t }}</h2>
+      @if (result(); as res) {
+        <div class="result-actions">
+          <span class="diff-stat stat-added">+{{ res.added }} {{ 'tools.diff.addedLabel' | t }}</span>
+          <span class="diff-stat stat-removed">-{{ res.removed }} {{ 'tools.diff.removedLabel' | t }}</span>
+          <span class="diff-stat stat-equal">= {{ res.unchanged }} {{ 'tools.diff.unchangedLabel' | t }}</span>
+          <app-copy-button [text]="res.unified" [label]="'tools.diff.copyDiff'" />
+        </div>
+      }
+    </div>
+
+    @if (result(); as res) {
+      @if (res.identical) {
+        <div class="diff-empty is-identical">{{ 'tools.diff.noChanges' | t }}</div>
+      } @else {
+        <div class="diff-viewport">
+          <div class="diff-table">
+            @for (row of res.rows; track $index) {
+              <div class="diff-row" [class.row-change]="row.kind === 'change'" [class.row-delete]="row.kind === 'delete'" [class.row-add]="row.kind === 'add'">
+                <div class="diff-half" [class.half-del]="row.kind === 'change' || row.kind === 'delete'" [class.half-blank]="!row.left">
+                  <span class="diff-gutter" [class.gutter-del]="row.kind === 'change' || row.kind === 'delete'">{{ row.left ? row.left.lineNo : '' }}</span><span class="diff-code">@if (row.left) {@for (seg of row.left.segments; track $index) {<span [class.mark-del]="seg.kind === 'del'">{{ seg.text }}</span>}}</span>
+                </div>
+                <div class="diff-divider" aria-hidden="true"></div>
+                <div class="diff-half" [class.half-add]="row.kind === 'change' || row.kind === 'add'" [class.half-blank]="!row.right">
+                  <span class="diff-gutter" [class.gutter-add]="row.kind === 'change' || row.kind === 'add'">{{ row.right ? row.right.lineNo : '' }}</span><span class="diff-code">@if (row.right) {@for (seg of row.right.segments; track $index) {<span [class.mark-add]="seg.kind === 'add'">{{ seg.text }}</span>}}</span>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    } @else {
+      <div class="diff-empty">{{ 'tools.diff.emptyResult' | t }}</div>
+    }
+  </section>
+
+  <section class="json-guide diff-guide" aria-labelledby="diff-guide-title">
+    <div class="section-heading">
+      <h2 id="diff-guide-title">{{ 'tools.diff.guide.title' | t }}</h2>
+    </div>
+
+    <div class="guide-mascot">
+      <img src="character/shiro-sekai-character.png" alt="Shiro-chan" loading="lazy">
+      <div class="guide-bubble">
+        <span class="guide-kicker">{{ 'tools.diff.guide.kicker' | t }}</span>
+        <p>{{ 'tools.diff.guide.intro' | t }}</p>
+      </div>
+    </div>
+
+    <div class="guide-grid">
+      <article class="guide-card">
+        <span class="guide-step">01</span>
+        <h3>{{ 'tools.diff.guide.step1Title' | t }}</h3>
+        <p>{{ 'tools.diff.guide.step1Body' | t }}</p>
+      </article>
+      <article class="guide-card">
+        <span class="guide-step">02</span>
+        <h3>{{ 'tools.diff.guide.step2Title' | t }}</h3>
+        <p>{{ 'tools.diff.guide.step2Body' | t }}</p>
+      </article>
+      <article class="guide-card">
+        <span class="guide-step">03</span>
+        <h3>{{ 'tools.diff.guide.step3Title' | t }}</h3>
+        <p>{{ 'tools.diff.guide.step3Body' | t }}</p>
+      </article>
+      <article class="guide-card">
+        <span class="guide-step">04</span>
+        <h3>{{ 'tools.diff.guide.step4Title' | t }}</h3>
+        <p>{{ 'tools.diff.guide.step4Body' | t }}</p>
+      </article>
+    </div>
+
+    <div class="guide-security">
+      <h3>🔒 {{ 'tools.diff.guide.securityTitle' | t }}</h3>
+      <ul>
+        <li>{{ 'tools.diff.guide.sec1' | t }}</li>
+        <li>{{ 'tools.diff.guide.sec2' | t }}</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>©2027 SHIRO SEKAI</footer>
+</main>

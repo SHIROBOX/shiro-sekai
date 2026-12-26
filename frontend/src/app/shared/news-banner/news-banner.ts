@@ -49,6 +49,14 @@ export class NewsBanner {
       toolSlug: 'uuid',
       date: '2026.12.18',
     },
+    {
+      image: 'diff.jpeg',
+      altKey: 'home.news.slide4Title',
+      titleKey: 'home.news.slide4Title',
+      descKey: 'home.news.slide4Desc',
+      toolSlug: 'diff',
+      date: '2026.12.26',
+    },
   ];
 
   // Clone of the first slide appended so every advance slides left, including the wrap-around

@@ -47,8 +47,9 @@ describe('HomePage topbar', () => {
     expect(home.querySelector('.hero app-news-banner .bubble-kicker')?.textContent).toContain('ชิโร่แนะนำ');
     expect(home.querySelector('.hero app-news-banner .bubble-title')?.textContent).toContain('JSON Formatter พร้อมใช้งาน!');
     expect(home.querySelector('.hero app-news-banner .bubble-desc')?.textContent).toContain('จัดรูปแบบ');
-    expect(home.querySelectorAll('.hero app-news-banner .slide-image')).toHaveLength(4);
+    expect(home.querySelectorAll('.hero app-news-banner .slide-image')).toHaveLength(5);
     expect(home.querySelector('.section-heading h2')?.textContent).toContain('เครื่องมือยอดนิยม');
+    expect(home.querySelector('.tool-card[href="/tools/diff"] h3')?.textContent).toContain('เปรียบเทียบข้อความ');
     expect(home.querySelector('.about')).toBeNull();
   });
 
