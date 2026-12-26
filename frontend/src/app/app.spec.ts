@@ -26,12 +26,12 @@ describe('App routing', () => {
     expect(card.getAttribute('href')).toBe('/tools/json-formatter');
 
     card.click();
+    expect(TestBed.inject(LoadingService).visible()).toBe(true);
     await fixture.whenStable();
     fixture.detectChanges();
 
     expect(router.url).toBe('/tools/json-formatter');
     expect(fixture.nativeElement.querySelector('app-json-formatter')).toBeTruthy();
-    expect(TestBed.inject(LoadingService).visible()).toBe(true);
     http.verify();
   });
 });
