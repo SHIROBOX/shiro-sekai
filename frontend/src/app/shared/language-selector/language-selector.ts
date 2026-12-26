@@ -26,8 +26,9 @@ export class LanguageSelector {
 
   protected readonly filtered = computed<LanguageOption[]>(() => {
     const q = this.query().trim().toLowerCase();
-    if (!q) return this.i18n.topLanguages();
-    return this.i18n.languages().filter(lang =>
+    const available = this.i18n.translatedLanguages();
+    if (!q) return available;
+    return available.filter(lang =>
       lang.nativeName.toLowerCase().includes(q) ||
       lang.englishName.toLowerCase().includes(q) ||
       lang.code.toLowerCase().includes(q)

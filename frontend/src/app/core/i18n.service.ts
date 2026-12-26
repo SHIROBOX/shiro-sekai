@@ -134,6 +134,13 @@ export class I18nService {
     TOP_LANGUAGE_CODES.map(code => this.languages().find(item => item.code === code)!)
   );
 
+  /** Languages that actually have a translation dictionary — the language dropdown source. */
+  readonly translatedLanguages = computed<LanguageOption[]>(() =>
+    Object.keys(TRANSLATIONS)
+      .map(code => this.languages().find(item => item.code === code))
+      .filter((item): item is LanguageOption => !!item)
+  );
+
   readonly current = signal<string>(detectLanguage());
   readonly currentOption = computed(() =>
     this.languages().find(lang => lang.code === this.current()) ??

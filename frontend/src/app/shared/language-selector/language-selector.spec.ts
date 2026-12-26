@@ -30,19 +30,19 @@ describe('LanguageSelector', () => {
     return [...host.querySelectorAll<HTMLButtonElement>('.lang-option')];
   }
 
-  it('shows the globe icon and the featured languages including Thai, Lao, Burmese and Japanese', () => {
+  it('shows the globe icon and all 17 translated languages from TRANSLATIONS', () => {
     const host: HTMLElement = fixture.nativeElement;
     expect(host.querySelector('svg.globe')).toBeTruthy();
     expect(host.querySelector('.lang-menu')).toBeNull();
 
     open();
     const options = [...host.querySelectorAll<HTMLButtonElement>('.lang-option')];
-    expect(options.length).toBe(13);
+    expect(options.length).toBe(17);
     expect(host.querySelector('.lang-rank')).toBeNull();
     expect(options.map(o => o.querySelector('.lang-native')?.textContent?.trim())).toEqual([
-      'English', '中文（中国）', 'हिन्दी', 'Español',
-      'Français', 'বাংলা', 'Português', 'Русский', 'Indonesia',
-      'ไทย', 'ລາວ', 'မြန်မာ', '日本語'
+      'English', 'ไทย', '日本語', '中文（中国）', '中文（台灣）', '한국어',
+      'Français', 'Deutsch', 'Español', 'Português', 'Русский', 'Indonesia',
+      'Tiếng Việt', 'हिन्दी', 'বাংলা', 'ລາວ', 'မြန်မာ'
     ]);
   });
 
