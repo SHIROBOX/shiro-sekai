@@ -56,4 +56,44 @@ describe('JsonFormatterTool i18n', () => {
     expect(comp.output()).toBe('');
     expect(comp.validationStatus()).toBeNull();
   });
+
+  it('shows the chosen conversion format in Output without downloading', async () => {
+    localStorage.clear();
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(JsonFormatterTool);
+    const comp = fixture.componentInstance as any;
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(comp.convertFormat()).toBe('json');
+    const select: HTMLSelectElement = fixture.nativeElement.querySelector('.convert-select');
+    expect(select.value).toBe('json');
+
+    comp.input.set('{"id":1,"name":"Shiro"}');
+    const createObjectUrl = vi.fn();
+    Object.defineProperty(URL, 'createObjectURL', { value: createObjectUrl, configurable: true });
+
+    select.value = 'xml';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(comp.convertFormat()).toBe('xml');
+    expect(comp.output()).toContain('<root><id>1</id><name>Shiro</name></root>');
+
+    select.value = 'csv';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(comp.output()).toContain('"id","name"');
+
+    select.value = 'yaml';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(comp.output()).toContain('"id": 1');
+
+    select.value = 'json';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(comp.output()).toContain('"id": 1');
+    expect(createObjectUrl).not.toHaveBeenCalled();
+  });
 });

@@ -7,6 +7,7 @@ import { CopyButton } from '../../shared/copy-button/copy-button';
 import { LanguageSelector } from '../../shared/language-selector/language-selector';
 
 type SafeParse = { ok: true; value: any } | { ok: false; key: string; params?: TranslationParams };
+type ConvertFormat = 'json' | 'xml' | 'csv' | 'yaml';
 
 @Component({
   selector: 'app-json-formatter',
@@ -23,6 +24,7 @@ export class JsonFormatterTool {
   protected readonly input = signal<string>('');
   protected readonly output = signal<string>('');
   protected readonly indentMode = signal<'2' | '4'>('2');
+  protected readonly convertFormat = signal<ConvertFormat>('json');
   protected readonly validationStatus = signal<{ valid: boolean; key: string; params?: TranslationParams } | null>(null);
 
   protected readonly inputLines = computed(() => this.input().split('\n'));
@@ -167,9 +169,32 @@ export class JsonFormatterTool {
     return this.toYaml(parsed.value, 0);
   });
 
+  /** Convert Input to the chosen format and display it in Output (never auto-download). */
+  protected onConvertFormatChange(format: ConvertFormat): void {
+    this.convertFormat.set(format);
+    const parsed = this.parsedSafe();
+    if (!parsed.ok) {
+      this.output.set('');
+      this.status(false, parsed.key, parsed.params);
+      return;
+    }
+    this.output.set(this.convertedText(format));
+    this.validationStatus.set(null);
+  }
+
+  private convertedText(format: ConvertFormat): string {
+    switch (format) {
+      case 'xml': return this.xmlResult();
+      case 'csv': return this.csvResult();
+      case 'yaml': return this.yamlResult();
+      default: return this.formattedResult().out;
+    }
+  }
+
   protected updateInput(value: string) {
     this.input.set(value);
     this.output.set('');
+    this.convertFormat.set('json');
     const parsed = this.parsedSafe();
     this.validationStatus.set(parsed.ok ? null : { valid: false, key: parsed.key, params: parsed.params });
   }
@@ -177,6 +202,7 @@ export class JsonFormatterTool {
   protected formatJson() {
     const res = this.formattedResult();
     if (!res.key && res.out) {
+      this.convertFormat.set('json');
       this.output.set(res.out);
       this.status(true, 'tools.jsonFormatter.statusFormatted');
     } else {
@@ -188,6 +214,7 @@ export class JsonFormatterTool {
   protected minifyJson() {
     const res = this.minifiedResult();
     if (!res.key && res.out) {
+      this.convertFormat.set('json');
       this.output.set(res.out);
       this.status(true, 'tools.jsonFormatter.statusMinified');
     } else {
@@ -238,7 +265,14 @@ export class JsonFormatterTool {
       this.status(false, 'tools.jsonFormatter.statusDownloadFirst');
       return;
     }
-    this.downloadFile(content, 'formatted.json', 'application/json;charset=utf-8');
+    const format = this.convertFormat();
+    const mimeTypes: Record<ConvertFormat, string> = {
+      json: 'application/json;charset=utf-8',
+      xml: 'application/xml;charset=utf-8',
+      csv: 'text/csv;charset=utf-8',
+      yaml: 'text/yaml;charset=utf-8'
+    };
+    this.downloadFile(content, `converted.${format}`, mimeTypes[format]);
   }
 
   protected downloadFile(content: string, filename: string, mimeType: string) {
@@ -266,6 +300,7 @@ export class JsonFormatterTool {
   protected clearAll(): void {
     this.input.set('');
     this.output.set('');
+    this.convertFormat.set('json');
     this.validationStatus.set(null);
   }
 

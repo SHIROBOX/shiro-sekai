@@ -39,15 +39,18 @@
       </div>
 
       <div class="toolbar-group dropdown-group">
-        <div class="dropdown-wrapper">
-          <button type="button" class="btn-action dropdown-toggle">
-            {{ 'tools.jsonFormatter.convertTo' | t }} ▾
-          </button>
-          <div class="dropdown-menu">
-            <button type="button" (click)="downloadFile(xmlResult(), 'converted.xml', 'application/xml;charset=utf-8')">XML (.xml)</button>
-            <button type="button" (click)="downloadFile(csvResult(), 'converted.csv', 'text/csv;charset=utf-8')">CSV (.csv)</button>
-            <button type="button" (click)="downloadFile(yamlResult(), 'converted.yaml', 'text/yaml;charset=utf-8')">YAML (.yaml)</button>
-          </div>
+        <div class="convert-control">
+          <span class="convert-label">{{ 'tools.jsonFormatter.convertTo' | t }}</span>
+          <select
+            class="select-space convert-select"
+            [ngModel]="convertFormat()"
+            (ngModelChange)="onConvertFormatChange($event)"
+          >
+            <option value="json">JSON</option>
+            <option value="xml">XML</option>
+            <option value="csv">CSV</option>
+            <option value="yaml">YAML</option>
+          </select>
         </div>
 
         <button type="button" class="btn-action" (click)="downloadOutput()">
