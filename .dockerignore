@@ -1,0 +1,14 @@
+.git
+.gitignore
+.idea
+.vscode
+**/.idea
+**/.vscode
+**/target
+**/node_modules
+**/dist
+**/.angular
+*.md
+.env
+.env.*
+docker-compose.yml

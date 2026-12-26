@@ -63,3 +63,21 @@ JSON Formatter, Base64, URL Encode/Decode, Hash Generator (SHA), UUID Generator,
 
 `DB_URL`, `DB_USER`, `DB_PASSWORD`, `CORS_ORIGINS` — ค่าเริ่มต้นตรงกับ docker-compose
 รหัสผ่านใน compose เป็นค่าสำหรับ dev เท่านั้น เปลี่ยนก่อนนำไปใช้จริง
+
+## Deploy Production (Railway)
+
+พร้อม deploy บน Railway แบบ **container เดียว** (Spring Boot serve Angular SPA + `/api`):
+
+```bash
+# ทดสอบ production image ในเครื่องก่อน
+docker compose up -d
+docker build -t shiro-sekai:local .
+docker run --rm --network shiro-sekai_default -p 8081:8080 \
+  -e DB_URL=jdbc:postgresql://db:5432/shiro_sekai \
+  -e DB_USER=shiro -e DB_PASSWORD=shiro_dev shiro-sekai:local
+```
+
+บน Railway: สร้าง Project จาก GitHub → เพิ่ม PostgreSQL → reference `DATABASE_URL` เข้า Service  
+Healthcheck: `/actuator/health` (กำหนดใน `railway.json`)
+
+ดูขั้นตอนละเอียดและตัวแปรสภาพแวดล้อมทั้งหมดได้ใน [DEPLOY.md](DEPLOY.md)
