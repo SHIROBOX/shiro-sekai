@@ -16,6 +16,7 @@
     <text x="40" y="134">{ "id": 1,</text>
     <text x="48" y="150">"name": "Shiro" }</text>
   </g>
+  <text x="40" y="178" font-family="sans-serif" font-size="10" font-weight="700" fill="#2E8B57">JSON = default</text>
 
   <!-- Connector lines -->
   <g stroke="#1E2229" stroke-width="3" fill="none" marker-end="url(#arr)">

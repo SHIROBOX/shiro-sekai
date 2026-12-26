@@ -71,9 +71,10 @@
   <rect x="848" y="55" width="158" height="10" fill="#88D49E"/>
   <text x="863" y="52" font-family="sans-serif" font-weight="900" font-size="15" fill="#1E2229">4. EXPORT</text>
   <rect x="864" y="78" width="126" height="28" rx="8" fill="#88D49E" stroke="#1E2229" stroke-width="2"/>
-  <text x="927" y="97" font-family="sans-serif" font-weight="800" font-size="12" fill="#1E2229" text-anchor="middle">Copy JSON</text>
+  <text x="927" y="97" font-family="sans-serif" font-weight="800" font-size="12" fill="#1E2229" text-anchor="middle">Copy Output</text>
   <rect x="864" y="114" width="126" height="28" rx="8" fill="#ffffff" stroke="#1E2229" stroke-width="2"/>
-  <text x="927" y="133" font-family="sans-serif" font-weight="800" font-size="12" fill="#1E2229" text-anchor="middle">Download .json</text>
+  <text x="927" y="133" font-family="sans-serif" font-weight="800" font-size="12" fill="#1E2229" text-anchor="middle">Download</text>
   <rect x="864" y="150" width="126" height="28" rx="8" fill="#ffffff" stroke="#1E2229" stroke-width="2"/>
-  <text x="927" y="169" font-family="sans-serif" font-weight="800" font-size="12" fill="#1E2229" text-anchor="middle">XML / CSV / YAML</text>
+  <text x="927" y="162" font-family="sans-serif" font-weight="800" font-size="9" fill="#1E2229" text-anchor="middle">Convert ▾</text>
+  <text x="927" y="173" font-family="sans-serif" font-weight="700" font-size="8" fill="#64748b" text-anchor="middle">JSON/XML/CSV/YAML</text>
 </svg>
