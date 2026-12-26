@@ -1,3 +1,10 @@
+:host {
+  /* Same dotted manga card background as the Home "Popular tools" cards */
+  --ss-card-dots:
+    radial-gradient(rgba(46, 139, 87, 0.11) 1px, transparent 1.2px) 0 0 / 9px 9px,
+    var(--ss-white, #fff);
+}
+
 .page-shell {
   max-width: 1400px;
   margin: auto;
@@ -114,7 +121,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 18px 22px;
-  background: var(--ss-white, #fff);
+  background: var(--ss-card-dots);
   border: 3px solid var(--ss-dark, #1E2229);
   border-radius: 14px 14px 14px 4px;
   box-shadow: 5px 5px 0 var(--ss-dark, #1E2229);
@@ -239,7 +246,7 @@
 }
 
 .editor-pane {
-  background: white;
+  background: var(--ss-card-dots);
   border: 3px solid var(--ss-dark, #1E2229);
   border-radius: 14px 14px 14px 4px;
   display: flex;
@@ -253,7 +260,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 12px 18px;
-  background: #f8fafc;
+  background: var(--ss-card-dots);
   border-bottom: 2px solid var(--ss-dark, #1E2229);
   font-size: 14px;
   font-weight: 900;

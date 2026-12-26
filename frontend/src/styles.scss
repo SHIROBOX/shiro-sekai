@@ -252,6 +252,10 @@ footer {
 
 /* JSON Formatter user guide — manga / neo-brutalist styling aligned with Home */
 .json-guide {
+  --ss-card-dots:
+    radial-gradient(rgba(46, 139, 87, 0.11) 1px, transparent 1.2px) 0 0 / 9px 9px,
+    var(--ss-white, #fff);
+
   margin-top: 56px;
 
   .section-heading {
@@ -314,9 +318,7 @@ footer {
     margin-bottom: 28px;
     border: 3px solid var(--ss-dark);
     border-radius: 14px 14px 14px 4px;
-    background:
-      radial-gradient(rgba(46, 139, 87, 0.10) 1px, transparent 1.2px) 0 0 / 9px 9px,
-      var(--ss-white, #fff);
+    background: var(--ss-card-dots);
     box-shadow: 5px 5px 0 var(--ss-dark);
 
     img {
@@ -355,10 +357,16 @@ footer {
   .guide-figure {
     margin: 0 0 28px;
     padding: 14px;
-    background: var(--ss-white, #fff);
+    background: var(--ss-card-dots);
     border: 3px solid var(--ss-dark);
     border-radius: 14px 14px 14px 4px;
     box-shadow: 5px 5px 0 var(--ss-dark);
+    transition: transform 0.2s, box-shadow 0.2s;
+
+    &:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 7px 7px 0 var(--ss-primary);
+    }
 
     img {
       display: block;
@@ -391,10 +399,16 @@ footer {
   .guide-card {
     position: relative;
     padding: 22px 22px 20px;
-    background: var(--ss-white, #fff);
+    background: var(--ss-card-dots);
     border: 3px solid var(--ss-dark);
     border-radius: 14px 14px 14px 4px;
     box-shadow: 5px 5px 0 var(--ss-dark);
+    transition: transform 0.2s, box-shadow 0.2s;
+
+    &:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 7px 7px 0 var(--ss-primary);
+    }
 
     ul {
       margin: 10px 0 0;
@@ -442,7 +456,7 @@ footer {
     border: 3px solid var(--ss-dark);
     border-radius: 14px 14px 14px 4px;
     box-shadow: 5px 5px 0 var(--ss-dark);
-    background: #f0fbf3;
+    background: var(--ss-card-dots);
 
     ul {
       margin: 0;
@@ -456,7 +470,6 @@ footer {
 
   .guide-security {
     margin: 28px 0;
-    background: #fffdf2;
   }
 
   .guide-faq {
@@ -464,7 +477,7 @@ footer {
     border: 3px solid var(--ss-dark);
     border-radius: 14px 14px 14px 4px;
     box-shadow: 5px 5px 0 var(--ss-dark);
-    background: var(--ss-white, #fff);
+    background: var(--ss-card-dots);
 
     summary {
       cursor: pointer;
