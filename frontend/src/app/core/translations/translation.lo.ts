@@ -71,7 +71,7 @@ export const lo: TranslationDict = {
   'tools.jsonFormatter.minifyCompact': 'ຍໍ້ / ກະຊັບ',
   'tools.jsonFormatter.convertTo': 'ປ່ຽນ JSON ເປັນ',
   'tools.jsonFormatter.download': 'ດາວໂຫຼດ',
-  'tools.jsonFormatter.sample': 'ຕົວຢ່າງ',
+  'tools.jsonFormatter.clear': 'ລ້າງຂໍ້ມູນ',
   'tools.jsonFormatter.lines': 'ບັນທັດ: {{count}}',
   'tools.jsonFormatter.inputPlaceholder': 'ວາງ ຫຼື ພິມ JSON ທີ່ນີ້...',
   'tools.jsonFormatter.emptyOutput': 'ກົດຈັດຮູບແບບ ຫຼື ຍໍ້ / ກະຊັບ ເພື່ອເບິ່ງຜົນລັບ',

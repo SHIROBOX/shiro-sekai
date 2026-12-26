@@ -71,7 +71,7 @@ export const hi: TranslationDict = {
   'tools.jsonFormatter.minifyCompact': 'मिनिमाइज़ / संक्षिप्त करें',
   'tools.jsonFormatter.convertTo': 'JSON को इसमें बदलें',
   'tools.jsonFormatter.download': 'डाउनलोड',
-  'tools.jsonFormatter.sample': 'नमूना',
+  'tools.jsonFormatter.clear': 'साफ़ करें',
   'tools.jsonFormatter.lines': 'पंक्तियाँ: {{count}}',
   'tools.jsonFormatter.inputPlaceholder': 'JSON यहाँ पेस्ट या टाइप करें...',
   'tools.jsonFormatter.emptyOutput': 'परिणाम देखने के लिए फ़ॉर्मैट / सुंदर बनाएँ या मिनिमाइज़ / संक्षिप्त करें दबाएँ',

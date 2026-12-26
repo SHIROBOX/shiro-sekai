@@ -22,6 +22,7 @@ describe('JsonFormatterTool i18n', () => {
     expect(host.textContent).toContain('จัดรูปแบบ / แต่งสวย');
     expect(host.textContent).toContain('คู่มือการใช้งาน JSON Formatter');
 
+    (fixture.componentInstance as any).input.set('{"name":"shiro"}');
     (fixture.componentInstance as any).formatJson();
     fixture.detectChanges();
     expect(host.querySelector('.status-alert')?.textContent).toContain('จัดรูปแบบ JSON สำเร็จแล้ว');
@@ -29,5 +30,30 @@ describe('JsonFormatterTool i18n', () => {
     i18n.setLanguage('en');
     fixture.detectChanges();
     expect(host.querySelector('.status-alert')?.textContent).toContain('JSON formatted successfully!');
+  });
+
+  it('starts empty and Clear resets both Input and Output', () => {
+    localStorage.clear();
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(JsonFormatterTool);
+    const comp = fixture.componentInstance as any;
+    fixture.detectChanges();
+
+    expect(comp.input()).toBe('');
+    expect(comp.output()).toBe('');
+
+    comp.input.set('{"a":1}');
+    comp.formatJson();
+    fixture.detectChanges();
+    expect(comp.output()).toContain('"a": 1');
+
+    const clearBtn: HTMLButtonElement = fixture.nativeElement.querySelector('.clear-btn');
+    expect(clearBtn.textContent).toContain('Clear');
+    clearBtn.click();
+    fixture.detectChanges();
+
+    expect(comp.input()).toBe('');
+    expect(comp.output()).toBe('');
+    expect(comp.validationStatus()).toBeNull();
   });
 });

@@ -71,7 +71,7 @@ export const ko: TranslationDict = {
   'tools.jsonFormatter.minifyCompact': '압축 / 간결하게',
   'tools.jsonFormatter.convertTo': 'JSON 변환 대상',
   'tools.jsonFormatter.download': '다운로드',
-  'tools.jsonFormatter.sample': '예시',
+  'tools.jsonFormatter.clear': '지우기',
   'tools.jsonFormatter.lines': '줄 수: {{count}}',
   'tools.jsonFormatter.inputPlaceholder': '여기에 JSON을 붙여 넣거나 입력하세요...',
   'tools.jsonFormatter.emptyOutput': '「포맷 / 보기 좋게 정렬」 또는 「압축 / 간결하게」를 클릭해 결과를 확인하세요',

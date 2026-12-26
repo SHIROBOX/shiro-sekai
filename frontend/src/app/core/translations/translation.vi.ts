@@ -71,7 +71,7 @@ export const vi: TranslationDict = {
   'tools.jsonFormatter.minifyCompact': 'Nén / Gọn',
   'tools.jsonFormatter.convertTo': 'Chuyển JSON sang',
   'tools.jsonFormatter.download': 'Tải xuống',
-  'tools.jsonFormatter.sample': 'Mẫu',
+  'tools.jsonFormatter.clear': 'Xóa',
   'tools.jsonFormatter.lines': 'Dòng: {{count}}',
   'tools.jsonFormatter.inputPlaceholder': 'Dán hoặc nhập JSON tại đây...',
   'tools.jsonFormatter.emptyOutput': 'Nhấn Định dạng / Làm đẹp hoặc Nén / Gọn để xem kết quả',

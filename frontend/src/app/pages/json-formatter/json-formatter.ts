@@ -20,7 +20,7 @@ export class JsonFormatterTool {
   private static readonly MAX_JSON_DEPTH = 64;
   private static readonly MAX_JSON_NODES = 100_000;
 
-  protected readonly input = signal<string>('{\n  "name": "shiro-sekai",\n  "version": "1.0.0",\n  "active": true,\n  "features": ["json", "format", "validate"]\n}');
+  protected readonly input = signal<string>('');
   protected readonly output = signal<string>('');
   protected readonly indentMode = signal<'2' | '4'>('2');
   protected readonly validationStatus = signal<{ valid: boolean; key: string; params?: TranslationParams } | null>(null);
@@ -262,24 +262,11 @@ export class JsonFormatterTool {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  protected loadSample() {
-    this.updateInput(
-      JSON.stringify(
-        {
-          id: 101,
-          name: 'Shiro Sekai',
-          status: 'active',
-          roles: ['admin', 'developer'],
-          profile: {
-            theme: 'mint',
-            notifications: true
-          }
-        },
-        null,
-        2
-      )
-    );
-    this.validateJson();
+  /** Clear both Input and Output, plus any status banner. */
+  protected clearAll(): void {
+    this.input.set('');
+    this.output.set('');
+    this.validationStatus.set(null);
   }
 
   /** OWASP CSV Injection mitigation: neutralise leading formula triggers. */

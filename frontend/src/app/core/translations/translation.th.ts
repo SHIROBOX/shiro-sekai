@@ -71,7 +71,7 @@ export const th: TranslationDict = {
   'tools.jsonFormatter.minifyCompact': 'ย่อ / กระชับ',
   'tools.jsonFormatter.convertTo': 'แปลง JSON เป็น',
   'tools.jsonFormatter.download': 'ดาวน์โหลด',
-  'tools.jsonFormatter.sample': 'ข้อมูลตัวอย่าง',
+  'tools.jsonFormatter.clear': 'ล้างข้อมูล',
   'tools.jsonFormatter.lines': 'บรรทัด: {{count}}',
   'tools.jsonFormatter.inputPlaceholder': 'วางหรือพิมพ์ JSON ที่นี่...',
   'tools.jsonFormatter.emptyOutput': 'กดจัดรูปแบบ หรือ ย่อ / กระชับ เพื่อดูผลลัพธ์',

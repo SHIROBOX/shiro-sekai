@@ -71,7 +71,7 @@ export const es: TranslationDict = {
   'tools.jsonFormatter.minifyCompact': 'Minificar / Compactar',
   'tools.jsonFormatter.convertTo': 'Convertir JSON a',
   'tools.jsonFormatter.download': 'Descargar',
-  'tools.jsonFormatter.sample': 'Ejemplo',
+  'tools.jsonFormatter.clear': 'Limpiar',
   'tools.jsonFormatter.lines': 'Líneas: {{count}}',
   'tools.jsonFormatter.inputPlaceholder': 'Pegue o escriba JSON aquí...',
   'tools.jsonFormatter.emptyOutput': 'Haga clic en «Formatear / Embellecer» o «Minificar / Compactar» para ver el resultado',

@@ -71,7 +71,7 @@ export const id: TranslationDict = {
   'tools.jsonFormatter.minifyCompact': 'Perkecil / Padatkan',
   'tools.jsonFormatter.convertTo': 'Konversi JSON ke',
   'tools.jsonFormatter.download': 'Unduh',
-  'tools.jsonFormatter.sample': 'Contoh',
+  'tools.jsonFormatter.clear': 'Bersihkan',
   'tools.jsonFormatter.lines': 'Baris: {{count}}',
   'tools.jsonFormatter.inputPlaceholder': 'Tempel atau ketik JSON di sini...',
   'tools.jsonFormatter.emptyOutput': 'Klik Format / Perindah atau Perkecil / Padatkan untuk melihat hasilnya',

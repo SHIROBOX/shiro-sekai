@@ -71,7 +71,7 @@ export const bn: TranslationDict = {
   'tools.jsonFormatter.minifyCompact': 'সংকুচিত / কম্প্যাক্ট করুন',
   'tools.jsonFormatter.convertTo': 'JSON রূপান্তর করুন',
   'tools.jsonFormatter.download': 'ডাউনলোড',
-  'tools.jsonFormatter.sample': 'নমুনা',
+  'tools.jsonFormatter.clear': 'পরিষ্কার করুন',
   'tools.jsonFormatter.lines': 'লাইন: {{count}}',
   'tools.jsonFormatter.inputPlaceholder': 'এখানে JSON পেস্ট বা টাইপ করুন...',
   'tools.jsonFormatter.emptyOutput': 'ফলাফল দেখতে ফরম্যাট / সুন্দর করুন বা সংকুচিত / কম্প্যাক্ট করুন চাপুন',

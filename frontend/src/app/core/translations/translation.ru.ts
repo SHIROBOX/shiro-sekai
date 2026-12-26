@@ -71,7 +71,7 @@ export const ru: TranslationDict = {
   'tools.jsonFormatter.minifyCompact': 'Сжать / Минимизировать',
   'tools.jsonFormatter.convertTo': 'Преобразовать JSON в',
   'tools.jsonFormatter.download': 'Скачать',
-  'tools.jsonFormatter.sample': 'Пример',
+  'tools.jsonFormatter.clear': 'Очистить',
   'tools.jsonFormatter.lines': 'Строк: {{count}}',
   'tools.jsonFormatter.inputPlaceholder': 'Вставьте или введите JSON здесь...',
   'tools.jsonFormatter.emptyOutput': 'Нажмите «Форматировать / Улучшить вид» или «Сжать / Минимизировать», чтобы увидеть результат',

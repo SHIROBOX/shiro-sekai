@@ -71,7 +71,7 @@ export const zhTW: TranslationDict = {
   'tools.jsonFormatter.minifyCompact': '壓縮 / 精簡',
   'tools.jsonFormatter.convertTo': '將 JSON 轉換為',
   'tools.jsonFormatter.download': '下載',
-  'tools.jsonFormatter.sample': '範例',
+  'tools.jsonFormatter.clear': '清除',
   'tools.jsonFormatter.lines': '行數：{{count}}',
   'tools.jsonFormatter.inputPlaceholder': '在此貼上或輸入 JSON...',
   'tools.jsonFormatter.emptyOutput': '點擊「格式化 / 美化」或「壓縮 / 精簡」以查看結果',

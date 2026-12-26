@@ -71,7 +71,7 @@ export const my: TranslationDict = {
   'tools.jsonFormatter.minifyCompact': 'ကျုံ့ပါ / ကျစ်လျစ်အောင် ပြုလုပ်ပါ',
   'tools.jsonFormatter.convertTo': 'JSON ကို ပြောင်းလဲပါ',
   'tools.jsonFormatter.download': 'ဒေါင်းလုဒ်လုပ်ပါ',
-  'tools.jsonFormatter.sample': 'နမူနာ',
+  'tools.jsonFormatter.clear': 'ရှင်းလင်းပါ',
   'tools.jsonFormatter.lines': 'စာကြောင်း: {{count}}',
   'tools.jsonFormatter.inputPlaceholder': 'JSON ကို ဤနေရာတွင် ကူးထည့် သို့မဟုတ် ရိုက်ထည့်ပါ...',
   'tools.jsonFormatter.emptyOutput': 'ရလဒ်ကြည့်ရန် ဖော်မတ်ချုပ် / သပ်ရပ်အောင် ပြုလုပ်ပါ သို့မဟုတ် ကျုံ့ပါ / ကျစ်လျစ်အောင် ပြုလုပ်ပါ ကို နှိပ်ပါ',

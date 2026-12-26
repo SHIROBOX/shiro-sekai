@@ -71,7 +71,7 @@ export const ja: TranslationDict = {
   'tools.jsonFormatter.minifyCompact': '圧縮 / コンパクト化',
   'tools.jsonFormatter.convertTo': 'JSON を変換',
   'tools.jsonFormatter.download': 'ダウンロード',
-  'tools.jsonFormatter.sample': 'サンプル',
+  'tools.jsonFormatter.clear': 'クリア',
   'tools.jsonFormatter.lines': '行数: {{count}}',
   'tools.jsonFormatter.inputPlaceholder': 'ここに JSON を貼り付けまたは入力...',
   'tools.jsonFormatter.emptyOutput': '「整形 / 見やすくする」または「圧縮 / コンパクト化」をクリックして結果を表示',
