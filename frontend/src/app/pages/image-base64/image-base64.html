@@ -1,0 +1,178 @@
+<main class="page-shell">
+  <header class="topbar">
+    <a class="brand" routerLink="/">
+      <img src="logos/shiro-sekai-logo-horizontal-v2.png" alt="icon-primary">
+    </a>
+    <app-language-selector />
+  </header>
+
+  <header class="tool-head">
+    <img class="head-character" src="character/chibi_pic_base64.png" alt="Shiro-chan" />
+    <h1>{{ 'tools.imageBase64.title' | t }}</h1>
+    <p>{{ 'tools.imageBase64.desc' | t }}</p>
+  </header>
+
+  <div class="converter">
+    <div class="mode-switch" role="group" [attr.aria-label]="'tools.imageBase64.title' | t">
+      <button type="button" [class.active]="mode() === 'toBase64'" (click)="setMode('toBase64')">
+        {{ 'tools.imageBase64.toBase64' | t }}
+      </button>
+      <button type="button" [class.active]="mode() === 'toImage'" (click)="setMode('toImage')">
+        {{ 'tools.imageBase64.toImage' | t }}
+      </button>
+    </div>
+
+    @if (error(); as err) {
+      <div class="status-alert" role="alert">{{ err.key | t: err.params }}</div>
+    }
+
+    @if (mode() === 'toBase64') {
+      <div class="work-grid">
+        <section class="converter-card">
+          <div
+            class="drop-zone"
+            [class.dragging]="dragging()"
+            (dragover)="onDragOver($event)"
+            (dragleave)="onDragLeave($event)"
+            (drop)="onDrop($event)"
+            (click)="fileInput.click()"
+          >
+            <input
+              #fileInput
+              type="file"
+              accept="image/png,image/jpeg,image/gif,image/webp,image/bmp"
+              hidden
+              (change)="onFileChosen($event)"
+            />
+            @if (encodedUrl()) {
+              <img class="preview" [src]="encodedUrl()" alt="" />
+            } @else {
+              <span class="drop-hint">🖼 {{ 'tools.imageBase64.chooseImage' | t }}</span>
+            }
+          </div>
+
+          @if (encodedMeta()) {
+            <div class="meta-row">
+              <span class="meta">{{ encodedMeta() }}</span>
+              <button type="button" class="btn-action" (click)="clear()">{{ 'tools.imageBase64.clear' | t }}</button>
+            </div>
+          }
+        </section>
+
+        <section class="converter-card">
+          <div class="output-head">
+            <strong>{{ 'tools.imageBase64.result' | t }}</strong>
+            <app-copy-button [text]="encodedUrl()" />
+          </div>
+          <textarea class="data-url-box" readonly spellcheck="false" [ngModel]="encodedUrl()"></textarea>
+        </section>
+      </div>
+    } @else {
+      <div class="work-grid">
+        <section class="converter-card">
+          <label class="input-block">
+            <strong>{{ 'tools.imageBase64.pasteBase64' | t }}</strong>
+            <textarea
+              spellcheck="false"
+              [ngModel]="base64Input()"
+              (ngModelChange)="base64Input.set($event)"
+              [placeholder]="'tools.imageBase64.pasteBase64' | t"
+            ></textarea>
+          </label>
+
+          <div class="actions">
+            <button type="button" class="btn-primary-action" (click)="convert()">
+              {{ 'tools.imageBase64.convert' | t }}
+            </button>
+            <button type="button" class="btn-action" (click)="clear()">{{ 'tools.imageBase64.clear' | t }}</button>
+          </div>
+        </section>
+
+        <section class="converter-card">
+          <div class="output-head">
+            <strong>{{ 'tools.imageBase64.preview' | t }}</strong>
+            @if (decodedInfo(); as info) {
+              <span class="meta">{{ info.size }} · {{ info.format }}</span>
+            }
+          </div>
+
+          @if (decodedUrl()) {
+            @if (decodedInfo(); as info) {
+              <img class="preview" [src]="decodedUrl()" alt="" />
+              <dl class="image-details">
+                <div>
+                  <dt>{{ 'tools.imageBase64.name' | t }}</dt>
+                  <dd>{{ info.name }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'tools.imageBase64.size' | t }}</dt>
+                  <dd>{{ info.size }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'tools.imageBase64.format' | t }}</dt>
+                  <dd>{{ info.format }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'tools.imageBase64.type' | t }}</dt>
+                  <dd>{{ info.mime }}</dd>
+                </div>
+              </dl>
+              <button type="button" class="btn-action download-btn" (click)="download()">⬇ {{ 'tools.imageBase64.download' | t }}</button>
+            }
+          } @else {
+            <div class="drop-zone preview-empty">
+              <span class="drop-hint">🖼 {{ 'tools.imageBase64.noPreview' | t }}</span>
+            </div>
+          }
+        </section>
+      </div>
+    }
+  </div>
+
+  <section class="json-guide" aria-labelledby="image-base64-guide-title">
+    <div class="section-heading">
+      <h2 id="image-base64-guide-title">{{ 'tools.imageBase64.guide.title' | t }}</h2>
+    </div>
+
+    <div class="guide-mascot">
+      <img src="character/character_recomment.png" alt="Shiro-chan" loading="lazy">
+      <div class="guide-bubble">
+        <span class="guide-kicker">{{ 'tools.imageBase64.guide.kicker' | t }}</span>
+        <p>{{ 'tools.imageBase64.guide.intro' | t }}</p>
+      </div>
+    </div>
+
+    <div class="guide-grid">
+      <article class="guide-card">
+        <span class="guide-step">01</span>
+        <h3>{{ 'tools.imageBase64.guide.step1Title' | t }}</h3>
+        <p>{{ 'tools.imageBase64.guide.step1Body' | t }}</p>
+      </article>
+      <article class="guide-card">
+        <span class="guide-step">02</span>
+        <h3>{{ 'tools.imageBase64.guide.step2Title' | t }}</h3>
+        <p>{{ 'tools.imageBase64.guide.step2Body' | t }}</p>
+      </article>
+      <article class="guide-card">
+        <span class="guide-step">03</span>
+        <h3>{{ 'tools.imageBase64.guide.step3Title' | t }}</h3>
+        <p>{{ 'tools.imageBase64.guide.step3Body' | t }}</p>
+      </article>
+      <article class="guide-card">
+        <span class="guide-step">04</span>
+        <h3>{{ 'tools.imageBase64.guide.step4Title' | t }}</h3>
+        <p>{{ 'tools.imageBase64.guide.step4Body' | t }}</p>
+      </article>
+    </div>
+
+    <div class="guide-security">
+      <h3>🔒 {{ 'tools.imageBase64.guide.securityTitle' | t }}</h3>
+      <ul>
+        <li>{{ 'tools.imageBase64.guide.sec1' | t }}</li>
+        <li>{{ 'tools.imageBase64.guide.sec2' | t }}</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>©2027 SHIRO SEKAI</footer>
+</main>

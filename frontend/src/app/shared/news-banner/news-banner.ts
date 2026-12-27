@@ -41,6 +41,14 @@ export class NewsBanner {
       toolSlug: 'diff',
       date: '2026.12.26',
     },
+    {
+      image: 'news_pic_to_base64.jpeg',
+      altKey: 'home.news.slide5Title',
+      titleKey: 'home.news.slide5Title',
+      descKey: 'home.news.slide5Desc',
+      toolSlug: 'image-base64',
+      date: '2026.12.27',
+    },
   ];
 
   // Clone of the first slide appended so every advance slides left, including the wrap-around
