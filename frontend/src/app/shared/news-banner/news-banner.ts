@@ -26,7 +26,7 @@ export class NewsBanner {
 
   protected readonly slides: readonly NewsSlide[] = [
     {
-      image: 'json_formater_v2.jpeg',
+      image: 'news_json_formatter.jpeg',
       altKey: 'home.news.slide1Title',
       titleKey: 'home.news.slide1Title',
       descKey: 'home.news.slide1Desc',
@@ -34,7 +34,7 @@ export class NewsBanner {
       date: '2026.12.23',
     },
     {
-      image: 'diff.jpeg',
+      image: 'news_diff.jpeg',
       altKey: 'home.news.slide4Title',
       titleKey: 'home.news.slide4Title',
       descKey: 'home.news.slide4Desc',
