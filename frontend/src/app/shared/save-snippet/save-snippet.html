@@ -1,8 +1,0 @@
-<div class="row">
-  <input type="text" class="title" maxlength="120" [placeholder]="'common.saveTitlePlaceholder' | t"
-         [attr.aria-label]="'common.saveTitleAria' | t" [ngModel]="title()" (ngModelChange)="title.set($event)">
-  <button type="button" class="btn" [disabled]="!content() || busy()" (click)="save()">{{ 'common.saveResult' | t }}</button>
-  @if (message()) {
-    <span role="status">{{ message() }}</span>
-  }
-</div>

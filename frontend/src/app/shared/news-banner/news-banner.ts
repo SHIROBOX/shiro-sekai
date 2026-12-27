@@ -34,22 +34,6 @@ export class NewsBanner {
       date: '2026.12.23',
     },
     {
-      image: 'news-02.png',
-      altKey: 'home.news.slide2Title',
-      titleKey: 'home.news.slide2Title',
-      descKey: 'home.news.slide2Desc',
-      toolSlug: 'base64',
-      date: '2026.12.20',
-    },
-    {
-      image: 'news-03.png',
-      altKey: 'home.news.slide3Title',
-      titleKey: 'home.news.slide3Title',
-      descKey: 'home.news.slide3Desc',
-      toolSlug: 'uuid',
-      date: '2026.12.18',
-    },
-    {
       image: 'diff.jpeg',
       altKey: 'home.news.slide4Title',
       titleKey: 'home.news.slide4Title',
