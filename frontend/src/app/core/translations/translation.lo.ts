@@ -1,6 +1,7 @@
 import type { TranslationDict } from './types';
 
 export const lo: TranslationDict = {
+  'common.backToTop': 'ກັບຂຶ້ນເທິງ',
   'app.title': 'SHIRO SEKAI — ເຄື່ອງມືອອນລາຍຟຣີ',
   'common.language': 'ພາສາ',
   'common.chooseLanguage': 'ເລືອກພາສາ',

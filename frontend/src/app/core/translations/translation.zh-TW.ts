@@ -1,6 +1,7 @@
 import type { TranslationDict } from './types';
 
 export const zhTW: TranslationDict = {
+  'common.backToTop': '返回頂部',
   'app.title': 'SHIRO SEKAI — 免費線上工具',
   'common.language': '語言',
   'common.chooseLanguage': '選擇語言',

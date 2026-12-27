@@ -1,6 +1,7 @@
 import type { TranslationDict } from './types';
 
 export const bn: TranslationDict = {
+  'common.backToTop': 'উপরে ফিরে যান',
   'app.title': 'SHIRO SEKAI — বিনামূল্যে অনলাইন টুল',
   'common.language': 'ভাষা',
   'common.chooseLanguage': 'ভাষা নির্বাচন করুন',

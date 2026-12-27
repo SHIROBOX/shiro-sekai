@@ -2,10 +2,11 @@ import { Component, inject } from '@angular/core';
 import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterOutlet } from '@angular/router';
 import { LoadingService } from './core/loading.service';
 import { FullLoading } from './shared/full-loading/full-loading';
+import { TopToPage } from './shared/top-to-page/top-to-page';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, FullLoading],
+  imports: [RouterOutlet, FullLoading, TopToPage],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })

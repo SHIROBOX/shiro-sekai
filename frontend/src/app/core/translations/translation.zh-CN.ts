@@ -1,6 +1,7 @@
 import type { TranslationDict } from './types';
 
 export const zhCN: TranslationDict = {
+  'common.backToTop': '返回顶部',
   'app.title': 'SHIRO SEKAI — 免费在线工具',
   'common.language': '语言',
   'common.chooseLanguage': '选择语言',

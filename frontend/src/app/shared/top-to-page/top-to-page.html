@@ -1,0 +1,10 @@
+<button
+  type="button"
+  class="top-to-page-btn"
+  [class.visible]="visible()"
+  [attr.aria-label]="'common.backToTop' | t"
+  [title]="'common.backToTop' | t"
+  (click)="scrollToTop()"
+>
+  <img src="character/chibi_top_to_page.png" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+</button>

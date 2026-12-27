@@ -1,6 +1,7 @@
 import type { TranslationDict } from './types';
 
 export const de: TranslationDict = {
+  'common.backToTop': 'Nach oben',
   'app.title': 'SHIRO SEKAI — Kostenlose Online-Tools',
   'common.language': 'Sprache',
   'common.chooseLanguage': 'Sprache auswählen',

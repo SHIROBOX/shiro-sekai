@@ -1,0 +1,78 @@
+:host {
+  position: fixed;
+  inset-inline-end: 22px;
+  bottom: 22px;
+  z-index: 60;
+}
+
+.top-to-page-btn {
+  display: block;
+  width: 86px;
+  height: 132px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(16px) scale(0.94);
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+
+  &.visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+  }
+
+  &.visible:hover {
+    transform: translateY(0) scale(1.06);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--ss-primary, #2e8b57);
+    outline-offset: 4px;
+    border-radius: 10px;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center bottom;
+    filter: drop-shadow(-3px 4px 8px rgba(10, 28, 22, 0.22));
+    animation: top-to-page-float 2.5s ease-in-out infinite;
+    will-change: transform;
+  }
+}
+
+@media (max-width: 700px) {
+  :host {
+    inset-inline-end: 14px;
+    bottom: 14px;
+  }
+
+  .top-to-page-btn {
+    width: 66px;
+    height: 101px;
+  }
+}
+
+@keyframes top-to-page-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .top-to-page-btn,
+  .top-to-page-btn img {
+    transition: none;
+    animation: none;
+  }
+}

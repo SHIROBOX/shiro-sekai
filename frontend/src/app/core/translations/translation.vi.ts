@@ -1,6 +1,7 @@
 import type { TranslationDict } from './types';
 
 export const vi: TranslationDict = {
+  'common.backToTop': 'Về đầu trang',
   'app.title': 'SHIRO SEKAI — Công cụ trực tuyến miễn phí',
   'common.language': 'Ngôn ngữ',
   'common.chooseLanguage': 'Chọn ngôn ngữ',
