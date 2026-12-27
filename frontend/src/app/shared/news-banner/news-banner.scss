@@ -115,17 +115,11 @@
   }
 }
 
-.bubble-kicker {
-  align-self: flex-start;
-  padding: 2px 8px;
-  border: 2px solid var(--ss-dark);
-  border-radius: 4px;
-  background: var(--ss-primary);
-  color: #fff;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+.bubble-title,
+.bubble-desc {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .bubble-title {
@@ -343,24 +337,35 @@
   }
 
   .speech-bubble {
-    top: 5%;
+    top: 6%;
     left: 4%;
-    width: 62%;
-    padding: 10px 12px;
+    width: 52%;
+    gap: 4px;
+    padding: 8px 10px 10px;
     border-width: 2px;
-    border-radius: 16px 16px 16px 4px;
+    border-radius: 14px 14px 14px 4px;
     box-shadow: 3px 3px 0 var(--ss-dark);
 
     &::before {
-      right: -20px;
-      bottom: 10px;
-      border-width: 13px 0 0 19px;
+      right: -14px;
+      bottom: 8px;
+      border-width: 10px 0 0 14px;
     }
 
     &::after {
-      right: -16px;
-      bottom: 12px;
-      border-width: 9px 0 0 15px;
+      right: -11px;
+      bottom: 10px;
+      border-width: 7px 0 0 11px;
+    }
+
+    .bubble-title {
+      font-size: 14px;
+      line-height: 1.2;
+    }
+
+    .bubble-desc {
+      font-size: 10px;
+      line-height: 1.35;
     }
   }
 
@@ -389,7 +394,9 @@
   }
 
   .show-character {
-    max-width: 55%;
+    max-width: 50%;
+    height: 90%;
+    bottom: 0;
   }
 }
 
@@ -398,11 +405,32 @@
   will-change: transform;
 }
 
+@media (max-width: 700px) {
+  .show-character {
+    animation: float-y-sm 2.5s ease-in-out infinite;
+  }
+}
+
 @keyframes float-y {
   0%, 100% {
     transform: translateY(0);
   }
   50% {
     transform: translateY(-14px);
+  }
+}
+
+@keyframes float-y-sm {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .show-character {
+    animation: none;
   }
 }

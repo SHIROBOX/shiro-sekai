@@ -44,7 +44,6 @@ describe('HomePage topbar', () => {
     const home: HTMLElement = fixture.nativeElement;
 
     expect(home.querySelector('.hero app-news-banner .speech-bubble')).toBeTruthy();
-    expect(home.querySelector('.hero app-news-banner .bubble-kicker')?.textContent).toContain('ชิโร่แนะนำ');
     expect(home.querySelector('.hero app-news-banner .bubble-title')?.textContent).toContain('JSON Formatter พร้อมใช้งาน!');
     expect(home.querySelector('.hero app-news-banner .bubble-desc')?.textContent).toContain('จัดรูปแบบ');
     expect(home.querySelectorAll('.hero app-news-banner .slide-image')).toHaveLength(5);
@@ -68,7 +67,6 @@ describe('HomePage topbar', () => {
 
     i18n.setLanguage('th');
     fixture.detectChanges();
-    expect(home.querySelector('.bubble-kicker')?.textContent).toContain('ชิโร่แนะนำ');
     expect(home.querySelector('.bubble-title')?.textContent).toContain('JSON Formatter พร้อมใช้งาน!');
     expect(home.querySelector('.bubble-desc')?.textContent).toContain('จัดรูปแบบ');
   });
