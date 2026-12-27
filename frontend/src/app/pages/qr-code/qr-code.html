@@ -1,0 +1,198 @@
+<main class="page-shell">
+  <header class="topbar">
+    <a class="brand" routerLink="/">
+      <img src="logos/shiro-sekai-logo-horizontal-v2.png" alt="icon-primary">
+    </a>
+    <app-language-selector />
+  </header>
+
+  <header class="tool-head">
+    <img class="head-character" src="character/chibi_qrcode.png" alt="Shiro-chan" />
+    <h1>{{ 'tools.qrCode.title' | t }}</h1>
+    <p>{{ 'tools.qrCode.desc' | t }}</p>
+  </header>
+
+  <div class="converter">
+    <section class="card">
+      <h2 class="section-title">{{ 'tools.qrCode.content' | t }}</h2>
+      <div class="type-grid">
+        @for (type of types; track type.id) {
+          <button
+            type="button"
+            class="type-btn"
+            [class.active]="contentType() === type.id"
+            (click)="selectType(type.id)"
+          >
+            <span class="type-icon" aria-hidden="true">{{ type.icon }}</span>
+            <span>{{ type.labelKey | t }}</span>
+          </button>
+        }
+      </div>
+
+      <div class="fields">
+        @for (field of currentType().fields; track field.key) {
+          <label class="field">
+            <span>{{ field.labelKey | t }}</span>
+            @switch (field.kind) {
+              @case ('textarea') {
+                <textarea
+                  rows="3"
+                  [ngModel]="values()[field.key] ?? ''"
+                  (ngModelChange)="setField(field.key, $event)"
+                ></textarea>
+              }
+              @case ('select') {
+                <select
+                  [ngModel]="values()[field.key] ?? field.options?.[0] ?? ''"
+                  (ngModelChange)="setField(field.key, $event)"
+                >
+                  @for (opt of field.options ?? []; track opt) {
+                    <option [value]="opt">{{ opt }}</option>
+                  }
+                </select>
+              }
+              @case ('file') {
+                <input type="file" (change)="onFileChosen($event)" />
+              }
+              @default {
+                <input
+                  [type]="field.kind"
+                  [ngModel]="values()[field.key] ?? ''"
+                  (ngModelChange)="setField(field.key, $event)"
+                />
+              }
+            }
+          </label>
+        }
+        @if (error()) {
+          <p class="error" role="alert">{{ error() | t }}</p>
+        }
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="tabs" role="tablist">
+        @for (tab of ['frames', 'shapes', 'logo', 'level']; track tab) {
+          <button
+            type="button"
+            role="tab"
+            [class.active]="activeTab() === tab"
+            [attr.aria-selected]="activeTab() === tab"
+            (click)="activeTab.set($any(tab))"
+          >
+            {{ 'tools.qrCode.tab.' + tab | t }}
+          </button>
+        }
+      </div>
+
+      @switch (activeTab()) {
+        @case ('frames') {
+          <div class="options">
+            @for (frameId of frames; track frameId) {
+              <button type="button" class="option-btn" [class.active]="frame() === frameId" (click)="frame.set(frameId)">
+                <span [class]="'swatch frame-swatch frame-' + frameId" [style.--frame-color]="frameColor()"></span>
+                <span>{{ 'tools.qrCode.frame.' + frameId | t }}</span>
+              </button>
+            }
+            <label class="color-field">
+              <span>{{ 'tools.qrCode.frameColor' | t }}</span>
+              <input type="color" [ngModel]="frameColor()" (ngModelChange)="frameColor.set($event)" />
+            </label>
+            <label class="upload-field">
+              <span>{{ 'tools.qrCode.frameUpload' | t }}</span>
+              <input type="file" accept="image/*" (change)="onImageUpload($event, 'frame')" />
+            </label>
+            @if (frameImage()) {
+              <button type="button" class="option-btn" (click)="removeImage('frame')">{{ 'tools.qrCode.remove' | t }}</button>
+            }
+          </div>
+        }
+        @case ('shapes') {
+          <div class="options">
+            @for (shapeId of shapes; track shapeId) {
+              <button type="button" class="option-btn" [class.active]="shape() === shapeId" (click)="shape.set(shapeId)">
+                <span class="shape-dot" [style.background]="bodyColor()"></span>
+                <span>{{ 'tools.qrCode.shape.' + shapeId | t }}</span>
+              </button>
+            }
+            <label class="color-field">
+              <span>{{ 'tools.qrCode.bodyColor' | t }}</span>
+              <input type="color" [ngModel]="bodyColor()" (ngModelChange)="bodyColor.set($event)" />
+            </label>
+            <label class="color-field">
+              <span>{{ 'tools.qrCode.bgColor' | t }}</span>
+              <input type="color" [ngModel]="bgColor()" (ngModelChange)="bgColor.set($event)" />
+            </label>
+          </div>
+        }
+        @case ('logo') {
+          <div class="options">
+            <label class="upload-field">
+              <span>{{ 'tools.qrCode.logoUpload' | t }}</span>
+              <input type="file" accept="image/*" (change)="onImageUpload($event, 'logo')" />
+            </label>
+            @if (logoImage()) {
+              <img class="logo-thumb" [src]="logoImage()!" alt="" />
+              <label class="range-field">
+                <span>{{ 'tools.qrCode.logoSize' | t }}: {{ logoSize() }}%</span>
+                <input type="range" min="10" max="30" [ngModel]="logoSize()" (ngModelChange)="logoSize.set(+$event)" />
+              </label>
+              <button type="button" class="option-btn" (click)="removeImage('logo')">{{ 'tools.qrCode.remove' | t }}</button>
+            }
+          </div>
+        }
+        @case ('level') {
+          <div class="level-grid">
+            @for (lvl of levels; track lvl.id) {
+              <button
+                type="button"
+                class="level-btn"
+                [class.active]="level() === lvl.id"
+                (click)="level.set(lvl.id)"
+              >
+                <strong>{{ lvl.titleKey | t }}</strong>
+                <span>{{ lvl.descKey | t }}</span>
+              </button>
+            }
+          </div>
+        }
+      }
+    </section>
+
+    <div class="result-grid">
+      <section class="card preview-card">
+        <h2 class="section-title">{{ 'tools.qrCode.preview' | t }}</h2>
+        @if (payload()) {
+          <canvas #qrCanvas class="qr-canvas"></canvas>
+        } @else {
+          <p class="empty">{{ 'tools.qrCode.empty' | t }}</p>
+        }
+      </section>
+
+      <section class="card download-card">
+        <h2 class="section-title">{{ 'tools.qrCode.download' | t }}</h2>
+        <label class="field">
+          <span>{{ 'tools.qrCode.size' | t }}</span>
+          <select [ngModel]="size()" (ngModelChange)="size.set(+$event)">
+            @for (s of sizes; track s) {
+              <option [ngValue]="s">{{ s }} × {{ s }} px</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          <span>{{ 'tools.qrCode.format' | t }}</span>
+          <select [ngModel]="format()" (ngModelChange)="format.set($event)">
+            @for (fmt of formats; track fmt) {
+              <option [value]="fmt">{{ fmt | uppercase }}</option>
+            }
+          </select>
+        </label>
+        <button type="button" class="btn-primary-action" [disabled]="!payload()" (click)="download()">
+          ⬇ {{ 'tools.qrCode.download' | t }}
+        </button>
+      </section>
+    </div>
+  </div>
+
+  <footer>©2027 SHIRO SEKAI</footer>
+</main>

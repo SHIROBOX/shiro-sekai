@@ -49,6 +49,14 @@ export class NewsBanner {
       toolSlug: 'image-base64',
       date: '2026.12.27',
     },
+    {
+      image: 'news_qrcode.jpeg',
+      altKey: 'home.news.slide6Title',
+      titleKey: 'home.news.slide6Title',
+      descKey: 'home.news.slide6Desc',
+      toolSlug: 'qr-code',
+      date: '2026.12.27',
+    },
   ];
 
   // Clone of the first slide appended so every advance slides left, including the wrap-around
