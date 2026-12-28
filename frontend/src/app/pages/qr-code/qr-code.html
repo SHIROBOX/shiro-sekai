@@ -14,20 +14,19 @@
 
   <div class="converter">
     <section class="card">
-      <h2 class="section-title">{{ 'tools.qrCode.content' | t }}</h2>
-      <div class="type-grid">
-        @for (type of types; track type.id) {
-          <button
-            type="button"
-            class="type-btn"
-            [class.active]="contentType() === type.id"
-            (click)="selectType(type.id)"
-          >
-            <span class="type-icon" aria-hidden="true">{{ type.icon }}</span>
-            <span>{{ type.labelKey | t }}</span>
-          </button>
-        }
+      <div class="step-heading">
+        <span class="step-badge">Step 1</span>
+        <h2>{{ 'tools.qrCode.step1' | t }}</h2>
       </div>
+
+      <label class="field">
+        <span>{{ 'tools.qrCode.selectContent' | t }}</span>
+        <select [ngModel]="contentType()" (ngModelChange)="selectType($event)">
+          @for (type of types; track type.id) {
+            <option [value]="type.id">{{ type.labelKey | t }}</option>
+          }
+        </select>
+      </label>
 
       <div class="fields">
         @for (field of currentType().fields; track field.key) {
@@ -71,6 +70,11 @@
     </section>
 
     <section class="card">
+      <div class="step-heading">
+        <span class="step-badge">Step 2</span>
+        <h2>{{ 'tools.qrCode.step2' | t }}</h2>
+      </div>
+
       <div class="tabs" role="tablist">
         @for (tab of ['frames', 'shapes', 'logo', 'level']; track tab) {
           <button
@@ -94,17 +98,11 @@
                 <span>{{ 'tools.qrCode.frame.' + frameId | t }}</span>
               </button>
             }
+
             <label class="color-field">
               <span>{{ 'tools.qrCode.frameColor' | t }}</span>
               <input type="color" [ngModel]="frameColor()" (ngModelChange)="frameColor.set($event)" />
             </label>
-            <label class="upload-field">
-              <span>{{ 'tools.qrCode.frameUpload' | t }}</span>
-              <input type="file" accept="image/*" (change)="onImageUpload($event, 'frame')" />
-            </label>
-            @if (frameImage()) {
-              <button type="button" class="option-btn" (click)="removeImage('frame')">{{ 'tools.qrCode.remove' | t }}</button>
-            }
           </div>
         }
         @case ('shapes') {
@@ -115,10 +113,12 @@
                 <span>{{ 'tools.qrCode.shape.' + shapeId | t }}</span>
               </button>
             }
+
             <label class="color-field">
               <span>{{ 'tools.qrCode.bodyColor' | t }}</span>
               <input type="color" [ngModel]="bodyColor()" (ngModelChange)="bodyColor.set($event)" />
             </label>
+
             <label class="color-field">
               <span>{{ 'tools.qrCode.bgColor' | t }}</span>
               <input type="color" [ngModel]="bgColor()" (ngModelChange)="bgColor.set($event)" />
@@ -129,15 +129,17 @@
           <div class="options">
             <label class="upload-field">
               <span>{{ 'tools.qrCode.logoUpload' | t }}</span>
-              <input type="file" accept="image/*" (change)="onImageUpload($event, 'logo')" />
+              <input type="file" accept="image/*" (change)="onLogoUpload($event)" />
             </label>
+            <p class="hint">{{ 'tools.qrCode.logoHint' | t }}</p>
             @if (logoImage()) {
               <img class="logo-thumb" [src]="logoImage()!" alt="" />
               <label class="range-field">
-                <span>{{ 'tools.qrCode.logoSize' | t }}: {{ logoSize() }}%</span>
-                <input type="range" min="10" max="30" [ngModel]="logoSize()" (ngModelChange)="logoSize.set(+$event)" />
+                <span>{{ 'tools.qrCode.logoSize' | t }}: {{ effectiveLogoSize() }}%</span>
+                <input type="range" min="10" max="18" [ngModel]="logoSize()" (ngModelChange)="logoSize.set(+$event)" />
               </label>
-              <button type="button" class="option-btn" (click)="removeImage('logo')">{{ 'tools.qrCode.remove' | t }}</button>
+              <p class="hint">{{ 'tools.qrCode.logoForcesHigh' | t }}</p>
+              <button type="button" class="option-btn" (click)="removeLogo()">{{ 'tools.qrCode.remove' | t }}</button>
             }
           </div>
         }
@@ -159,40 +161,85 @@
       }
     </section>
 
-    <div class="result-grid">
-      <section class="card preview-card">
-        <h2 class="section-title">{{ 'tools.qrCode.preview' | t }}</h2>
-        @if (payload()) {
-          <canvas #qrCanvas class="qr-canvas"></canvas>
-        } @else {
-          <p class="empty">{{ 'tools.qrCode.empty' | t }}</p>
-        }
-      </section>
+    <section class="card">
+      <div class="step-heading">
+        <span class="step-badge">Step 3</span>
+        <h2>{{ 'tools.qrCode.download' | t }}</h2>
+      </div>
 
-      <section class="card download-card">
-        <h2 class="section-title">{{ 'tools.qrCode.download' | t }}</h2>
-        <label class="field">
-          <span>{{ 'tools.qrCode.size' | t }}</span>
-          <select [ngModel]="size()" (ngModelChange)="size.set(+$event)">
-            @for (s of sizes; track s) {
-              <option [ngValue]="s">{{ s }} × {{ s }} px</option>
-            }
-          </select>
-        </label>
-        <label class="field">
-          <span>{{ 'tools.qrCode.format' | t }}</span>
-          <select [ngModel]="format()" (ngModelChange)="format.set($event)">
-            @for (fmt of formats; track fmt) {
-              <option [value]="fmt">{{ fmt | uppercase }}</option>
-            }
-          </select>
-        </label>
-        <button type="button" class="btn-primary-action" [disabled]="!payload()" (click)="download()">
-          ⬇ {{ 'tools.qrCode.download' | t }}
-        </button>
-      </section>
-    </div>
+      <div class="result-grid">
+        <div class="preview-card">
+          @if (payload()) {
+            <canvas #qrCanvas class="qr-canvas"></canvas>
+          } @else {
+            <p class="empty">{{ 'tools.qrCode.empty' | t }}</p>
+          }
+        </div>
+
+        <div class="download-card">
+          <label class="field">
+            <span>{{ 'tools.qrCode.size' | t }}</span>
+            <select [ngModel]="size()" (ngModelChange)="size.set(+$event)">
+              @for (s of sizes; track s) {
+                <option [ngValue]="s">{{ s }} × {{ s }} px</option>
+              }
+            </select>
+          </label>
+          <label class="field">
+            <span>{{ 'tools.qrCode.format' | t }}</span>
+            <select [ngModel]="format()" (ngModelChange)="format.set($event)">
+              @for (fmt of formats; track fmt) {
+                <option [value]="fmt">{{ fmt | uppercase }}</option>
+              }
+            </select>
+          </label>
+          <button type="button" class="btn-primary-action" [disabled]="!payload()" (click)="download()">
+            ⬇ {{ 'tools.qrCode.download' | t }}
+          </button>
+        </div>
+      </div>
+    </section>
   </div>
+
+  <section class="json-guide" aria-labelledby="qr-code-guide-title">
+    <div class="section-heading">
+      <h2 id="qr-code-guide-title">{{ 'tools.qrCode.guide.title' | t }}</h2>
+    </div>
+
+    <div class="guide-mascot">
+      <img src="character/character_recomment.png" alt="Shiro-chan" loading="lazy">
+      <div class="guide-bubble">
+        <span class="guide-kicker">{{ 'tools.qrCode.guide.kicker' | t }}</span>
+        <p>{{ 'tools.qrCode.guide.intro' | t }}</p>
+      </div>
+    </div>
+
+    <div class="guide-grid">
+      <article class="guide-card">
+        <span class="guide-step">01</span>
+        <h3>{{ 'tools.qrCode.guide.step1Title' | t }}</h3>
+        <p>{{ 'tools.qrCode.guide.step1Body' | t }}</p>
+      </article>
+      <article class="guide-card">
+        <span class="guide-step">02</span>
+        <h3>{{ 'tools.qrCode.guide.step2Title' | t }}</h3>
+        <p>{{ 'tools.qrCode.guide.step2Body' | t }}</p>
+      </article>
+      <article class="guide-card">
+        <span class="guide-step">03</span>
+        <h3>{{ 'tools.qrCode.guide.step3Title' | t }}</h3>
+        <p>{{ 'tools.qrCode.guide.step3Body' | t }}</p>
+      </article>
+    </div>
+
+    <div class="guide-security">
+      <h3>🔒 {{ 'tools.qrCode.guide.securityTitle' | t }}</h3>
+      <ul>
+        <li>{{ 'tools.qrCode.guide.sec1' | t }}</li>
+        <li>{{ 'tools.qrCode.guide.sec2' | t }}</li>
+      </ul>
+    </div>
+  </section>
 
   <footer>©2027 SHIRO SEKAI</footer>
 </main>

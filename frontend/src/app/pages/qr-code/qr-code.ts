@@ -12,7 +12,7 @@ export type ContentType =
   | 'booking' | 'phone' | 'pptx' | 'smart';
 
 export type CustomTab = 'frames' | 'shapes' | 'logo' | 'level';
-export type FrameId = 'none' | 'rounded' | 'circle' | 'ticket' | 'sticker' | 'polaroid' | 'custom';
+export type FrameId = 'none' | 'rounded' | 'circle' | 'ticket';
 export type ShapeId = 'square' | 'rounded' | 'dots' | 'circles' | 'diamond' | 'star' | 'triangle' | 'hex' | 'classy' | 'fluid';
 export type EcLevel = 'L' | 'M' | 'Q' | 'H';
 export type ExportFormat = 'png' | 'jpeg' | 'webp' | 'svg';
@@ -78,7 +78,7 @@ const CONTENT_TYPES: readonly TypeDef[] = [
   { id: 'smart', icon: '✨', labelKey: 'tools.qrCode.type.smart', fields: [F.url] },
 ];
 
-const FRAMES: readonly FrameId[] = ['none', 'rounded', 'circle', 'ticket', 'sticker', 'polaroid', 'custom'];
+const FRAMES: readonly FrameId[] = ['none', 'rounded', 'circle', 'ticket'];
 const SHAPES: readonly ShapeId[] = ['square', 'rounded', 'dots', 'circles', 'diamond', 'star', 'triangle', 'hex', 'classy', 'fluid'];
 const LEVELS: readonly { id: EcLevel; titleKey: string; descKey: string }[] = [
   { id: 'H', titleKey: 'tools.qrCode.level.best', descKey: 'tools.qrCode.level.bestDesc' },
@@ -88,6 +88,8 @@ const LEVELS: readonly { id: EcLevel; titleKey: string; descKey: string }[] = [
 ];
 const FORMATS: readonly ExportFormat[] = ['png', 'jpeg', 'webp', 'svg'];
 const SIZES = [256, 512, 768, 1024];
+const MAX_LOGO_BYTES = 1024 * 1024; // 1 MB
+const MAX_LOGO_PERCENT = 18;
 
 const imageCache = new Map<string, HTMLImageElement>();
 
@@ -202,13 +204,12 @@ export class QrCodeGenerator {
   protected readonly fileData = signal<string>('');
   protected readonly activeTab = signal<CustomTab>('frames');
   protected readonly frame = signal<FrameId>('none');
-  protected readonly frameColor = signal('#2E8B57');
-  protected readonly frameImage = signal<string | null>(null);
+  protected readonly frameColor = signal('#000000');
   protected readonly shape = signal<ShapeId>('square');
-  protected readonly bodyColor = signal('#1E2229');
+  protected readonly bodyColor = signal('#000000');
   protected readonly bgColor = signal('#FFFFFF');
   protected readonly logoImage = signal<string | null>(null);
-  protected readonly logoSize = signal(20);
+  protected readonly logoSize = signal(15);
   protected readonly level = signal<EcLevel>('M');
   protected readonly size = signal(512);
   protected readonly format = signal<ExportFormat>('png');
@@ -221,6 +222,11 @@ export class QrCodeGenerator {
 
   protected readonly payload = computed(() => buildQrPayload(this.contentType(), this.values(), this.fileData()));
 
+  /** A logo hides modules, so error correction H (30%) is required for reliable scanning. */
+  protected readonly effectiveLevel = computed<EcLevel>(() => this.logoImage() ? 'H' : this.level());
+
+  protected readonly effectiveLogoSize = computed(() => Math.min(this.logoSize(), MAX_LOGO_PERCENT));
+
   constructor() {
     afterRenderEffect(() => {
       // Track all inputs that affect the rendered QR code.
@@ -228,17 +234,16 @@ export class QrCodeGenerator {
       const size = this.size();
       const frame = this.frame();
       const frameColor = this.frameColor();
-      const frameImage = this.frameImage();
       const shape = this.shape();
       const bodyColor = this.bodyColor();
       const bgColor = this.bgColor();
       const logoImage = this.logoImage();
-      const logoSize = this.logoSize();
-      const level = this.level();
+      const logoSize = this.effectiveLogoSize();
+      const level = this.effectiveLevel();
       const canvas = this.canvasRef()?.nativeElement;
       if (canvas) {
         void this.render(canvas, payload, {
-          size, frame, frameColor, frameImage, shape, bodyColor, bgColor, logoImage, logoSize, level
+          size, frame, frameColor, shape, bodyColor, bgColor, logoImage, logoSize, level
         });
       }
     });
@@ -276,28 +281,34 @@ export class QrCodeGenerator {
     input.value = '';
   }
 
-  protected onImageUpload(event: Event, target: 'frame' | 'logo'): void {
+  protected onLogoUpload(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      this.error.set('tools.qrCode.imageOnly');
+      input.value = '';
+      return;
+    }
+    if (file.size > MAX_LOGO_BYTES) {
+      this.error.set('tools.qrCode.logoTooLarge');
+      input.value = '';
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
-        if (target === 'frame') this.frameImage.set(reader.result);
-        else this.logoImage.set(reader.result);
+        this.logoImage.set(reader.result);
+        this.error.set('');
       }
     };
     reader.readAsDataURL(file);
     input.value = '';
   }
 
-  protected removeImage(target: 'frame' | 'logo'): void {
-    if (target === 'frame') {
-      this.frameImage.set(null);
-      if (this.frame() === 'custom') this.frame.set('none');
-    } else {
-      this.logoImage.set(null);
-    }
+  protected removeLogo(): void {
+    this.logoImage.set(null);
+    this.level.set('H');
   }
 
   protected download(): void {
@@ -321,13 +332,13 @@ export class QrCodeGenerator {
     if (fmt === 'svg') URL.revokeObjectURL(href);
   }
 
-private async render(
+  private async render(
     canvas: HTMLCanvasElement,
     payload: string,
     cfg: {
-      size: number; frame: FrameId; frameColor: string; frameImage: string | null;
-      shape: ShapeId; bodyColor: string; bgColor: string; logoImage: string | null;
-      logoSize: number; level: EcLevel;
+      size: number; frame: FrameId; frameColor: string;
+      shape: ShapeId; bodyColor: string; bgColor: string;
+      logoImage: string | null; logoSize: number; level: EcLevel;
     }
   ): Promise<void> {
     const token = ++this.renderToken;
@@ -347,22 +358,16 @@ private async render(
       return;
     }
 
+    const qrArea = cfg.size;
     const quiet = 4;
     const total = matrix.size + quiet * 2;
-    const cell = cfg.size / total;
+    const cell = qrArea / total;
     const origin = quiet * cell;
 
     ctx.fillStyle = cfg.bgColor;
     ctx.fillRect(0, 0, cfg.size, cfg.size);
 
-    // Custom uploaded frame image sits behind the QR code.
-    if (cfg.frame === 'custom' && cfg.frameImage) {
-      try {
-        const img = await loadImage(cfg.frameImage);
-        if (token !== this.renderToken) return;
-        ctx.drawImage(img, 0, 0, cfg.size, cfg.size);
-      } catch { /* ignore broken frame */ }
-    } else if (cfg.frame !== 'none') {
+    if (cfg.frame !== 'none') {
       this.drawPresetFrame(ctx, cfg.size, cfg.frame, cfg.frameColor);
     }
 
@@ -370,6 +375,7 @@ private async render(
     const finder = (fx: number, fy: number) => {
       const x = origin + fx * cell;
       const y = origin + fy * cell;
+      ctx.fillStyle = cfg.bodyColor;
       ctx.fillRect(x, y, 7 * cell, 7 * cell);
       ctx.fillStyle = cfg.bgColor;
       ctx.fillRect(x + cell, y + cell, 5 * cell, 5 * cell);
@@ -394,20 +400,25 @@ private async render(
       try {
         const img = await loadImage(cfg.logoImage);
         if (token !== this.renderToken) return;
-        const box = (cfg.size * cfg.logoSize) / 100;
+        const box = (qrArea * cfg.logoSize) / 100;
+        const pad = box * 0.06;
         const x = (cfg.size - box) / 2;
         const y = (cfg.size - box) / 2;
         ctx.fillStyle = cfg.bgColor;
-        roundRect(ctx, x - box * 0.08, y - box * 0.08, box * 1.16, box * 1.16, box * 0.2);
-        ctx.drawImage(img, x, y, box, box);
+        roundRect(ctx, x - pad, y - pad, box + pad * 2, box + pad * 2, box * 0.16);
+        // Preserve aspect ratio so the logo stays centred without stretching.
+        const ratio = Math.min(box / img.width, box / img.height);
+        const w = img.width * ratio;
+        const h = img.height * ratio;
+        ctx.drawImage(img, x + (box - w) / 2, y + (box - h) / 2, w, h);
       } catch { /* ignore broken logo */ }
     }
   }
 
-  private drawPresetFrame(ctx: CanvasRenderingContext2D, size: number, frame: FrameId, color: string): void {
+  private drawPresetFrame(ctx: CanvasRenderingContext2D, size: number, frame: FrameId, stroke: string): void {
     const pad = size * 0.035;
     ctx.save();
-    ctx.strokeStyle = color;
+    ctx.strokeStyle = stroke;
     ctx.lineWidth = Math.max(4, size * 0.02);
     switch (frame) {
       case 'rounded':
@@ -424,48 +435,32 @@ private async render(
         ctx.setLineDash([size * 0.03, size * 0.02]);
         ctx.strokeRect(pad, pad, size - pad * 2, size - pad * 2);
         break;
-      case 'sticker': {
-        ctx.fillStyle = color;
-        const spikes = 20;
-        ctx.beginPath();
-        for (let i = 0; i < spikes * 2; i++) {
-          const r = i % 2 === 0 ? size * 0.49 : size * 0.455;
-          const a = (i * Math.PI) / spikes;
-          const x = size / 2 + Math.cos(a) * r;
-          const y = size / 2 + Math.sin(a) * r;
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = '#fff';
-        ctx.beginPath();
-        ctx.arc(size / 2, size / 2, size * 0.44, 0, Math.PI * 2);
-        ctx.fill();
-        break;
-      }
-      case 'polaroid':
-        ctx.fillStyle = '#fff';
-        ctx.fillRect(0, 0, size, size);
-        ctx.strokeStyle = color;
-        ctx.lineWidth = Math.max(3, size * 0.012);
-        ctx.strokeRect(pad, pad, size - pad * 2, size * 0.88);
-        break;
     }
     ctx.restore();
   }
 
   private buildSvg(payload: string, size: number): string {
-    const qr = QRCode.create(payload, { errorCorrectionLevel: this.level() });
+    const qr = QRCode.create(payload, { errorCorrectionLevel: this.effectiveLevel() });
     const matrix = qr.modules;
     const quiet = 4;
     const total = matrix.size + quiet * 2;
     const cell = size / total;
     const origin = quiet * cell;
+    const bg = this.bgColor();
+    const body = this.bodyColor();
+    const frame = this.frameColor();
     const parts: string[] = [
       `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`,
-      `<rect width="${size}" height="${size}" fill="${this.bgColor()}"/>`
+      `<rect width="${size}" height="${size}" fill="${bg}"/>`
     ];
+    const pad = size * 0.035;
+    if (this.frame() === 'rounded') {
+      parts.push(`<rect x="${pad}" y="${pad}" width="${size - pad * 2}" height="${size - pad * 2}" rx="${size * 0.08}" fill="none" stroke="${frame}" stroke-width="${Math.max(4, size * 0.02)}"/>`);
+    } else if (this.frame() === 'circle') {
+      parts.push(`<circle cx="${size / 2}" cy="${size / 2}" r="${size / 2 - pad}" fill="none" stroke="${frame}" stroke-width="${Math.max(4, size * 0.02)}"/>`);
+    } else if (this.frame() === 'ticket') {
+      parts.push(`<rect x="${pad}" y="${pad}" width="${size - pad * 2}" height="${size - pad * 2}" fill="none" stroke="${frame}" stroke-width="${Math.max(4, size * 0.02)}" stroke-dasharray="${size * 0.03} ${size * 0.02}"/>`);
+    }
     const isFinder = (r: number, c: number) =>
       (r < 8 && c < 8) || (r < 8 && c >= matrix.size - 8) || (r >= matrix.size - 8 && c < 8);
     for (let r = 0; r < matrix.size; r++) {
@@ -474,30 +469,31 @@ private async render(
         const x = origin + c * cell;
         const y = origin + r * cell;
         if (this.shape() === 'dots' || this.shape() === 'circles') {
-          parts.push(`<circle cx="${x + cell / 2}" cy="${y + cell / 2}" r="${cell * (this.shape() === 'dots' ? 0.32 : 0.48)}" fill="${this.bodyColor()}"/>`);
+          parts.push(`<circle cx="${x + cell / 2}" cy="${y + cell / 2}" r="${cell * (this.shape() === 'dots' ? 0.32 : 0.48)}" fill="${body}"/>`);
         } else {
           const rad = ['rounded', 'classy', 'fluid'].includes(this.shape()) ? cell * 0.25 : 0;
-          parts.push(`<rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="${rad}" fill="${this.bodyColor()}"/>`);
+          parts.push(`<rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="${rad}" fill="${body}"/>`);
         }
       }
     }
     const finder = (fx: number, fy: number) => {
       const x = origin + fx * cell;
       const y = origin + fy * cell;
-      parts.push(`<rect x="${x}" y="${y}" width="${7 * cell}" height="${7 * cell}" fill="${this.bodyColor()}"/>`);
-      parts.push(`<rect x="${x + cell}" y="${y + cell}" width="${5 * cell}" height="${5 * cell}" fill="${this.bgColor()}"/>`);
-      parts.push(`<rect x="${x + 2 * cell}" y="${y + 2 * cell}" width="${3 * cell}" height="${3 * cell}" fill="${this.bodyColor()}"/>`);
+      parts.push(`<rect x="${x}" y="${y}" width="${7 * cell}" height="${7 * cell}" fill="${body}"/>`);
+      parts.push(`<rect x="${x + cell}" y="${y + cell}" width="${5 * cell}" height="${5 * cell}" fill="${bg}"/>`);
+      parts.push(`<rect x="${x + 2 * cell}" y="${y + 2 * cell}" width="${3 * cell}" height="${3 * cell}" fill="${body}"/>`);
     };
     finder(0, 0);
     finder(0, matrix.size - 7);
     finder(matrix.size - 7, 0);
     const logo = this.logoImage();
     if (logo) {
-      const box = (size * this.logoSize()) / 100;
+      const box = (size * this.effectiveLogoSize()) / 100;
+      const logoPad = box * 0.06;
       const x = (size - box) / 2;
       const y = (size - box) / 2;
-      parts.push(`<rect x="${x - box * 0.08}" y="${y - box * 0.08}" width="${box * 1.16}" height="${box * 1.16}" rx="${box * 0.2}" fill="${this.bgColor()}"/>`);
-      parts.push(`<image href="${logo}" x="${x}" y="${y}" width="${box}" height="${box}"/>`);
+      parts.push(`<rect x="${x - logoPad}" y="${y - logoPad}" width="${box + logoPad * 2}" height="${box + logoPad * 2}" rx="${box * 0.16}" fill="${bg}"/>`);
+      parts.push(`<image href="${logo}" x="${x}" y="${y}" width="${box}" height="${box}" preserveAspectRatio="xMidYMid meet"/>`);
     }
     parts.push('</svg>');
     return parts.join('');
