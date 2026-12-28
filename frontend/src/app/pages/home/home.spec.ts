@@ -48,7 +48,7 @@ describe('HomePage topbar', () => {
     expect(home.querySelector('.hero app-news-banner .bubble-desc')?.textContent).toContain('จัดรูปแบบ');
     expect(home.querySelectorAll('.hero app-news-banner .slide-image')).toHaveLength(5);
     expect(home.querySelector('.section-heading h2')?.textContent).toContain('เครื่องมือยอดนิยม');
-    expect(home.querySelector('.tool-card[href="/tools/diff"] h3')?.textContent).toContain('เปรียบเทียบข้อความ');
+    expect(home.querySelector('.tool-card[href="/tools/diff"] h4')?.textContent).toContain('เปรียบเทียบข้อความ');
     expect(home.querySelector('.about')).toBeNull();
   });
 

@@ -27,19 +27,24 @@
         <div class="section-heading">
           <h2>{{ 'home.popularTools' | t }}</h2>
         </div>
-        <div class="tool-grid">
-          <a class="tool-card" [class.revealed]="toolsVisible()" routerLink="/tools/json-formatter"><span class="tool-icon" aria-hidden="true">{{ '{}' }}</span>
-            <h3>{{ 'home.tool.jsonFormatter.name' | t }}</h3>
-            <p>{{ 'home.tool.jsonFormatter.desc' | t }}</p></a>
-          <a class="tool-card" [class.revealed]="toolsVisible()" routerLink="/tools/diff"><span class="tool-icon" aria-hidden="true">±</span>
-            <h3>{{ 'home.tool.diff.name' | t }}</h3>
-            <p>{{ 'home.tool.diff.desc' | t }}</p></a>
-          <a class="tool-card" [class.revealed]="toolsVisible()" routerLink="/tools/image-base64"><span class="tool-icon" aria-hidden="true">🖼</span>
-            <h3>{{ 'tools.imageBase64.title' | t }}</h3>
-            <p>{{ 'tools.imageBase64.desc' | t }}</p></a>
-          <a class="tool-card" [class.revealed]="toolsVisible()" routerLink="/tools/qr-code"><span class="tool-icon" aria-hidden="true">▦</span>
-            <h3>{{ 'tools.qrCode.title' | t }}</h3>
-            <p>{{ 'tools.qrCode.desc' | t }}</p></a>
+        <div class="tool-groups">
+          @for (group of toolGroups; track group.key) {
+            <div class="tool-group">
+              <h3 class="group-title">
+                <span class="group-icon" aria-hidden="true">{{ group.icon }}</span>
+                <span>{{ group.labelKey | t }}</span>
+              </h3>
+              <div class="tool-grid">
+                @for (card of group.cards; track card.route) {
+                  <a class="tool-card" [class.revealed]="toolsVisible()" [routerLink]="card.route">
+                    <span class="tool-icon" aria-hidden="true">{{ card.icon }}</span>
+                    <h4>{{ card.titleKey | t }}</h4>
+                    <p>{{ card.descKey | t }}</p>
+                  </a>
+                }
+              </div>
+            </div>
+          }
         </div>
       </section>
       <footer>©2027 SHIRO SEKAI</footer>

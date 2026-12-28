@@ -7,6 +7,20 @@ import { FullLoading } from '../../shared/full-loading/full-loading';
 import { LanguageSelector } from '../../shared/language-selector/language-selector';
 import { NewsBanner } from '../../shared/news-banner/news-banner';
 
+interface ToolCardDef {
+  route: string;
+  icon: string;
+  titleKey: string;
+  descKey: string;
+}
+
+interface ToolGroupDef {
+  key: string;
+  icon: string;
+  labelKey: string;
+  cards: readonly ToolCardDef[];
+}
+
 @Component({
   selector: 'app-home',
   imports: [RouterLink, TranslatePipe, LanguageSelector, NewsBanner, FullLoading],
@@ -16,6 +30,54 @@ import { NewsBanner } from '../../shared/news-banner/news-banner';
 export class HomePage {
   protected readonly catalog = inject(CatalogStore);
   protected readonly toolsVisible = signal(false);
+
+  protected readonly toolGroups: readonly ToolGroupDef[] = [
+    {
+      key: 'code',
+      icon: '</>',
+      labelKey: 'home.group.code',
+      cards: [
+        {
+          route: '/tools/json-formatter',
+          icon: '{}',
+          titleKey: 'tools.jsonFormatter.title',
+          descKey: 'tools.jsonFormatter.desc'
+        },
+        {
+          route: '/tools/image-base64',
+          icon: '🖼',
+          titleKey: 'tools.imageBase64.title',
+          descKey: 'tools.imageBase64.desc'
+        }
+      ]
+    },
+    {
+      key: 'text',
+      icon: '≡',
+      labelKey: 'home.group.text',
+      cards: [
+        {
+          route: '/tools/diff',
+          icon: '±',
+          titleKey: 'home.tool.diff.name',
+          descKey: 'home.tool.diff.desc'
+        }
+      ]
+    },
+    {
+      key: 'tech',
+      icon: '⚙',
+      labelKey: 'home.group.tech',
+      cards: [
+        {
+          route: '/tools/qr-code',
+          icon: '▦',
+          titleKey: 'tools.qrCode.title',
+          descKey: 'tools.qrCode.desc'
+        }
+      ]
+    }
+  ];
 
   private readonly doc = inject(DOCUMENT);
   private readonly zone = inject(NgZone);
