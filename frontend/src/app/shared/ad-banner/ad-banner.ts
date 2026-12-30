@@ -7,8 +7,8 @@ declare global {
   }
 }
 
-/** Replace with your own Google AdSense publisher ID before using the banner. */
-export const ADSENSE_CLIENT = 'ca-pub-0000000000000000';
+/** Google AdSense publisher ID for this site. */
+export const ADSENSE_CLIENT = 'ca-pub-8723418270975312';
 
 const ADSENSE_SCRIPT_ID = 'adsbygoogle-loader';
 const ADSENSE_SCRIPT_URL = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
@@ -19,8 +19,10 @@ let scriptPromise: Promise<void> | null = null;
 function loadAdsense(doc: Document, client: string): Promise<void> {
   if (scriptPromise) return scriptPromise;
 
-  const existing = doc.getElementById(ADSENSE_SCRIPT_ID);
-  if (existing && window.adsbygoogle) {
+  const existing =
+    doc.getElementById(ADSENSE_SCRIPT_ID) ??
+    doc.querySelector(`script[src^="${ADSENSE_SCRIPT_URL}"]`);
+  if (existing) {
     scriptPromise = Promise.resolve();
     return scriptPromise;
   }
