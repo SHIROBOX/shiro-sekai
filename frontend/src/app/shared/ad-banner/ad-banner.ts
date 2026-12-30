@@ -9,6 +9,8 @@ declare global {
 
 /** Google AdSense publisher ID for this site. */
 export const ADSENSE_CLIENT = 'ca-pub-8723418270975312';
+/** Replace with your own Google AdSense ad unit slot ID before going live. */
+export const ADSENSE_DEFAULT_SLOT = '0000000000';
 
 const ADSENSE_SCRIPT_ID = 'adsbygoogle-loader';
 const ADSENSE_SCRIPT_URL = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
