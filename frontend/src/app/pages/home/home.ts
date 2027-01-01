@@ -82,6 +82,19 @@ export class HomePage {
           descKey: 'tools.qrCode.desc'
         }
       ]
+    },
+    {
+      key: 'tournament',
+      icon: '🏆',
+      labelKey: 'home.group.tournament',
+      cards: [
+        {
+          route: '/tools/swiss-round',
+          icon: '⇄',
+          titleKey: 'home.tool.swissRound.name',
+          descKey: 'home.tool.swissRound.desc'
+        }
+      ]
     }
   ];
 

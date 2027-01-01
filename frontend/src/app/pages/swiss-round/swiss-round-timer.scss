@@ -1,0 +1,218 @@
+:host {
+  --dark: var(--ss-dark, #1E2229);
+  --ss-card-dots: radial-gradient(rgba(46, 139, 87, 0.11) 1px, transparent 1.2px) 0 0 / 9px 9px, #fff;
+  display: block;
+}
+
+.timer-shell {
+  max-width: 1240px;
+  min-height: calc(100vh - 36px);
+  margin: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.spectator-board {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 72px clamp(24px, 4vw, 56px) 56px;
+  border: 4px solid var(--dark);
+  border-radius: 20px 20px 20px 6px;
+  background: var(--ss-card-dots);
+  box-shadow: 8px 8px 0 var(--dark);
+  text-align: center;
+
+  &.is-running {
+    background: radial-gradient(rgba(46, 139, 87, 0.14) 1px, transparent 1.2px) 0 0 / 9px 9px, #f7fff9;
+  }
+
+  &.time-low {
+    background: #fefce8;
+  }
+
+  &.time-up {
+    background: #fef2f2;
+  }
+
+  &:hover .btn-fs,
+  &:focus-within .btn-fs {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.btn-fs {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  z-index: 4;
+  padding: 8px 14px;
+  border: 2px solid var(--dark);
+  border-radius: 8px 8px 8px 2px;
+  background: var(--ss-mint, #88D49E);
+  color: var(--dark);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 3px 3px 0 var(--dark);
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.15s ease;
+
+  &:hover {
+    transform: translate(-1px, -1px);
+  }
+}
+
+.board-head {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  right: 160px;
+  z-index: 3;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 10px;
+  min-width: 0;
+  text-align: left;
+}
+
+.tournament-badge {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(14px, 1.5vw, 18px);
+  font-weight: 900;
+  color: #475569;
+}
+
+.round-banner {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 5px 14px;
+  border: 2.5px solid var(--dark);
+  border-radius: 9px 9px 9px 3px;
+  background: var(--ss-mint, #88D49E);
+  box-shadow: 3px 3px 0 var(--dark);
+  font-size: clamp(14px, 1.6vw, 19px);
+  font-weight: 900;
+  color: var(--dark);
+}
+
+.status-pill {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 4px 12px;
+  border: 2px solid var(--dark);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--dark);
+}
+
+.clock-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.giant-clock {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: clamp(88px, 22vw, 280px);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--dark);
+}
+
+.spectator-board.time-low .giant-clock {
+  color: #b45309;
+}
+
+.spectator-board.time-up .giant-clock {
+  color: #b91c1c;
+}
+
+.champion-banner {
+  padding: 8px 18px;
+  border: 2px solid var(--dark);
+  border-radius: 10px;
+  background: #fef9c3;
+  font-size: clamp(18px, 2.5vw, 26px);
+  font-weight: 900;
+}
+
+.qr-corner-box {
+  position: absolute;
+  bottom: 18px;
+  left: 20px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border: 2.5px solid var(--dark);
+  border-radius: 12px 12px 12px 4px;
+  background: #fff;
+  box-shadow: 4px 4px 0 var(--dark);
+  color: var(--dark);
+  text-decoration: none;
+  transition: transform 0.15s ease;
+
+  &:hover {
+    transform: translate(-1px, -1px);
+  }
+
+  img {
+    width: clamp(88px, 11vw, 132px);
+    height: clamp(88px, 11vw, 132px);
+    display: block;
+  }
+}
+
+.qr-corner-caption {
+  font-size: clamp(12px, 1.3vw, 14px);
+  font-weight: 900;
+  color: var(--dark);
+  text-align: center;
+  white-space: nowrap;
+}
+
+@media (hover: none) {
+  .btn-fs {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (max-width: 900px) {
+  .spectator-board.has-qr {
+    padding-bottom: 180px;
+  }
+}
+
+@media (max-width: 680px) {
+  .board-head {
+    right: 20px;
+    flex-wrap: wrap;
+    padding-right: 110px;
+  }
+  .spectator-board {
+    padding-top: 110px;
+  }
+}

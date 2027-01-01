@@ -427,5 +427,10 @@ export const id: TranslationDict = {
   'tools.jwt.guide.sec2': 'Token dengan alg "none" ditandai jelas sebagai tidak aman dan tidak pernah dianggap terverifikasi.',
   'tools.jwt.guide.sec3': 'Input dibatasi 256 KB dan kedalaman 32 tingkat hanya dengan JSON.parse(), tanpa eval atau injeksi HTML.',
   'home.news.slide7Title': 'JWT Decoder & Encoder telah hadir!',
-  'home.news.slide7Desc': 'Dekode, verifikasi tanda tangan, dan tandatangani JSON Web Token langsung di browser.'
+  'home.news.slide7Desc': 'Dekode, verifikasi tanda tangan, dan tandatangani JSON Web Token langsung di browser.',
+  'home.group.tournament': 'Turnamen',
+  'home.tool.swissRound.name': 'Swiss Round Pairing',
+  'home.tool.swissRound.desc': 'Atur ronde & timer, daftar pemain, pasang duel Swiss, ekspor Excel, dan hitung skor 3-1-0.',
+  'home.news.slide8Title': 'Swiss Round Pairing telah hadir!',
+  'home.news.slide8Desc': 'Pasang ronde, ekspor Excel, buka layar timer di tab baru, dan pantau klasemen 3-1-0.'
 };

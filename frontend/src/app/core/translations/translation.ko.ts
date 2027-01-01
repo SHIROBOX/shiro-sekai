@@ -427,5 +427,10 @@ export const ko: TranslationDict = {
   'tools.jwt.guide.sec2': 'alg "none" 토큰은 비보안으로 명시 표시되며 검증됨으로 간주되지 않습니다.',
   'tools.jwt.guide.sec3': '입력은 256 KB, JSON 중첩 32단계로 제한되며 eval이나 HTML 삽입 없이 JSON.parse()만 사용합니다.',
   'home.news.slide7Title': 'JWT Decoder & Encoder 출시!',
-  'home.news.slide7Desc': '브라우저에서 바로 JSON Web Token을 디코드, 서명 검증 및 생성·서명하세요.'
+  'home.news.slide7Desc': '브라우저에서 바로 JSON Web Token을 디코드, 서명 검증 및 생성·서명하세요.',
+  'home.group.tournament': '토너먼트',
+  'home.tool.swissRound.name': '스위스 라운드 대진표',
+  'home.tool.swissRound.desc': '라운드·시간 설정, 참가자 등록, 스위스 대진, Excel 내보내기, 타이머 및 3-1-0 순위 집계.',
+  'home.news.slide8Title': '스위스 라운드 대진표 출시!',
+  'home.news.slide8Desc': '대진 생성, Excel 내보내기, 새 탭 타이머 화면 및 3-1-0 순위를 한곳에서 관리하세요.'
 };

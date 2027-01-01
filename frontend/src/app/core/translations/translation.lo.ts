@@ -427,5 +427,10 @@ export const lo: TranslationDict = {
   'tools.jwt.guide.sec2': 'Token ທີ່ໃຊ້ alg "none" ຈະຖືກແຈ້ງເຕືອນວ່າບໍ່ປອດໄພ ແລະ ບໍ່ຖືວ່າຜ່ານການຢືນຢັນ.',
   'tools.jwt.guide.sec3': 'ຈຳກັດ 256 KB ແລະ 32 ຊັ້ນ ໃຊ້ JSON.parse() ເທົ່ານັ້ນ ບໍ່ມີ eval ຫຼື HTML.',
   'home.news.slide7Title': 'JWT Decoder & Encoder ພ້ອມໃຊ້ງານແລ້ວ!',
-  'home.news.slide7Desc': 'ຖອດລະຫັດ ກວດສອບລາຍເຊັນ ແລະ ສ້າງ/ລົງນາມ JSON Web Token ໃນເບຣາວເຊີ.'
+  'home.news.slide7Desc': 'ຖອດລະຫັດ ກວດສອບລາຍເຊັນ ແລະ ສ້າງ/ລົງນາມ JSON Web Token ໃນເບຣາວເຊີ.',
+  'home.group.tournament': 'ການແຂ່ງຂັນ',
+  'home.tool.swissRound.name': 'ລະບົບຈັບຄູ່ Swiss Round',
+  'home.tool.swissRound.desc': 'ກຳນົດຮອບ ແລະ ເວລາ, ລົງທະບຽນ, ຈັບຄູ່, Export Excel, ຈັບເວລາ ແລະ ຄິດຄະແນນ 3-1-0.',
+  'home.news.slide8Title': 'ລະບົບຈັບຄູ່ Swiss Round ພ້ອມໃຊ້ແລ້ວ!',
+  'home.news.slide8Desc': 'ຈັບຄູ່ແຂ່ງຂັນ, Export Excel, ເປີດໜ້າຈັບເວລາໃນ Tab ໃໝ່ ແລະ ສະຫຼຸບຄະແນນ 3-1-0.'
 };

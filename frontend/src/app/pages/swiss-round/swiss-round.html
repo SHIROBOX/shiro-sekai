@@ -1,0 +1,654 @@
+<main class="page-shell">
+  <header class="topbar">
+    <a class="brand" routerLink="/">
+      <img src="logos/logo_header.png" alt="icon-primary" />
+    </a>
+    <app-language-selector />
+  </header>
+
+  <header class="tool-head">
+    <img class="head-character" src="character/chibi_swissround.png" alt="Shiro-chan" />
+    <h1>{{ 'tools.swissRound.title' | t }}</h1>
+    <p>{{ 'tools.swissRound.desc' | t }}</p>
+  </header>
+
+  <div class="sr-workspace">
+    <!-- Phase progress indicator -->
+    <div class="sr-steps" aria-label="Tournament progress">
+      <div class="step-pill" [class.active]="phase() === 'setup'" [class.done]="phase() !== 'setup'">
+        {{ 'tools.swissRound.stepSetup' | t }}
+      </div>
+      <div class="step-pill" [class.active]="phase() === 'active'" [class.done]="phase() === 'summary'">
+        {{ 'tools.swissRound.stepActive' | t }}
+      </div>
+      <div class="step-pill" [class.active]="phase() === 'summary'">
+        {{ 'tools.swissRound.stepSummary' | t }}
+      </div>
+      <div class="session-bar">
+        <a
+          class="btn-mini btn-new-session"
+          [routerLink]="['/tools/swiss-round']"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {{ 'tools.swissRound.newSessionBtn' | t }} ↗
+        </a>
+      </div>
+    </div>
+
+    <!-- STAGE 1: SETUP & PLAYER REGISTRATION -->
+    @if (phase() === 'setup') {
+      <div class="setup-grid">
+        <section class="sr-card">
+          <h2>{{ 'tools.swissRound.settingsTitle' | t }}</h2>
+          <div class="form-stack">
+            <div class="field">
+              <label for="sr-name">{{ 'tools.swissRound.fieldTournamentName' | t }}</label>
+              <input
+                id="sr-name"
+                type="text"
+                [ngModel]="tournamentName()"
+                (ngModelChange)="tournamentName.set($event)"
+                [placeholder]="'tools.swissRound.placeholderTournamentName' | t"
+              />
+            </div>
+
+            <div class="field">
+              <label for="sr-rounds">{{ 'tools.swissRound.fieldTotalRounds' | t }}</label>
+              <input
+                id="sr-rounds"
+                type="number"
+                min="1"
+                max="20"
+                [ngModel]="totalRounds()"
+                (ngModelChange)="updateTotalRounds($event)"
+              />
+              @if (activePlayerCount() >= 2) {
+                <span class="field-hint">
+                  {{ 'tools.swissRound.recommendedRounds' | t: { players: activePlayerCount(), rounds: recommendedRoundCount() } }}
+                </span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="sr-mins">{{ 'tools.swissRound.fieldRoundMinutes' | t }}</label>
+              <div class="mins-row">
+                <input
+                  id="sr-mins"
+                  type="number"
+                  min="1"
+                  max="180"
+                  [ngModel]="roundMinutes()"
+                  (ngModelChange)="updateRoundMinutes($event)"
+                />
+                <div class="preset-group">
+                  @for (preset of [15, 30, 45, 60]; track preset) {
+                    <button
+                      type="button"
+                      class="btn-chip"
+                      [class.active]="roundMinutes() === preset"
+                      (click)="setRoundMinutesPreset(preset)"
+                    >
+                      {{ preset }}m
+                    </button>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <label class="checkbox-row">
+              <input
+                type="checkbox"
+                [ngModel]="shuffleRound1()"
+                (ngModelChange)="shuffleRound1.set($event)"
+              />
+              <span>{{ 'tools.swissRound.shuffleRound1' | t }}</span>
+            </label>
+          </div>
+        </section>
+
+        <section class="sr-card">
+          <div class="card-head">
+            <h2>{{ 'tools.swissRound.playersTitle' | t }}</h2>
+            <span class="count-badge">{{ 'tools.swissRound.playersCount' | t: { count: players().length } }}</span>
+          </div>
+
+          <form class="add-player-form" (ngSubmit)="addPlayer()">
+            <div class="field flex-2">
+              <label for="sr-player-name">{{ 'tools.swissRound.fieldPlayerName' | t }}</label>
+              <input
+                id="sr-player-name"
+                type="text"
+                name="playerName"
+                [ngModel]="newPlayerName()"
+                (ngModelChange)="newPlayerName.set($event)"
+                [placeholder]="'tools.swissRound.placeholderPlayerName' | t"
+              />
+            </div>
+            <div class="field flex-1">
+              <label for="sr-player-note">{{ 'tools.swissRound.fieldPlayerNote' | t }}</label>
+              <input
+                id="sr-player-note"
+                type="text"
+                name="playerNote"
+                [ngModel]="newPlayerNote()"
+                (ngModelChange)="newPlayerNote.set($event)"
+                [placeholder]="'tools.swissRound.placeholderPlayerNote' | t"
+              />
+            </div>
+            <button type="submit" class="btn btn-mint">{{ 'tools.swissRound.addPlayerBtn' | t }}</button>
+          </form>
+
+          @if (setupError(); as err) {
+            <div class="sr-alert" role="alert">{{ err }}</div>
+          }
+
+          <div class="bulk-box">
+            <label for="sr-bulk">{{ 'tools.swissRound.bulkLabel' | t }}</label>
+            <div class="bulk-row">
+              <textarea
+                id="sr-bulk"
+                rows="3"
+                [ngModel]="bulkInput()"
+                (ngModelChange)="bulkInput.set($event)"
+                [placeholder]="'tools.swissRound.bulkPlaceholder' | t"
+              ></textarea>
+              <div class="bulk-actions">
+                <button type="button" class="btn" (click)="addBulkPlayers()">{{ 'tools.swissRound.bulkAddBtn' | t }}</button>
+                <button type="button" class="btn" (click)="loadSamplePlayers()">{{ 'tools.swissRound.loadSampleBtn' | t }}</button>
+                <button type="button" class="btn danger" [disabled]="players().length === 0" (click)="clearPlayers()">
+                  {{ 'tools.swissRound.clearPlayersBtn' | t }}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          @if (players().length === 0) {
+            <div class="empty-state">{{ 'tools.swissRound.emptyPlayers' | t }}</div>
+          } @else {
+            <div class="roster-chips">
+              @for (p of players(); track p.id) {
+                <div class="player-pill">
+                  <span class="seed-tag">#{{ p.seed }}</span>
+                  <span class="p-name">{{ p.name }}</span>
+                  @if (p.note) {
+                    <span class="p-note">({{ p.note }})</span>
+                  }
+                  <button
+                    type="button"
+                    class="remove-x"
+                    [attr.aria-label]="p.name"
+                    (click)="removePlayer(p.id)"
+                  >
+                    ×
+                  </button>
+                </div>
+              }
+            </div>
+          }
+        </section>
+      </div>
+
+      <div class="launch-bar">
+        <button
+          type="button"
+          class="btn btn-primary btn-lg"
+          [disabled]="activePlayerCount() < 2"
+          (click)="startTournament()"
+        >
+          {{ 'tools.swissRound.startTournamentBtn' | t }}
+        </button>
+        @if (activePlayerCount() < 2) {
+          <span class="hint-muted">{{ 'tools.swissRound.needTwoPlayers' | t }}</span>
+        }
+      </div>
+    }
+
+    <!-- STAGE 2: ACTIVE TOURNAMENT (PAIRING, TIMER, RESULTS, STANDINGS) -->
+    @if (phase() === 'active' && currentRound(); as round) {
+      <section class="sr-card timer-card" [class.time-low]="remainingSeconds() > 0 && remainingSeconds() <= 300" [class.time-up]="remainingSeconds() === 0">
+        <div class="timer-left">
+          <span class="round-kicker">
+            {{ 'tools.swissRound.roundProgress' | t: { current: round.roundNumber, total: totalRounds() } }}
+          </span>
+          <h2>{{ tournamentName() }}</h2>
+          <div class="timer-status-badge">{{ timerStatusKey() | t }}</div>
+        </div>
+
+        <div class="timer-center">
+          <div class="clock-display" aria-live="polite">{{ formattedTimer() }}</div>
+          <label class="checkbox-row compact">
+            <input type="checkbox" [ngModel]="soundAlert()" (ngModelChange)="soundAlert.set($event)" />
+            <span>{{ 'tools.swissRound.soundAlert' | t }}</span>
+          </label>
+        </div>
+
+        <div class="timer-controls">
+          @if (round.status === 'paired') {
+            <button type="button" class="btn btn-primary" (click)="startRoundTimer()">
+              {{ 'tools.swissRound.startRoundBtn' | t }}
+            </button>
+          } @else if (timerRunning()) {
+            <button type="button" class="btn btn-mint" (click)="pauseTimer()">
+              {{ 'tools.swissRound.pauseTimerBtn' | t }}
+            </button>
+          } @else {
+            <button type="button" class="btn btn-primary" [disabled]="remainingSeconds() === 0" (click)="resumeTimer()">
+              {{ 'tools.swissRound.resumeTimerBtn' | t }}
+            </button>
+          }
+          <button type="button" class="btn" (click)="adjustTimer(60)">+1m</button>
+          <button type="button" class="btn" (click)="adjustTimer(300)">+5m</button>
+          <button type="button" class="btn" (click)="resetTimer()">{{ 'tools.swissRound.resetTimerBtn' | t }}</button>
+          <a
+            class="btn btn-mint btn-open-timer"
+            [routerLink]="['/tools/swiss-round/timer']"
+            [queryParams]="{ session: sessionId() }"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {{ 'tools.swissRound.openTimerTabBtn' | t }} ↗
+          </a>
+        </div>
+      </section>
+
+      <div class="toolbar-split">
+        <div class="sr-tabs" role="tablist">
+          <button type="button" role="tab" [attr.aria-selected]="activeTab() === 'current'" [class.active]="activeTab() === 'current'" (click)="activeTab.set('current')">
+            {{ 'tools.swissRound.tabCurrent' | t: { round: round.roundNumber } }}
+          </button>
+          <button type="button" role="tab" [attr.aria-selected]="activeTab() === 'standings'" [class.active]="activeTab() === 'standings'" (click)="activeTab.set('standings')">
+            {{ 'tools.swissRound.tabStandings' | t }}
+          </button>
+          <button type="button" role="tab" [attr.aria-selected]="activeTab() === 'history'" [class.active]="activeTab() === 'history'" (click)="activeTab.set('history')">
+            {{ 'tools.swissRound.tabHistory' | t: { count: rounds().length } }}
+          </button>
+          <button type="button" role="tab" [attr.aria-selected]="activeTab() === 'roster'" [class.active]="activeTab() === 'roster'" (click)="activeTab.set('roster')">
+            {{ 'tools.swissRound.tabRoster' | t: { count: players().length } }}
+          </button>
+        </div>
+
+        <div class="toolbar-right">
+          <button type="button" class="btn btn-mint" (click)="generateRoundQrCode()">
+            {{ 'tools.swissRound.generateQrBtn' | t }}
+          </button>
+          <button type="button" class="btn btn-mint" (click)="exportExcel()">
+            {{ 'tools.swissRound.exportExcelBtn' | t }}
+          </button>
+          <button type="button" class="btn danger" (click)="resetAll()">
+            {{ 'tools.swissRound.resetAllBtn' | t }}
+          </button>
+        </div>
+      </div>
+
+      @if (activeTab() === 'current') {
+        <section class="sr-card">
+          <div class="matches-list">
+            @for (m of round.matches; track m.id) {
+              <div class="match-row" [class.is-done]="m.outcome !== 'pending'">
+                <div class="match-head">
+                  <span class="table-badge">{{ 'tools.swissRound.tableLabel' | t: { table: m.tableNumber } }}</span>
+                  @if (m.isRematch) {
+                    <span class="rematch-badge">{{ 'tools.swissRound.rematchBadge' | t }}</span>
+                  }
+                  <span class="match-result-text">{{ matchSummaryLabel(m) }}</span>
+                </div>
+
+                @if (m.player2Id === null) {
+                  <div class="bye-box">
+                    <strong>{{ playerName(m.player1Id) }}</strong>
+                    <span class="bye-tag">{{ 'tools.swissRound.byeLabel' | t }}</span>
+                  </div>
+                } @else {
+                  <div class="match-body">
+                    <div class="side-player side-left" [class.winner]="m.outcome === 'p1_win'">
+                      <strong>{{ playerName(m.player1Id) }}</strong>
+                      <span class="pts-sub">{{ playerPoints(m.player1Id) }} {{ 'tools.swissRound.ptsUnit' | t }}</span>
+                    </div>
+
+                    <div class="score-inputs">
+                      <input
+                        type="number"
+                        min="0"
+                        [attr.aria-label]="playerName(m.player1Id) + ' ' + ('tools.swissRound.scoreLabel' | t)"
+                        [ngModel]="m.score1"
+                        (ngModelChange)="updateMatchScore(round.roundNumber, m.id, 1, $event)"
+                        placeholder="0"
+                      />
+                      <span class="vs-sep">{{ 'tools.swissRound.vsLabel' | t }}</span>
+                      <input
+                        type="number"
+                        min="0"
+                        [attr.aria-label]="playerName(m.player2Id) + ' ' + ('tools.swissRound.scoreLabel' | t)"
+                        [ngModel]="m.score2"
+                        (ngModelChange)="updateMatchScore(round.roundNumber, m.id, 2, $event)"
+                        placeholder="0"
+                      />
+                    </div>
+
+                    <div class="side-player side-right" [class.winner]="m.outcome === 'p2_win'">
+                      <strong>{{ playerName(m.player2Id) }}</strong>
+                      <span class="pts-sub">{{ playerPoints(m.player2Id) }} {{ 'tools.swissRound.ptsUnit' | t }}</span>
+                    </div>
+
+                    <div class="outcome-btns">
+                      <button type="button" class="btn-mini" [class.active]="m.outcome === 'p1_win'" (click)="setMatchOutcome(round.roundNumber, m.id, 'p1_win')">
+                        {{ 'tools.swissRound.p1WinBtn' | t }}
+                      </button>
+                      <button type="button" class="btn-mini" [class.active]="m.outcome === 'draw'" (click)="setMatchOutcome(round.roundNumber, m.id, 'draw')">
+                        {{ 'tools.swissRound.drawBtn' | t }}
+                      </button>
+                      <button type="button" class="btn-mini" [class.active]="m.outcome === 'p2_win'" (click)="setMatchOutcome(round.roundNumber, m.id, 'p2_win')">
+                        {{ 'tools.swissRound.p2WinBtn' | t }}
+                      </button>
+                      <button type="button" class="btn-mini" (click)="setMatchOutcome(round.roundNumber, m.id, 'pending')">
+                        {{ 'tools.swissRound.clearMatchBtn' | t }}
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
+          <div class="round-footer">
+            @if (pendingMatchCount() > 0) {
+              <span class="pending-note">{{ 'tools.swissRound.pendingWarning' | t: { count: pendingMatchCount() } }}</span>
+            }
+            <button
+              type="button"
+              class="btn btn-primary btn-lg"
+              [disabled]="pendingMatchCount() > 0"
+              (click)="advanceOrFinishRound()"
+            >
+              @if (round.roundNumber < totalRounds()) {
+                {{ 'tools.swissRound.nextRoundBtn' | t: { current: round.roundNumber, next: round.roundNumber + 1 } }}
+              } @else {
+                {{ 'tools.swissRound.finishTournamentBtn' | t }}
+              }
+            </button>
+          </div>
+        </section>
+      }
+
+      @if (activeTab() === 'standings') {
+        <section class="sr-card">
+          <h2>{{ 'tools.swissRound.standingsTitle' | t }}</h2>
+          <div class="table-wrap">
+            <table class="standings-table">
+              <thead>
+                <tr>
+                  <th>{{ 'tools.swissRound.colRank' | t }}</th>
+                  <th>{{ 'tools.swissRound.colPlayer' | t }}</th>
+                  <th class="num">{{ 'tools.swissRound.colPoints' | t }}</th>
+                  <th class="num">{{ 'tools.swissRound.colRecord' | t }}</th>
+                  <th class="num">{{ 'tools.swissRound.colOmw' | t }}</th>
+                  <th class="num">{{ 'tools.swissRound.colPtPct' | t }}</th>
+                  <th class="num">{{ 'tools.swissRound.colForAgainst' | t }}</th>
+                  <th class="num">{{ 'tools.swissRound.colDiff' | t }}</th>
+                  <th>{{ 'tools.swissRound.colStatus' | t }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of standings(); track row.player.id) {
+                  <tr>
+                    <td><strong>#{{ row.rank }}</strong></td>
+                    <td>
+                      <span class="row-player">{{ row.player.name }}</span>
+                      @if (row.player.note) {
+                        <span class="row-note">({{ row.player.note }})</span>
+                      }
+                    </td>
+                    <td class="num"><strong>{{ row.matchPoints }}</strong></td>
+                    <td class="num">{{ row.wins }}-{{ row.draws }}-{{ row.losses }}</td>
+                    <td class="num">{{ formatPercent(row.omwPct) }}</td>
+                    <td class="num">{{ formatPercent(row.pointWinPct) }}</td>
+                    <td class="num">{{ row.pointsFor }} : {{ row.pointsAgainst }}</td>
+                    <td class="num">{{ row.pointDiff >= 0 ? '+' + row.pointDiff : row.pointDiff }}</td>
+                    <td>
+                      <span class="status-tag" [class.dropped]="row.player.dropped">
+                        {{ row.player.dropped ? ('tools.swissRound.droppedBadge' | t) : ('tools.swissRound.activeBadge' | t) }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="tiebreak-note">{{ 'tools.swissRound.tiebreakNote' | t }}</p>
+        </section>
+      }
+
+      @if (activeTab() === 'history') {
+        <div class="history-stack">
+          @for (hist of rounds(); track hist.roundNumber) {
+            <section class="sr-card">
+              <h3>{{ 'tools.swissRound.historyRoundTitle' | t: { round: hist.roundNumber } }}</h3>
+              <div class="history-grid">
+                @for (m of hist.matches; track m.id) {
+                  <div class="hist-row">
+                    <span class="table-badge">{{ 'tools.swissRound.tableLabel' | t: { table: m.tableNumber } }}</span>
+                    <span class="hist-names">
+                      {{ playerName(m.player1Id) }}
+                      <strong>{{ m.player2Id ? ((m.score1 ?? '-') + ' : ' + (m.score2 ?? '-')) : '' }}</strong>
+                      {{ m.player2Id ? playerName(m.player2Id) : 'BYE' }}
+                    </span>
+                    <span class="hist-res">{{ matchSummaryLabel(m) }}</span>
+                  </div>
+                }
+              </div>
+            </section>
+          }
+        </div>
+      }
+
+      @if (activeTab() === 'roster') {
+        <section class="sr-card">
+          <div class="roster-list">
+            @for (p of players(); track p.id) {
+              <div class="roster-row">
+                <div>
+                  <strong>#{{ p.seed }} {{ p.name }}</strong>
+                  @if (p.note) {
+                    <span class="row-note">({{ p.note }})</span>
+                  }
+                  @if (p.dropped) {
+                    <span class="status-tag dropped">{{ 'tools.swissRound.droppedBadge' | t }}</span>
+                  }
+                </div>
+                <button type="button" class="btn-mini" (click)="toggleDropPlayer(p)">
+                  {{ p.dropped ? ('tools.swissRound.rejoinBtn' | t) : ('tools.swissRound.dropBtn' | t) }}
+                </button>
+              </div>
+            }
+          </div>
+        </section>
+      }
+    }
+
+    <!-- STAGE 3: FINAL SUMMARY & PODIUM (TOP 3) -->
+    @if (phase() === 'summary') {
+      <section class="sr-card podium-section">
+        <div class="summary-head">
+          <div>
+            <h2>{{ 'tools.swissRound.summaryTitle' | t }}</h2>
+            <p class="summary-sub">
+              {{ 'tools.swissRound.summarySubtitle' | t: { total: rounds().length, players: players().length } }}
+            </p>
+          </div>
+          <div class="toolbar-right">
+            <button type="button" class="btn btn-primary" (click)="exportExcel()">
+              {{ 'tools.swissRound.exportExcelBtn' | t }}
+            </button>
+            <button type="button" class="btn btn-mint" (click)="restartKeepingPlayers()">
+              {{ 'tools.swissRound.newSamePlayersBtn' | t }}
+            </button>
+            <button type="button" class="btn danger" (click)="resetAll()">
+              {{ 'tools.swissRound.resetAllBtn' | t }}
+            </button>
+          </div>
+        </div>
+
+        <div class="podium-grid">
+          @if (podiumTop3()[0]; as first) {
+            <article class="podium-card place-1">
+              <div class="medal">🏆</div>
+              <span class="place-label">{{ 'tools.swissRound.place1' | t }}</span>
+              <h3>{{ first.player.name }}</h3>
+              <div class="podium-pts">{{ first.matchPoints }} {{ 'tools.swissRound.ptsUnit' | t }}</div>
+              <div class="podium-stats">
+                {{ first.wins }}-{{ first.draws }}-{{ first.losses }} • OMW {{ formatPercent(first.omwPct) }} • {{ first.pointsFor }}:{{ first.pointsAgainst }}
+              </div>
+            </article>
+          }
+
+          @if (podiumTop3()[1]; as second) {
+            <article class="podium-card place-2">
+              <div class="medal">🥈</div>
+              <span class="place-label">{{ 'tools.swissRound.place2' | t }}</span>
+              <h3>{{ second.player.name }}</h3>
+              <div class="podium-pts">{{ second.matchPoints }} {{ 'tools.swissRound.ptsUnit' | t }}</div>
+              <div class="podium-stats">
+                {{ second.wins }}-{{ second.draws }}-{{ second.losses }} • OMW {{ formatPercent(second.omwPct) }} • {{ second.pointsFor }}:{{ second.pointsAgainst }}
+              </div>
+            </article>
+          }
+
+          @if (podiumTop3()[2]; as third) {
+            <article class="podium-card place-3">
+              <div class="medal">🥉</div>
+              <span class="place-label">{{ 'tools.swissRound.place3' | t }}</span>
+              <h3>{{ third.player.name }}</h3>
+              <div class="podium-pts">{{ third.matchPoints }} {{ 'tools.swissRound.ptsUnit' | t }}</div>
+              <div class="podium-stats">
+                {{ third.wins }}-{{ third.draws }}-{{ third.losses }} • OMW {{ formatPercent(third.omwPct) }} • {{ third.pointsFor }}:{{ third.pointsAgainst }}
+              </div>
+            </article>
+          }
+        </div>
+      </section>
+
+      <section class="sr-card">
+        <h3>{{ 'tools.swissRound.standingsTitle' | t }}</h3>
+        <div class="table-wrap">
+          <table class="standings-table">
+            <thead>
+              <tr>
+                <th>{{ 'tools.swissRound.colRank' | t }}</th>
+                <th>{{ 'tools.swissRound.colPlayer' | t }}</th>
+                <th class="num">{{ 'tools.swissRound.colPoints' | t }}</th>
+                <th class="num">{{ 'tools.swissRound.colRecord' | t }}</th>
+                <th class="num">{{ 'tools.swissRound.colOmw' | t }}</th>
+                <th class="num">{{ 'tools.swissRound.colPtPct' | t }}</th>
+                <th class="num">{{ 'tools.swissRound.colForAgainst' | t }}</th>
+                <th class="num">{{ 'tools.swissRound.colDiff' | t }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of standings(); track row.player.id) {
+                <tr>
+                  <td><strong>#{{ row.rank }}</strong></td>
+                  <td>{{ row.player.name }}</td>
+                  <td class="num"><strong>{{ row.matchPoints }}</strong></td>
+                  <td class="num">{{ row.wins }}-{{ row.draws }}-{{ row.losses }}</td>
+                  <td class="num">{{ formatPercent(row.omwPct) }}</td>
+                  <td class="num">{{ formatPercent(row.pointWinPct) }}</td>
+                  <td class="num">{{ row.pointsFor }} : {{ row.pointsAgainst }}</td>
+                  <td class="num">{{ row.pointDiff >= 0 ? '+' + row.pointDiff : row.pointDiff }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="tiebreak-note">{{ 'tools.swissRound.tiebreakNote' | t }}</p>
+      </section>
+    }
+
+    @if (qrShare(); as qr) {
+      <section class="sr-card qr-share-card" aria-labelledby="sr-qr-title">
+        <div class="qr-share-layout">
+          <div class="qr-preview-box">
+            <img [src]="qr.dataUrl" [alt]="'tools.swissRound.qrRoundCaption' | t: { round: qr.roundNumber }" />
+          </div>
+          <div class="qr-share-info">
+            <h2 id="sr-qr-title">{{ 'tools.swissRound.qrRoundCaption' | t: { round: qr.roundNumber } }}</h2>
+            <p class="qr-share-desc">{{ 'tools.swissRound.qrScanHint' | t }}</p>
+            <div class="qr-share-actions">
+              <a
+                class="btn btn-mint"
+                [routerLink]="['/tools/swiss-round/board']"
+                [queryParams]="qrBoardQueryParams()"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {{ 'tools.swissRound.openBoardTabBtn' | t }}
+              </a>
+              <button type="button" class="btn" (click)="clearQrCode()">
+                {{ 'tools.swissRound.clearQrBtn' | t }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    }
+  </div>
+
+  <!-- User Guide -->
+  <section class="json-guide" aria-labelledby="sr-guide-title">
+    <div class="section-heading">
+      <h2 id="sr-guide-title">{{ 'tools.swissRound.guide.title' | t }}</h2>
+    </div>
+
+    <div class="guide-mascot">
+      <img src="character/character_recomment.png" alt="Shiro-chan" loading="lazy" />
+      <div class="guide-bubble">
+        <span class="guide-kicker">{{ 'tools.swissRound.guide.kicker' | t }}</span>
+        <p>{{ 'tools.swissRound.guide.intro' | t }}</p>
+      </div>
+    </div>
+
+    <div class="guide-grid">
+      <article class="guide-card">
+        <div class="guide-step">01</div>
+        <h3>{{ 'tools.swissRound.guide.step1Title' | t }}</h3>
+        <p>{{ 'tools.swissRound.guide.step1Body' | t }}</p>
+      </article>
+      <article class="guide-card">
+        <div class="guide-step">02</div>
+        <h3>{{ 'tools.swissRound.guide.step2Title' | t }}</h3>
+        <p>{{ 'tools.swissRound.guide.step2Body' | t }}</p>
+      </article>
+      <article class="guide-card">
+        <div class="guide-step">03</div>
+        <h3>{{ 'tools.swissRound.guide.step3Title' | t }}</h3>
+        <p>{{ 'tools.swissRound.guide.step3Body' | t }}</p>
+      </article>
+      <article class="guide-card">
+        <div class="guide-step">04</div>
+        <h3>{{ 'tools.swissRound.guide.step4Title' | t }}</h3>
+        <p>{{ 'tools.swissRound.guide.step4Body' | t }}</p>
+      </article>
+      <article class="guide-card">
+        <div class="guide-step">05</div>
+        <h3>{{ 'tools.swissRound.guide.step5Title' | t }}</h3>
+        <p>{{ 'tools.swissRound.guide.step5Body' | t }}</p>
+      </article>
+      <article class="guide-card">
+        <div class="guide-step">06</div>
+        <h3>{{ 'tools.swissRound.guide.step6Title' | t }}</h3>
+        <p>{{ 'tools.swissRound.guide.step6Body' | t }}</p>
+      </article>
+    </div>
+
+    <div class="guide-security">
+      <h3>{{ 'tools.swissRound.guide.securityTitle' | t }}</h3>
+      <ul>
+        <li>{{ 'tools.swissRound.guide.sec1' | t }}</li>
+        <li>{{ 'tools.swissRound.guide.sec2' | t }}</li>
+        <li>{{ 'tools.swissRound.guide.sec3' | t }}</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>©2027 SHIRO SEKAI</footer>
+</main>

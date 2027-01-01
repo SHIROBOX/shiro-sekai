@@ -427,5 +427,10 @@ export const zhCN: TranslationDict = {
   'tools.jwt.guide.sec2': '使用 alg "none" 的令牌会被明确标记为未受保护，绝不会被视为已验证。',
   'tools.jwt.guide.sec3': '输入限制为 256 KB 和 32 层嵌套，仅使用 JSON.parse()，不使用 eval 或 HTML 注入。',
   'home.news.slide7Title': 'JWT Decoder & Encoder 上线啦！',
-  'home.news.slide7Desc': '直接在浏览器中解码、验证签名并生成签名 JSON Web Token。'
+  'home.news.slide7Desc': '直接在浏览器中解码、验证签名并生成签名 JSON Web Token。',
+  'home.group.tournament': '赛事编排',
+  'home.tool.swissRound.name': '瑞士轮对阵编排',
+  'home.tool.swissRound.desc': '设置轮数与时间、选手报名、瑞士轮配对、导出 Excel、倒计时及 3-1-0 积分排名。',
+  'home.news.slide8Title': '瑞士轮对阵编排上线啦！',
+  'home.news.slide8Desc': '自动配对、导出 Excel、新标签页大屏倒计时与 3-1-0 积分榜一站搞定。'
 };

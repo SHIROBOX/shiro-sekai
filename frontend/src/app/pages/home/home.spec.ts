@@ -46,9 +46,10 @@ describe('HomePage topbar', () => {
     expect(home.querySelector('.hero app-news-banner .speech-bubble')).toBeTruthy();
     expect(home.querySelector('.hero app-news-banner .bubble-title')?.textContent).toContain('JSON Formatter พร้อมใช้งาน!');
     expect(home.querySelector('.hero app-news-banner .bubble-desc')?.textContent).toContain('จัดรูปแบบ');
-    expect(home.querySelectorAll('.hero app-news-banner .slide-image')).toHaveLength(6);
+    expect(home.querySelectorAll('.hero app-news-banner .slide-image')).toHaveLength(7);
     expect(home.querySelector('.section-heading h2')?.textContent).toContain('เครื่องมือยอดนิยม');
     expect(home.querySelector('.tool-card[href="/tools/diff"] h4')?.textContent).toContain('เปรียบเทียบข้อความ');
+    expect(home.querySelector('.tool-card[href="/tools/swiss-round"] h4')?.textContent).toContain('ระบบจับคู่ Swiss Round');
     expect(home.querySelector('.about')).toBeNull();
   });
 

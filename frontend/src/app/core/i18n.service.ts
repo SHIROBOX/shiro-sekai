@@ -199,7 +199,8 @@ export class I18nService {
 
   /** Register or extend translations for any language at runtime. */
   registerTranslations(code: string, dict: TranslationDict): void {
-    const key = code.trim().toLowerCase();
+    const normalized = code.trim().toLowerCase();
+    const key = this.languages().find(lang => lang.code.toLowerCase() === normalized)?.code ?? normalized;
     this.dictionaries.update(all => ({
       ...all,
       [key]: { ...all[key], ...dict }

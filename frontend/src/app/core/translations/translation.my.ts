@@ -427,5 +427,10 @@ export const my: TranslationDict = {
   'tools.jwt.guide.sec2': 'alg "none" token များကို လုံခြုံမှုမရှိဟု အတိအလင်း ပြသပြီး စစ်ဆေးပြီးအဖြစ် မသတ်မှတ်ပါ။',
   'tools.jwt.guide.sec3': '256 KB နှင့် အဆင့် 32 အထိ ကန့်သတ်ထားပြီး eval သို့မဟုတ် HTML မပါဘဲ JSON.parse() ကိုသာ အသုံးပြုပါသည်။',
   'home.news.slide7Title': 'JWT Decoder & Encoder ရောက်ရှိပါပြီ!',
-  'home.news.slide7Desc': 'ဘရောင်ဇာတွင် JSON Web Token များကို Decode, Signature စစ်ဆေးနှင့် Sign လုပ်နိုင်ပါပြီ။'
+  'home.news.slide7Desc': 'ဘရောင်ဇာတွင် JSON Web Token များကို Decode, Signature စစ်ဆေးနှင့် Sign လုပ်နိုင်ပါပြီ။',
+  'home.group.tournament': 'ပြိုင်ပွဲ',
+  'home.tool.swissRound.name': 'Swiss Round တွဲစပ်စနစ်',
+  'home.tool.swissRound.desc': 'အကျော့နှင့် အချိန်သတ်မှတ်ပါ၊ ပါဝင်သူထည့်ပါ၊ Swiss တွဲစပ်ပါ၊ Excel ထုတ်ပြီး 3-1-0 အမှတ်တွက်ပါ။',
+  'home.news.slide8Title': 'Swiss Round တွဲစပ်စနစ် ရောက်ရှိပါပြီ!',
+  'home.news.slide8Desc': 'အကျော့တွဲစပ်ပါ၊ Excel ထုတ်ပါ၊ Tab အသစ်တွင် အချိန်ပြစခရင်ဖွင့်ပြီး 3-1-0 အဆင့်ကြည့်ပါ။'
 };

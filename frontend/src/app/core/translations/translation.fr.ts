@@ -427,5 +427,10 @@ export const fr: TranslationDict = {
   'tools.jwt.guide.sec2': 'Les jetons avec alg « none » sont signalés comme non sécurisés et ne sont jamais considérés comme vérifiés.',
   'tools.jwt.guide.sec3': 'Entrées limitées à 256 Ko et 32 niveaux avec JSON.parse() uniquement, sans eval ni injection HTML.',
   'home.news.slide7Title': 'JWT Decoder & Encoder est disponible !',
-  'home.news.slide7Desc': 'Décodez, vérifiez les signatures et signez vos JSON Web Tokens directement dans le navigateur.'
+  'home.news.slide7Desc': 'Décodez, vérifiez les signatures et signez vos JSON Web Tokens directement dans le navigateur.',
+  'home.group.tournament': 'Tournoi',
+  'home.tool.swissRound.name': 'Système Suisse',
+  'home.tool.swissRound.desc': 'Configurez rondes et chrono, inscrivez les joueurs, appariez, exportez Excel et classez en 3-1-0.',
+  'home.news.slide8Title': 'Le tournoi Système Suisse est arrivé !',
+  'home.news.slide8Desc': 'Appariements, export Excel, minuteur dans un nouvel onglet et classement 3-1-0.'
 };

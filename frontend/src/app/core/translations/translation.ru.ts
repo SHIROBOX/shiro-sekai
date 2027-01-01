@@ -427,5 +427,10 @@ export const ru: TranslationDict = {
   'tools.jwt.guide.sec2': 'Токены с alg «none» явно помечаются как незащищённые и никогда не считаются подтверждёнными.',
   'tools.jwt.guide.sec3': 'Ограничение 256 КБ и 32 уровня вложенности, используется только JSON.parse() без eval и HTML.',
   'home.news.slide7Title': 'Вышел JWT Decoder & Encoder!',
-  'home.news.slide7Desc': 'Декодируйте, проверяйте подписи и создавайте JSON Web Tokens прямо в браузере.'
+  'home.news.slide7Desc': 'Декодируйте, проверяйте подписи и создавайте JSON Web Tokens прямо в браузере.',
+  'home.group.tournament': 'Турнир',
+  'home.tool.swissRound.name': 'Швейцарская система',
+  'home.tool.swissRound.desc': 'Настройка туров и таймера, регистрация участников, жеребьёвка, экспорт в Excel и подсчёт 3-1-0.',
+  'home.news.slide8Title': 'Вышла Швейцарская система!',
+  'home.news.slide8Desc': 'Жеребьёвка туров, экспорт в Excel, экран таймера в новой вкладке и таблица 3-1-0.'
 };

@@ -427,5 +427,10 @@ export const en: TranslationDict = {
   'tools.jwt.guide.sec2': 'Tokens with alg "none" are flagged explicitly as unsecured and never treated as verified.',
   'tools.jwt.guide.sec3': 'Inputs are capped at 256 KB and 32 nesting levels with JSON.parse() only — no eval or HTML injection.',
   'home.news.slide7Title': 'JWT Decoder & Encoder is here!',
-  'home.news.slide7Desc': 'Decode, verify signatures and sign JSON Web Tokens right in your browser.'
+  'home.news.slide7Desc': 'Decode, verify signatures and sign JSON Web Tokens right in your browser.',
+  'home.group.tournament': 'Tournament',
+  'home.tool.swissRound.name': 'Swiss Round Pairing',
+  'home.tool.swissRound.desc': 'Configure rounds & timer, register players, generate Swiss pairings, score 3-1-0 and export Excel.',
+  'home.news.slide8Title': 'Swiss Round Pairing is here!',
+  'home.news.slide8Desc': 'Pair rounds, export Excel, open spectator timer and track 3-1-0 standings.'
 };

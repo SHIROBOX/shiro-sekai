@@ -427,5 +427,10 @@ export const zhTW: TranslationDict = {
   'tools.jwt.guide.sec2': '使用 alg "none" 的權杖會明確標示為未受保護，絕不會被視為已驗證。',
   'tools.jwt.guide.sec3': '輸入限制為 256 KB 與 32 層巢狀，僅使用 JSON.parse()，不使用 eval 或 HTML 插入。',
   'home.news.slide7Title': 'JWT Decoder & Encoder 上線啦！',
-  'home.news.slide7Desc': '直接在瀏覽器中解碼、驗證簽章並產生與簽署 JSON Web Token。'
+  'home.news.slide7Desc': '直接在瀏覽器中解碼、驗證簽章並產生與簽署 JSON Web Token。',
+  'home.group.tournament': '賽事編排',
+  'home.tool.swissRound.name': '瑞士制對陣編排',
+  'home.tool.swissRound.desc': '設定輪數與時間、選手報名、瑞士制配對、匯出 Excel、倒數計時及 3-1-0 積分排名。',
+  'home.news.slide8Title': '瑞士制對陣編排上線啦！',
+  'home.news.slide8Desc': '自動配對、匯出 Excel、新分頁大螢幕計時器與 3-1-0 積分榜一次完成。'
 };

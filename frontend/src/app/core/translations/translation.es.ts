@@ -427,5 +427,10 @@ export const es: TranslationDict = {
   'tools.jwt.guide.sec2': 'Los tokens con alg «none» se marcan explícitamente como inseguros y nunca como verificados.',
   'tools.jwt.guide.sec3': 'Entradas limitadas a 256 KB y 32 niveles usando solo JSON.parse(), sin eval ni inyección HTML.',
   'home.news.slide7Title': '¡Ya está aquí JWT Decoder & Encoder!',
-  'home.news.slide7Desc': 'Decodifica, verifica firmas y firma JSON Web Tokens directamente en tu navegador.'
+  'home.news.slide7Desc': 'Decodifica, verifica firmas y firma JSON Web Tokens directamente en tu navegador.',
+  'home.group.tournament': 'Torneo',
+  'home.tool.swissRound.name': 'Sistema Suizo',
+  'home.tool.swissRound.desc': 'Configura rondas y reloj, registra jugadores, empareja, exporta a Excel y puntúa 3-1-0.',
+  'home.news.slide8Title': '¡Llegó el Torneo Sistema Suizo!',
+  'home.news.slide8Desc': 'Empareja rondas, exporta Excel, abre el reloj en nueva pestaña y sigue la tabla 3-1-0.'
 };

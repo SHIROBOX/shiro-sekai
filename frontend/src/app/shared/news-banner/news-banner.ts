@@ -65,6 +65,14 @@ export class NewsBanner {
       toolSlug: 'jwt',
       date: '2027.01.01',
     },
+    {
+      image: 'news_swiss_round.jpeg',
+      altKey: 'home.news.slide8Title',
+      titleKey: 'home.news.slide8Title',
+      descKey: 'home.news.slide8Desc',
+      toolSlug: 'swiss-round',
+      date: '2027.01.01',
+    },
   ];
 
   // Clone of the first slide appended so every advance slides left, including the wrap-around

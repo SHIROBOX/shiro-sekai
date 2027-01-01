@@ -427,5 +427,10 @@ export const bn: TranslationDict = {
   'tools.jwt.guide.sec2': 'alg "none" টোকেন স্পষ্টভাবে অসুরক্ষিত হিসেবে চিহ্নিত হয় এবং কখনো যাচাইকৃত হিসেবে গণ্য হয় না।',
   'tools.jwt.guide.sec3': 'ইনপুট 256 KB ও 32 স্তরে সীমাবদ্ধ এবং eval বা HTML ছাড়াই কেবল JSON.parse() ব্যবহার করে।',
   'home.news.slide7Title': 'JWT Decoder & Encoder চলে এসেছে!',
-  'home.news.slide7Desc': 'সরাসরি ব্রাউজারে JSON Web Token ডিকোড, স্বাক্ষর যাচাই ও সাইন করুন।'
+  'home.news.slide7Desc': 'সরাসরি ব্রাউজারে JSON Web Token ডিকোড, স্বাক্ষর যাচাই ও সাইন করুন।',
+  'home.group.tournament': 'টুর্নামেন্ট',
+  'home.tool.swissRound.name': 'সুইস রাউন্ড পেয়ারিং',
+  'home.tool.swissRound.desc': 'রাউন্ড ও টাইমার সেট করুন, খেলোয়াড় যোগ করুন, পেয়ারিং করুন, Excel এক্সপোর্ট ও 3-1-0 পয়েন্ট হিসাব করুন।',
+  'home.news.slide8Title': 'সুইস রাউন্ড পেয়ারিং এসেছে!',
+  'home.news.slide8Desc': 'রাউন্ড পেয়ার করুন, Excel এক্সপোর্ট করুন, নতুন ট্যাবে টাইমার খুলুন ও 3-1-0 র‍্যাঙ্কিং দেখুন।'
 };

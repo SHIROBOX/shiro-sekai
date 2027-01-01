@@ -427,5 +427,10 @@ export const ja: TranslationDict = {
   'tools.jwt.guide.sec2': 'alg "none" のトークンは未保護として明示的に警告され、検証済みとは見なされません。',
   'tools.jwt.guide.sec3': '入力は 256 KB・JSON 階層 32 段までに制限し、JSON.parse() のみを使用して eval や HTML 挿入を行いません。',
   'home.news.slide7Title': 'JWT Decoder & Encoder が登場！',
-  'home.news.slide7Desc': 'ブラウザ内で JWT のデコード、署名検証、生成・署名がすぐに使えます。'
+  'home.news.slide7Desc': 'ブラウザ内で JWT のデコード、署名検証、生成・署名がすぐに使えます。',
+  'home.group.tournament': 'トーナメント',
+  'home.tool.swissRound.name': 'スイスドロー対戦組合せ',
+  'home.tool.swissRound.desc': 'ラウンド・時間設定、参加者登録、スイス組合せ、Excel 出力、タイマー、3-1-0 集計に対応。',
+  'home.news.slide8Title': 'スイスドロー対戦組合せが登場！',
+  'home.news.slide8Desc': '組合せ作成、Excel 出力、観戦用タイマー表示、3-1-0 順位集計がブラウザで完結。'
 };

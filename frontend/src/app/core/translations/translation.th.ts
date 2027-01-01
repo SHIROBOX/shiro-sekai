@@ -427,5 +427,10 @@ export const th: TranslationDict = {
   'tools.jwt.guide.sec2': 'Token ที่ใช้ alg "none" จะถูกแจ้งเตือนชัดเจนว่าไม่มีการลงนาม และไม่ถือว่าผ่านการยืนยันลายเซ็น',
   'tools.jwt.guide.sec3': 'จำกัดขนาด 256 KB และความลึก JSON 32 ชั้น ใช้ JSON.parse() เท่านั้น ไม่มี eval หรือการแทรก HTML',
   'home.news.slide7Title': 'JWT Decoder & Encoder เปิดตัวแล้ว!',
-  'home.news.slide7Desc': 'ถอดรหัส ตรวจสอบลายเซ็น และสร้าง/ลงนาม JSON Web Token ได้ทันทีในเบราว์เซอร์'
+  'home.news.slide7Desc': 'ถอดรหัส ตรวจสอบลายเซ็น และสร้าง/ลงนาม JSON Web Token ได้ทันทีในเบราว์เซอร์',
+  'home.group.tournament': 'การแข่งขัน',
+  'home.tool.swissRound.name': 'ระบบจับคู่ Swiss Round',
+  'home.tool.swissRound.desc': 'ตั้งรอบและเวลาแข่ง ลงทะเบียน จับคู่ Export Excel จับเวลา และคิดคะแนน 3-1-0 พร้อมสรุปผู้ชนะ',
+  'home.news.slide8Title': 'ระบบจับคู่ Swiss Round เปิดตัวแล้ว!',
+  'home.news.slide8Desc': 'จัดแข่ง จับคู่ Export Excel เปิดจอจับเวลาแยก Tab และสรุปอันดับ 3-1-0 ครบจบในที่เดียว'
 };

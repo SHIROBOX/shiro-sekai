@@ -427,5 +427,10 @@ export const hi: TranslationDict = {
   'tools.jwt.guide.sec2': 'alg "none" वाले टोकन स्पष्ट रूप से असुरक्षित चिह्नित किए जाते हैं और कभी सत्यापित नहीं माने जाते।',
   'tools.jwt.guide.sec3': 'इनपुट 256 KB और 32 स्तरों तक सीमित है और बिना eval या HTML के केवल JSON.parse() का उपयोग करता है।',
   'home.news.slide7Title': 'JWT Decoder & Encoder आ गया है!',
-  'home.news.slide7Desc': 'ब्राउज़र में ही JSON Web Token डिकोड करें, हस्ताक्षर सत्यापित करें और साइन करें।'
+  'home.news.slide7Desc': 'ब्राउज़र में ही JSON Web Token डिकोड करें, हस्ताक्षर सत्यापित करें और साइन करें।',
+  'home.group.tournament': 'टूर्नामेंट',
+  'home.tool.swissRound.name': 'स्विस राउंड पेयरिंग',
+  'home.tool.swissRound.desc': 'राउंड और टाइमर सेट करें, खिलाड़ी जोड़ें, स्विस पेयरिंग बनाएं, Excel एक्सपोर्ट करें और 3-1-0 स्कोरिंग करें।',
+  'home.news.slide8Title': 'स्विस राउंड पेयरिंग आ गया है!',
+  'home.news.slide8Desc': 'राउंड पेयर करें, Excel एक्सपोर्ट करें, नए टैब में टाइमर खोलें और 3-1-0 स्टैंडिंग देखें।'
 };

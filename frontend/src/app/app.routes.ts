@@ -9,5 +9,8 @@ export const routes: Routes = [
   { path: 'tools/qr-code', loadComponent: () => import('./pages/qr-code/qr-code').then(m => m.QrCodeGenerator) },
   { path: 'tools/jwt', loadComponent: () => import('./pages/jwt/jwt').then(m => m.JwtTool) },
   { path: 'tools/timestamp', loadComponent: () => import('./pages/timestamp/timestamp').then(m => m.TimestampTool) },
+  { path: 'tools/swiss-round', loadComponent: () => import('./pages/swiss-round/swiss-round').then(m => m.SwissRoundPage) },
+  { path: 'tools/swiss-round/timer', loadComponent: () => import('./pages/swiss-round/swiss-round-timer').then(m => m.SwissRoundTimerPage) },
+  { path: 'tools/swiss-round/board', loadComponent: () => import('./pages/swiss-round/swiss-round-board').then(m => m.SwissRoundBoardPage) },
   { path: '**', redirectTo: '' }
 ];

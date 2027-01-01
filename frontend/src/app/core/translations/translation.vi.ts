@@ -427,5 +427,10 @@ export const vi: TranslationDict = {
   'tools.jwt.guide.sec2': 'Token có alg "none" được gắn nhãn rõ là không bảo mật và không bao giờ được coi là đã xác minh.',
   'tools.jwt.guide.sec3': 'Giới hạn 256 KB và 32 cấp lồng nhau, chỉ dùng JSON.parse(), không eval hay chèn HTML.',
   'home.news.slide7Title': 'JWT Decoder & Encoder đã ra mắt!',
-  'home.news.slide7Desc': 'Giải mã, xác minh chữ ký và ký JSON Web Token ngay trong trình duyệt.'
+  'home.news.slide7Desc': 'Giải mã, xác minh chữ ký và ký JSON Web Token ngay trong trình duyệt.',
+  'home.group.tournament': 'Giải đấu',
+  'home.tool.swissRound.name': 'Ghép cặp Swiss Round',
+  'home.tool.swissRound.desc': 'Thiết lập vòng & đồng hồ, đăng ký đấu thủ, ghép cặp Swiss, xuất Excel và tính điểm 3-1-0.',
+  'home.news.slide8Title': 'Ghép cặp Swiss Round đã ra mắt!',
+  'home.news.slide8Desc': 'Ghép cặp vòng đấu, xuất Excel, mở màn hình đếm ngược ở tab mới và xếp hạng 3-1-0.'
 };

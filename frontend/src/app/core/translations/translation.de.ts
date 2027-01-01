@@ -427,5 +427,10 @@ export const de: TranslationDict = {
   'tools.jwt.guide.sec2': 'Tokens mit alg „none“ werden ausdrücklich als ungesichert markiert und nie als verifiziert gewertet.',
   'tools.jwt.guide.sec3': 'Eingaben sind auf 256 KB und 32 Verschachtelungsebenen begrenzt; es wird nur JSON.parse() ohne eval oder HTML verwendet.',
   'home.news.slide7Title': 'JWT Decoder & Encoder ist da!',
-  'home.news.slide7Desc': 'JSON Web Tokens direkt im Browser dekodieren, Signaturen prüfen und signieren.'
+  'home.news.slide7Desc': 'JSON Web Tokens direkt im Browser dekodieren, Signaturen prüfen und signieren.',
+  'home.group.tournament': 'Turnier',
+  'home.tool.swissRound.name': 'Schweizer-System',
+  'home.tool.swissRound.desc': 'Runden & Timer festlegen, Spieler anmelden, Paarungen erstellen, Excel exportieren und nach 3-1-0 werten.',
+  'home.news.slide8Title': 'Schweizer-System Turnier ist da!',
+  'home.news.slide8Desc': 'Paarungen, Excel-Export, Zuschauer-Timer im neuen Tab und 3-1-0-Tabelle direkt im Browser.'
 };

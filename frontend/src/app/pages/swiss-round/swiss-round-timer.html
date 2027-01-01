@@ -1,0 +1,47 @@
+<main class="timer-shell">
+  <section
+    class="spectator-board"
+    [class.is-running]="timerRunning()"
+    [class.has-qr]="!!qrShare()"
+    [class.time-low]="remainingSeconds() > 0 && remainingSeconds() <= 300"
+    [class.time-up]="remainingSeconds() === 0 && currentRound()?.status === 'running'"
+  >
+    <button type="button" class="btn-fs" (click)="toggleFullscreen()">
+      {{ (isFullscreen() ? 'tools.swissRound.exitFullscreenBtn' : 'tools.swissRound.fullscreenBtn') | t }}
+    </button>
+
+    <div class="board-head">
+      <span class="tournament-badge">{{ tournamentName() }}</span>
+      @if (currentRound(); as round) {
+        <div class="round-banner">
+          {{ 'tools.swissRound.roundProgress' | t: { current: round.roundNumber, total: totalRounds() } }}
+        </div>
+      } @else {
+        <div class="round-banner">
+          {{ 'tools.swissRound.timerWaitingRound' | t: { total: totalRounds() } }}
+        </div>
+      }
+      <div class="status-pill">{{ statusKey() | t }}</div>
+    </div>
+
+    <div class="clock-stage" aria-live="polite">
+      <div class="giant-clock">{{ formattedClock() }}</div>
+      @if (championName(); as winner) {
+        <div class="champion-banner">🏆 {{ 'tools.swissRound.place1' | t }}: {{ winner }}</div>
+      }
+    </div>
+
+    @if (qrShare(); as qr) {
+      <a
+        class="qr-corner-box"
+        [href]="qr.url"
+        target="_blank"
+        rel="noopener noreferrer"
+        [title]="'tools.swissRound.openBoardTabBtn' | t"
+      >
+        <img [src]="qr.dataUrl" [alt]="'tools.swissRound.qrRoundCaption' | t: { round: qr.roundNumber }" />
+        <span class="qr-corner-caption">{{ 'tools.swissRound.qrRoundCaption' | t: { round: qr.roundNumber } }}</span>
+      </a>
+    }
+  </section>
+</main>
