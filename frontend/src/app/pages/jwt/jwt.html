@@ -1,0 +1,488 @@
+<main class="page-shell">
+  <header class="topbar">
+    <a class="brand" routerLink="/">
+      <img src="logos/logo_header.png" alt="icon-primary">
+    </a>
+    <app-language-selector />
+  </header>
+
+  <header class="tool-head">
+    <img class="head-character" src="character/chibi_jwt.png" alt="Shiro-chan" />
+    <h1>{{ 'tools.jwt.title' | t }}</h1>
+    <p>{{ 'tools.jwt.desc' | t }}</p>
+  </header>
+
+  <div class="jwt-workspace">
+    <!-- Mode & Global Actions Bar -->
+    <div class="jwt-toolbar">
+      <div class="mode-switch" role="group" [attr.aria-label]="'tools.jwt.modeAria' | t">
+        <button
+          type="button"
+          [class.active]="mode() === 'decode'"
+          (click)="setMode('decode')"
+        >
+          {{ 'tools.jwt.modeDecode' | t }}
+        </button>
+        <button
+          type="button"
+          [class.active]="mode() === 'encode'"
+          (click)="setMode('encode')"
+        >
+          {{ 'tools.jwt.modeEncode' | t }}
+        </button>
+      </div>
+
+      <div class="toolbar-actions">
+        <button type="button" class="btn btn-sample" (click)="loadSample()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 3h6" />
+            <path d="M10 3v6.2L4.8 18a2 2 0 0 0 1.7 3h10.9a2 2 0 0 0 1.7-3L14 9.2V3" />
+            <path d="M7.4 15h9.2" />
+          </svg>
+          <span>{{ 'tools.jwt.sample' | t }}</span>
+        </button>
+
+        <button type="button" class="btn btn-reset" (click)="reset()">
+          {{ 'tools.jwt.clear' | t }}
+        </button>
+
+        @if (mode() === 'decode') {
+          <button type="button" class="btn primary btn-decode-run" (click)="runDecode()">
+            {{ 'tools.jwt.decodeBtn' | t }}
+          </button>
+        } @else {
+          <button type="button" class="btn primary btn-encode-run" [disabled]="isSigning()" (click)="encode()">
+            {{ 'tools.jwt.encodeBtn' | t }}
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (mode() === 'decode') {
+      @if (decodeError(); as err) {
+        <div class="status-alert error" role="alert">{{ err.key | t: err.params }}</div>
+      }
+
+      <div class="work-grid">
+        <!-- Left Pane: Encoded Token Input + Colorized Parts -->
+        <section class="jwt-card token-input-card">
+          <div class="card-head">
+            <span class="card-title">{{ 'tools.jwt.encodedToken' | t }}</span>
+            <app-copy-button [text]="tokenInput()" />
+          </div>
+
+          <textarea
+            class="code-textarea"
+            rows="10"
+            spellcheck="false"
+            [ngModel]="tokenInput()"
+            (ngModelChange)="onTokenInputChange($event)"
+            [placeholder]="'tools.jwt.tokenPlaceholder' | t"
+          ></textarea>
+
+          @if (decoded(); as dec) {
+            <div class="col">
+              <div class="row-wrap">
+                <span class="pill hdr">{{ 'tools.jwt.header' | t }}</span>
+                <span class="pill pay">{{ 'tools.jwt.payload' | t }}</span>
+                <span class="pill sig">{{ 'tools.jwt.signature' | t }}</span>
+              </div>
+              <div class="colored-token" aria-label="JWT token parts">
+                <span class="seg-header">{{ dec.rawHeader }}</span><span class="seg-dot">.</span><span class="seg-payload">{{ dec.rawPayload }}</span><span class="seg-dot">.</span><span class="seg-signature">{{ dec.rawSignature }}</span>
+              </div>
+            </div>
+          }
+        </section>
+
+        <!-- Right Pane: Decoded Header, Payload & Signature Verification -->
+        <div class="col stack-gap">
+          <!-- Header -->
+          <section class="jwt-card">
+            <div class="card-head">
+              <div class="row-wrap">
+                <span class="pill hdr">{{ 'tools.jwt.header' | t }}</span>
+                @if (decoded(); as dec) {
+                  <span class="pill meta">{{ dec.algorithm }}</span>
+                  <span class="pill meta">{{ dec.type }}</span>
+                }
+              </div>
+              @if (decoded(); as dec) {
+                <app-copy-button [text]="dec.headerJson" />
+              }
+            </div>
+            @if (decoded(); as dec) {
+              <pre class="code-output"><code>{{ dec.headerJson }}</code></pre>
+            } @else {
+              <div class="empty-box">{{ 'tools.jwt.emptyDecoded' | t }}</div>
+            }
+          </section>
+
+          <!-- Payload & Registered Claims -->
+          <section class="jwt-card">
+            <div class="card-head">
+              <div class="row-wrap">
+                <span class="pill pay">{{ 'tools.jwt.payload' | t }}</span>
+              </div>
+              @if (decoded(); as dec) {
+                <div class="row-wrap">
+                  <button type="button" class="btn sm" (click)="sendToEncoder()">
+                    {{ 'tools.jwt.editInEncoder' | t }} →
+                  </button>
+                  <app-copy-button [text]="dec.payloadJson" />
+                </div>
+              }
+            </div>
+            @if (decoded(); as dec) {
+              <pre class="code-output"><code>{{ dec.payloadJson }}</code></pre>
+
+              @if (claims().length > 0) {
+                <div class="claims-box">
+                  <strong class="claims-title">{{ 'tools.jwt.claimsTitle' | t }}</strong>
+                  <dl class="claims-grid">
+                    @for (claim of claims(); track claim.key) {
+                      <div class="claim-item">
+                        <dt>
+                          <code>{{ claim.key }}</code>
+                          <span>{{ claim.labelKey | t }}</span>
+                        </dt>
+                        <dd>
+                          @if (claim.formatted) {
+                            <span class="claim-date">{{ claim.formatted }}</span>
+                            <span class="claim-raw">({{ claim.raw }})</span>
+                            @if (claim.status === 'expired') {
+                              <span class="pill bad">{{ 'tools.jwt.claim.expired' | t }}</span>
+                            } @else if (claim.status === 'notYet') {
+                              <span class="pill warn">{{ 'tools.jwt.claim.notYet' | t }}</span>
+                            } @else if (claim.status === 'valid') {
+                              <span class="pill ok">{{ 'tools.jwt.claim.active' | t }}</span>
+                            }
+                          } @else {
+                            <span class="claim-val">{{ claim.raw }}</span>
+                          }
+                        </dd>
+                      </div>
+                    }
+                  </dl>
+                </div>
+              }
+            } @else {
+              <div class="empty-box">{{ 'tools.jwt.emptyDecoded' | t }}</div>
+            }
+          </section>
+
+          <!-- Signature Verification -->
+          <section class="jwt-card">
+            <div class="card-head">
+              <span class="pill sig">{{ 'tools.jwt.verifySignature' | t }}</span>
+              @if (decoded()) {
+                @switch (verifyState()) {
+                  @case ('valid') {
+                    <span class="pill verify-badge is-valid">✓ {{ 'tools.jwt.sigValid' | t }}</span>
+                  }
+                  @case ('invalid') {
+                    <span class="pill verify-badge is-invalid">✗ {{ 'tools.jwt.sigInvalid' | t }}</span>
+                  }
+                  @case ('unsecured') {
+                    <span class="pill verify-badge is-warn">⚠ {{ 'tools.jwt.sigUnsecured' | t }}</span>
+                  }
+                  @case ('unsupported') {
+                    <span class="pill verify-badge is-warn">{{ 'tools.jwt.sigUnsupported' | t }}</span>
+                  }
+                  @case ('verifying') {
+                    <span class="pill verify-badge is-idle">{{ 'tools.jwt.sigVerifying' | t }}</span>
+                  }
+                  @default {
+                    <span class="pill verify-badge is-idle">{{ 'tools.jwt.sigIdle' | t }}</span>
+                  }
+                }
+              }
+            </div>
+
+            @if (decoded(); as dec) {
+              @if (dec.algorithm === 'none') {
+                <p class="hint-text">{{ 'tools.jwt.unsecuredHint' | t }}</p>
+              } @else if (isHmacDecoded()) {
+                <div class="col">
+                  <div class="key-input-row">
+                    <input
+                      [type]="showVerifySecret() ? 'text' : 'password'"
+                      class="mono-input"
+                      [ngModel]="verifyKey()"
+                      (ngModelChange)="onVerifyKeyChange($event)"
+                      [placeholder]="'tools.jwt.secretPlaceholder' | t"
+                    />
+                    <button
+                      type="button"
+                      class="btn sm"
+                      (click)="showVerifySecret.set(!showVerifySecret())"
+                    >
+                      {{ (showVerifySecret() ? 'tools.jwt.hide' : 'tools.jwt.show') | t }}
+                    </button>
+                  </div>
+                  <label class="checkbox-row">
+                    <input
+                      type="checkbox"
+                      [ngModel]="verifySecretBase64()"
+                      (ngModelChange)="onVerifyBase64Change($event)"
+                    />
+                    <span>{{ 'tools.jwt.secretBase64' | t }}</span>
+                  </label>
+                </div>
+              } @else if (isAsymmetricDecoded()) {
+                <div class="col">
+                  <textarea
+                    class="code-textarea"
+                    rows="4"
+                    spellcheck="false"
+                    [ngModel]="verifyKey()"
+                    (ngModelChange)="onVerifyKeyChange($event)"
+                    [placeholder]="'tools.jwt.publicKeyPlaceholder' | t"
+                  ></textarea>
+                </div>
+              } @else {
+                <p class="hint-text">{{ 'tools.jwt.statusUnsupportedAlg' | t }}</p>
+              }
+
+              @if (verifyErrorKey(); as errKey) {
+                <p class="inline-error" role="alert">{{ errKey | t }}</p>
+              }
+            } @else {
+              <div class="empty-box">{{ 'tools.jwt.emptyVerify' | t }}</div>
+            }
+          </section>
+        </div>
+      </div>
+    } @else {
+      @if (encodeError(); as err) {
+        <div class="status-alert error" role="alert">{{ err.key | t: err.params }}</div>
+      }
+
+      <div class="work-grid">
+        <!-- Left Pane: Algorithm, Header, Payload & Key -->
+        <div class="col stack-gap">
+          <section class="jwt-card">
+            <div class="card-head">
+              <div class="row-wrap">
+                <span class="pill hdr">{{ 'tools.jwt.header' | t }}</span>
+                <label class="alg-select-wrap">
+                  <span>{{ 'tools.jwt.algorithm' | t }}</span>
+                  <select
+                    class="select-alg"
+                    [ngModel]="algorithm()"
+                    (ngModelChange)="onAlgorithmChange($event)"
+                  >
+                    @for (alg of algorithms; track alg) {
+                      <option [value]="alg">{{ alg }}</option>
+                    }
+                  </select>
+                </label>
+              </div>
+              <button type="button" class="btn sm" (click)="formatEncodeJson()">
+                {{ 'tools.jwt.formatJson' | t }}
+              </button>
+            </div>
+
+            <textarea
+              class="code-textarea"
+              rows="5"
+              spellcheck="false"
+              [ngModel]="headerInput()"
+              (ngModelChange)="onHeaderInputChange($event)"
+            ></textarea>
+          </section>
+
+          <section class="jwt-card">
+            <div class="card-head">
+              <span class="pill pay">{{ 'tools.jwt.payload' | t }}</span>
+              <div class="row-wrap">
+                <button type="button" class="btn sm" (click)="addClaim('iat')">+ iat</button>
+                <button type="button" class="btn sm" (click)="addClaim('exp1h')">+ exp 1h</button>
+                <button type="button" class="btn sm" (click)="addClaim('exp24h')">+ exp 24h</button>
+              </div>
+            </div>
+
+            <textarea
+              class="code-textarea"
+              rows="9"
+              spellcheck="false"
+              [ngModel]="payloadInput()"
+              (ngModelChange)="onPayloadInputChange($event)"
+              [placeholder]="'tools.jwt.payloadPlaceholder' | t"
+            ></textarea>
+          </section>
+
+          <section class="jwt-card">
+            <div class="card-head">
+              <span class="pill sig">{{ 'tools.jwt.signingKey' | t }}</span>
+              @if (isHmacSelected()) {
+                <button type="button" class="btn sm" (click)="generateSecret()">
+                  {{ 'tools.jwt.generateSecret' | t }}
+                </button>
+              } @else if (isAsymmetricSelected()) {
+                <button
+                  type="button"
+                  class="btn sm"
+                  [disabled]="isGeneratingKeyPair()"
+                  (click)="generateKeyPair()"
+                >
+                  {{ 'tools.jwt.generateKeyPair' | t }}
+                </button>
+              }
+            </div>
+
+            @if (algorithm() === 'none') {
+              <p class="hint-text warn-text">⚠ {{ 'tools.jwt.unsecuredEncodeHint' | t }}</p>
+            } @else if (isHmacSelected()) {
+              <div class="col">
+                <div class="key-input-row">
+                  <input
+                    [type]="showSignSecret() ? 'text' : 'password'"
+                    class="mono-input"
+                    [ngModel]="signKey()"
+                    (ngModelChange)="onSignKeyChange($event)"
+                    [placeholder]="'tools.jwt.secretPlaceholder' | t"
+                  />
+                  <button
+                    type="button"
+                    class="btn sm"
+                    (click)="showSignSecret.set(!showSignSecret())"
+                  >
+                    {{ (showSignSecret() ? 'tools.jwt.hide' : 'tools.jwt.show') | t }}
+                  </button>
+                </div>
+                <label class="checkbox-row">
+                  <input
+                    type="checkbox"
+                    [ngModel]="signSecretBase64()"
+                    (ngModelChange)="onSignBase64Change($event)"
+                  />
+                  <span>{{ 'tools.jwt.secretBase64' | t }}</span>
+                </label>
+              </div>
+            } @else {
+              <div class="col">
+                <textarea
+                  class="code-textarea"
+                  rows="5"
+                  spellcheck="false"
+                  [ngModel]="signKey()"
+                  (ngModelChange)="onSignKeyChange($event)"
+                  [placeholder]="'tools.jwt.privateKeyPlaceholder' | t"
+                ></textarea>
+
+                @if (generatedPublicKey()) {
+                  <div class="col pub-key-box">
+                    <div class="card-head">
+                      <span class="field-label">{{ 'tools.jwt.generatedPublicKey' | t }}</span>
+                      <app-copy-button [text]="generatedPublicKey()" />
+                    </div>
+                    <textarea
+                      class="code-textarea"
+                      rows="4"
+                      readonly
+                      spellcheck="false"
+                      [ngModel]="generatedPublicKey()"
+                    ></textarea>
+                  </div>
+                }
+              </div>
+            }
+          </section>
+        </div>
+
+        <!-- Right Pane: Encoded JWT Output -->
+        <section class="jwt-card">
+          <div class="card-head">
+            <div class="row-wrap">
+              <span class="card-title">{{ 'tools.jwt.encodedOutput' | t }}</span>
+              @if (encodedToken(); as out) {
+                <span class="pill meta">{{ out.token.length }} chars</span>
+              }
+            </div>
+            @if (encodedToken(); as out) {
+              <div class="row-wrap">
+                <button type="button" class="btn sm" (click)="sendToDecoder()">
+                  {{ 'tools.jwt.verifyInDecoder' | t }} →
+                </button>
+                <app-copy-button [text]="out.token" />
+              </div>
+            }
+          </div>
+
+          @if (encodedToken(); as out) {
+            <div class="row-wrap">
+              <span class="pill hdr">{{ 'tools.jwt.header' | t }}</span>
+              <span class="pill pay">{{ 'tools.jwt.payload' | t }}</span>
+              <span class="pill sig">{{ 'tools.jwt.signature' | t }}</span>
+            </div>
+
+            <div class="colored-token output-colored">
+              <span class="seg-header">{{ out.headerPart }}</span><span class="seg-dot">.</span><span class="seg-payload">{{ out.payloadPart }}</span><span class="seg-dot">.</span><span class="seg-signature">{{ out.signaturePart }}</span>
+            </div>
+
+            <label class="col field-label">
+              <span>{{ 'tools.jwt.rawToken' | t }}</span>
+              <textarea
+                class="code-textarea raw-output"
+                rows="6"
+                readonly
+                spellcheck="false"
+                [ngModel]="out.token"
+              ></textarea>
+            </label>
+          } @else {
+            <div class="empty-box empty-tall">{{ 'tools.jwt.emptyEncoded' | t }}</div>
+          }
+        </section>
+      </div>
+    }
+  </div>
+
+  <section class="json-guide" aria-labelledby="jwt-guide-title">
+    <div class="section-heading">
+      <h2 id="jwt-guide-title">{{ 'tools.jwt.guide.title' | t }}</h2>
+    </div>
+
+    <div class="guide-mascot">
+      <img src="character/character_recomment.png" alt="Shiro-chan" loading="lazy">
+      <div class="guide-bubble">
+        <span class="guide-kicker">{{ 'tools.jwt.guide.kicker' | t }}</span>
+        <p>{{ 'tools.jwt.guide.intro' | t }}</p>
+      </div>
+    </div>
+
+    <div class="guide-grid">
+      <article class="guide-card">
+        <span class="guide-step">01</span>
+        <h3>{{ 'tools.jwt.guide.step1Title' | t }}</h3>
+        <p>{{ 'tools.jwt.guide.step1Body' | t }}</p>
+      </article>
+      <article class="guide-card">
+        <span class="guide-step">02</span>
+        <h3>{{ 'tools.jwt.guide.step2Title' | t }}</h3>
+        <p>{{ 'tools.jwt.guide.step2Body' | t }}</p>
+      </article>
+      <article class="guide-card">
+        <span class="guide-step">03</span>
+        <h3>{{ 'tools.jwt.guide.step3Title' | t }}</h3>
+        <p>{{ 'tools.jwt.guide.step3Body' | t }}</p>
+      </article>
+      <article class="guide-card">
+        <span class="guide-step">04</span>
+        <h3>{{ 'tools.jwt.guide.step4Title' | t }}</h3>
+        <p>{{ 'tools.jwt.guide.step4Body' | t }}</p>
+      </article>
+    </div>
+
+    <div class="guide-security">
+      <h3>🔒 {{ 'tools.jwt.guide.securityTitle' | t }}</h3>
+      <ul>
+        <li>{{ 'tools.jwt.guide.sec1' | t }}</li>
+        <li>{{ 'tools.jwt.guide.sec2' | t }}</li>
+        <li>{{ 'tools.jwt.guide.sec3' | t }}</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>©2027 SHIRO SEKAI</footer>
+</main>

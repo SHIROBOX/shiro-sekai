@@ -57,6 +57,14 @@ export class NewsBanner {
       toolSlug: 'qr-code',
       date: '2026.12.27',
     },
+    {
+      image: 'news_jwt.jpeg',
+      altKey: 'home.news.slide7Title',
+      titleKey: 'home.news.slide7Title',
+      descKey: 'home.news.slide7Desc',
+      toolSlug: 'jwt',
+      date: '2027.01.01',
+    },
   ];
 
   // Clone of the first slide appended so every advance slides left, including the wrap-around

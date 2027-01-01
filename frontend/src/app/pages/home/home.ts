@@ -48,6 +48,12 @@ export class HomePage {
           icon: '🖼',
           titleKey: 'tools.imageBase64.title',
           descKey: 'tools.imageBase64.desc'
+        },
+        {
+          route: '/tools/jwt',
+          icon: 'JWT',
+          titleKey: 'tools.jwt.title',
+          descKey: 'tools.jwt.desc'
         }
       ]
     },
