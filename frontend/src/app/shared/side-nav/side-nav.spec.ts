@@ -23,7 +23,8 @@ describe('SideNav', () => {
           { path: 'tools/diff', component: DummyPage },
           { path: 'tools/qr-code', component: DummyPage },
           { path: 'tools/swiss-round', component: DummyPage },
-          { path: 'tools/swiss-round/timer', component: DummyPage }
+          { path: 'tools/swiss-round/timer', component: DummyPage },
+          { path: 'feedback', component: DummyPage }
         ])
       ]
     });
@@ -54,6 +55,10 @@ describe('SideNav', () => {
         expect(subLink?.querySelector('.nav-card-badge')?.textContent?.trim()).toBe(card.icon);
       }
     }
+
+    const fbLink = host.querySelector('.nav-feedback-link[href="/feedback"]');
+    expect(fbLink).not.toBeNull();
+    expect(fbLink?.textContent).toContain('ข้อเสนอแนะ');
   });
 
   it('collapses and expands every tool group while keeping News always clickable', () => {

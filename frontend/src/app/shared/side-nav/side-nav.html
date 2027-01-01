@@ -64,6 +64,18 @@
           </section>
         }
       </nav>
+
+      <div class="side-nav-footer">
+        <a
+          class="nav-feedback-link"
+          routerLink="/feedback"
+          routerLinkActive="is-active"
+          (click)="onSubItemClick()"
+        >
+          <span class="nav-badge nav-feedback-badge" aria-hidden="true">💬</span>
+          <span class="nav-item-label">{{ 'nav.feedback' | t }}</span>
+        </a>
+      </div>
     </aside>
   } @else {
     <button

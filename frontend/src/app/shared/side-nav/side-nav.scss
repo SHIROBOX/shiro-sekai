@@ -216,6 +216,43 @@
   overflow-wrap: anywhere;
 }
 
+.side-nav-footer {
+  padding: 8px 10px 10px;
+  border-top: 2px solid var(--dark);
+  background: #f8fafc;
+}
+
+.nav-feedback-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 2px solid var(--dark);
+  border-radius: 10px 10px 10px 3px;
+  background: #fff;
+  color: var(--dark);
+  font-size: 13px;
+  font-weight: 900;
+  text-decoration: none;
+  transition: transform 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+
+  &:hover {
+    background: #f0fdf4;
+    transform: translate(-1px, -1px);
+    box-shadow: 2px 2px 0 var(--dark);
+  }
+
+  &.is-active {
+    background: var(--mint);
+    box-shadow: 2px 2px 0 var(--dark);
+  }
+}
+
+.nav-feedback-badge {
+  background: #e0f2fe;
+  font-size: 13px;
+}
+
 .side-nav-reopen {
   position: fixed;
   top: 48%;

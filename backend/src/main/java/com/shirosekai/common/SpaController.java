@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class SpaController {
 
-    @GetMapping({"/snippets", "/tools/{slug}", "/tools/{slug}/**"})
+    @GetMapping({"/snippets", "/feedback", "/tools/{slug}", "/tools/{slug}/**"})
     public Object forwardToIndex(HttpServletRequest request) {
         String uri = request.getRequestURI();
         String lastSegment = uri.substring(uri.lastIndexOf('/') + 1);

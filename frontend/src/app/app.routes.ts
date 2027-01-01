@@ -12,5 +12,6 @@ export const routes: Routes = [
   { path: 'tools/swiss-round', loadComponent: () => import('./pages/swiss-round/swiss-round').then(m => m.SwissRoundPage) },
   { path: 'tools/swiss-round/timer', loadComponent: () => import('./pages/swiss-round/swiss-round-timer').then(m => m.SwissRoundTimerPage) },
   { path: 'tools/swiss-round/board', loadComponent: () => import('./pages/swiss-round/swiss-round-board').then(m => m.SwissRoundBoardPage) },
+  { path: 'feedback', loadComponent: () => import('./pages/feedback/feedback').then(m => m.FeedbackPage) },
   { path: '**', redirectTo: '' }
 ];

@@ -4,6 +4,26 @@ spring:
   web:
     resources:
       static-locations: file:${ANGULAR_DIST:../frontend/dist/frontend/browser}/
+  servlet:
+    multipart:
+      max-file-size: 6MB
+      max-request-size: 8MB
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/shiro_sekai}
 
@@ -28,3 +48,7 @@ management:
 app:
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:4200}
+  feedback:
+    recipient: ${FEEDBACK_TO_EMAIL:shirobox.jp@gmail.com}
+    from: ${MAIL_FROM:${MAIL_USERNAME:shirobox.jp@gmail.com}}
+    subject: ${FEEDBACK_EMAIL_SUBJECT:คุณได้รับ คำแนะนำจาก shiro-sekai.work}

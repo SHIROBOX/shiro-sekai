@@ -1,0 +1,185 @@
+<main class="page-shell">
+  <header class="topbar">
+    <a class="brand" routerLink="/">
+      <img src="logos/logo_header.png" alt="icon-primary" />
+    </a>
+    <app-language-selector />
+  </header>
+
+  <header class="tool-head">
+    <img class="head-character" src="character/chibi_recomment.png" alt="Shiro-chan" />
+    <h1>{{ 'tools.feedback.title' | t }}</h1>
+    <p>{{ 'tools.feedback.desc' | t }}</p>
+  </header>
+
+  <section class="feedback-workspace">
+    <form class="fb-card" (ngSubmit)="submit(fileInput)" novalidate>
+      <div class="fb-card-head">
+        <h2>{{ 'tools.feedback.formTitle' | t }}</h2>
+        <span class="recipient-badge">{{ 'tools.feedback.targetHint' | t }}</span>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="fb-name">{{ 'tools.feedback.nameLabel' | t }} *</label>
+          <input
+            id="fb-name"
+            name="reporterName"
+            type="text"
+            maxlength="120"
+            required
+            [ngModel]="reporterName()"
+            (ngModelChange)="reporterName.set($event)"
+            [placeholder]="'tools.feedback.namePlaceholder' | t"
+          />
+        </div>
+
+        <div class="field">
+          <label for="fb-email">{{ 'tools.feedback.emailLabel' | t }} *</label>
+          <input
+            id="fb-email"
+            name="reporterEmail"
+            type="email"
+            maxlength="180"
+            required
+            [ngModel]="reporterEmail()"
+            (ngModelChange)="reporterEmail.set($event)"
+            [placeholder]="'tools.feedback.emailPlaceholder' | t"
+          />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="fb-topic">{{ 'tools.feedback.topicLabel' | t }} *</label>
+        <select
+          id="fb-topic"
+          name="topic"
+          [ngModel]="topic()"
+          (ngModelChange)="topic.set($event)"
+        >
+          <option value="BUG">{{ 'tools.feedback.topicBug' | t }}</option>
+          <option value="SUGGESTION">{{ 'tools.feedback.topicSuggestion' | t }}</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="fb-details">{{ 'tools.feedback.detailsLabel' | t }} *</label>
+        <textarea
+          id="fb-details"
+          name="details"
+          rows="6"
+          maxlength="5000"
+          required
+          [ngModel]="details()"
+          (ngModelChange)="details.set($event)"
+          [placeholder]="'tools.feedback.detailsPlaceholder' | t"
+        ></textarea>
+      </div>
+
+      <div class="field">
+        <label for="fb-image">{{ 'tools.feedback.attachmentLabel' | t }}</label>
+        <div class="upload-box">
+          <input
+            #fileInput
+            id="fb-image"
+            name="attachment"
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            class="file-input-hidden"
+            (change)="onFileSelected($event)"
+          />
+
+          <div class="upload-controls">
+            <button type="button" class="btn" (click)="fileInput.click()">
+              {{ 'tools.feedback.chooseImageBtn' | t }}
+            </button>
+            <span class="upload-hint">{{ 'tools.feedback.attachmentHint' | t }}</span>
+          </div>
+
+          @if (attachmentFile(); as file) {
+            <div class="attachment-preview">
+              @if (attachmentPreviewUrl(); as url) {
+                <img [src]="url" [alt]="file.name" />
+              }
+              <div class="attachment-meta">
+                <strong>{{ file.name }}</strong>
+                <span>{{ attachmentSizeLabel() }}</span>
+              </div>
+              <button type="button" class="btn btn-sm" (click)="removeAttachment(fileInput)">
+                {{ 'tools.feedback.removeImageBtn' | t }}
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+
+      @if (statusKey(); as key) {
+        <div
+          class="status-banner"
+          role="status"
+          [class.is-success]="statusKind() === 'success'"
+          [class.is-error]="statusKind() === 'error'"
+        >
+          <span>{{ key | t }}</span>
+          @if (showMailtoFallback()) {
+            <a class="btn btn-sm" [href]="mailtoHref()">
+              {{ 'tools.feedback.mailtoFallbackBtn' | t }}
+            </a>
+          }
+        </div>
+      }
+
+      <div class="action-bar">
+        <button type="button" class="btn" [disabled]="submitting()" (click)="resetForm(fileInput)">
+          {{ 'tools.feedback.resetBtn' | t }}
+        </button>
+        <button type="submit" class="btn primary" [disabled]="submitting()">
+          {{ (submitting() ? 'tools.feedback.sendingBtn' : 'tools.feedback.submitBtn') | t }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- User Guide -->
+  <section class="json-guide" aria-labelledby="fb-guide-title">
+    <div class="section-heading">
+      <h2 id="fb-guide-title">{{ 'tools.feedback.guide.title' | t }}</h2>
+    </div>
+
+    <div class="guide-mascot">
+      <img src="character/character_recomment.png" alt="Shiro-chan" loading="lazy" />
+      <div class="guide-bubble">
+        <span class="guide-kicker">{{ 'tools.feedback.guide.kicker' | t }}</span>
+        <p>{{ 'tools.feedback.guide.intro' | t }}</p>
+      </div>
+    </div>
+
+    <div class="guide-grid">
+      <article class="guide-card">
+        <div class="guide-step">01</div>
+        <h3>{{ 'tools.feedback.guide.step1Title' | t }}</h3>
+        <p>{{ 'tools.feedback.guide.step1Body' | t }}</p>
+      </article>
+      <article class="guide-card">
+        <div class="guide-step">02</div>
+        <h3>{{ 'tools.feedback.guide.step2Title' | t }}</h3>
+        <p>{{ 'tools.feedback.guide.step2Body' | t }}</p>
+      </article>
+      <article class="guide-card">
+        <div class="guide-step">03</div>
+        <h3>{{ 'tools.feedback.guide.step3Title' | t }}</h3>
+        <p>{{ 'tools.feedback.guide.step3Body' | t }}</p>
+      </article>
+    </div>
+
+    <div class="guide-security">
+      <h3>{{ 'tools.feedback.guide.notesTitle' | t }}</h3>
+      <ul>
+        <li>{{ 'tools.feedback.guide.note1' | t }}</li>
+        <li>{{ 'tools.feedback.guide.note2' | t }}</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>©2027 SHIRO SEKAI</footer>
+</main>
