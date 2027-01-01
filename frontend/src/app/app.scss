@@ -1,6 +1,13 @@
 .shell {
   min-height: 100vh;
   background: transparent;
+  transition: padding-left 0.2s ease;
+}
+
+@media (min-width: 1025px) {
+  .shell.has-side-nav {
+    padding-left: clamp(0px, 1680px - 100vw, 280px);
+  }
 }
 
 .shell-ad {

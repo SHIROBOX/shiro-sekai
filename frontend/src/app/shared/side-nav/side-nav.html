@@ -1,0 +1,82 @@
+@if (!hiddenRoute()) {
+  @if (isOpen()) {
+    <div class="side-nav-backdrop" (click)="close()" aria-hidden="true"></div>
+
+    <aside class="side-nav-panel" [attr.aria-label]="'nav.sideAria' | t">
+      <div class="side-nav-head">
+        <span class="side-nav-title">{{ 'nav.sideTitle' | t }}</span>
+        <button
+          type="button"
+          class="side-nav-close"
+          [attr.aria-label]="'nav.sideClose' | t"
+          [title]="'nav.sideClose' | t"
+          (click)="close()"
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="side-nav-list">
+        <a
+          class="nav-news-item"
+          [class.is-active]="isNewsActive()"
+          routerLink="/"
+          (click)="onNewsClick($event)"
+        >
+          <span class="nav-badge nav-news-badge" aria-hidden="true">{{ newsIcon }}</span>
+          <span class="nav-item-label">{{ 'home.news.label' | t }}</span>
+        </a>
+
+        @for (group of toolGroups; track group.key) {
+          <section class="nav-group">
+            <button
+              type="button"
+              class="nav-group-toggle"
+              [attr.aria-expanded]="isGroupExpanded(group.key)"
+              (click)="toggleGroup(group.key)"
+            >
+              <span class="nav-group-left">
+                <span class="nav-badge nav-group-badge" aria-hidden="true">{{ group.icon }}</span>
+                <span class="nav-group-label">{{ group.labelKey | t }}</span>
+              </span>
+              <span class="nav-chevron" [class.collapsed]="!isGroupExpanded(group.key)" aria-hidden="true">▾</span>
+            </button>
+
+            @if (isGroupExpanded(group.key)) {
+              <div class="nav-group-children">
+                @for (card of group.cards; track card.route) {
+                  <a
+                    class="nav-sub-item"
+                    [routerLink]="card.route"
+                    routerLinkActive="is-active"
+                    (click)="onSubItemClick()"
+                  >
+                    <span class="nav-badge nav-card-badge" [class.badge-wide]="card.icon.length > 2" aria-hidden="true">
+                      {{ card.icon }}
+                    </span>
+                    <span class="nav-sub-label">{{ card.titleKey | t }}</span>
+                  </a>
+                }
+              </div>
+            }
+          </section>
+        }
+      </nav>
+    </aside>
+  } @else {
+    <button
+      type="button"
+      class="side-nav-reopen"
+      [attr.aria-label]="'nav.sideOpen' | t"
+      [title]="'nav.sideOpen' | t"
+      (click)="open()"
+    >
+      <picture class="reopen-picture">
+        <source media="(max-width: 1024px)" srcset="character/chibi_opennav_mobile.png" />
+        <img src="character/chibi_opennav.png" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+      </picture>
+    </button>
+  }
+}

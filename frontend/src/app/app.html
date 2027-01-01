@@ -1,9 +1,10 @@
 @if (loading.visible()) {
   <app-full-loading />
 }
-<div class="shell">
+<app-side-nav #sideNav />
+<div class="shell" [class.has-side-nav]="sideNav.dockVisible()">
   <router-outlet />
-  <div class="page-shell shell-ad">
+  <div class="page-shell shell-ad" style="display: none">
     <app-ad-banner [adSlot]="adSlot" />
   </div>
 </div>
