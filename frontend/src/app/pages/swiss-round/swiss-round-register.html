@@ -1,0 +1,136 @@
+<main class="page-shell">
+  <header class="topbar">
+    <a class="brand" routerLink="/">
+      <img src="logos/logo_header.png" alt="icon-primary" />
+    </a>
+    <app-language-selector />
+  </header>
+
+  <section class="reg-page-wrap">
+    @if (loading()) {
+      <div class="sr-card status-box">
+        <p>{{ 'tools.swissRound.registerPage.loading' | t }}</p>
+      </div>
+    } @else if (notFound() || !info()) {
+      <div class="sr-card status-box">
+        <h1>{{ 'tools.swissRound.registerPage.closedTitle' | t }}</h1>
+        <p>{{ 'tools.swissRound.registerPage.notFound' | t }}</p>
+      </div>
+    } @else if (info(); as regInfo) {
+      <div class="sr-card head-card">
+        <span class="kicker">{{ 'tools.swissRound.registerPage.kicker' | t }}</span>
+        <h1>{{ regInfo.tournamentName }}</h1>
+        <p class="sub-meta">
+          {{ 'tools.swissRound.registerPage.currentPlayers' | t:{ count: regInfo.currentPlayerCount } }}
+          · <code>#{{ regInfo.sessionCode }}</code>
+        </p>
+      </div>
+
+      @if (!regInfo.allowSelfRegister) {
+        <div class="sr-card status-box">
+          <h2>{{ 'tools.swissRound.registerPage.closedTitle' | t }}</h2>
+          <p>{{ 'tools.swissRound.registerPage.closedDesc' | t }}</p>
+        </div>
+      } @else if (submittedRegistration(); as created) {
+        <div class="sr-card success-box">
+          <h2>✅ {{ 'tools.swissRound.registerPage.successTitle' | t }}</h2>
+          <p>{{ 'tools.swissRound.registerPage.successDesc' | t:{ name: created.playerName } }}</p>
+          @if (created.playerNote) {
+            <p class="note-line"><strong>{{ 'tools.swissRound.fieldPlayerNote' | t }}:</strong> {{ created.playerNote }}</p>
+          }
+          @if (created.paymentSlipImage) {
+            <img [src]="created.paymentSlipImage" [alt]="created.playerName" class="slip-preview" />
+          }
+          <div class="actions-row">
+            <button type="button" class="btn btn-mint" (click)="resetForAnother()">
+              + {{ 'tools.swissRound.registerPage.registerAnotherBtn' | t }}
+            </button>
+          </div>
+        </div>
+      } @else {
+        @if (regInfo.paymentQrImage) {
+          <section class="sr-card pay-card">
+            <h2>💳 {{ 'tools.swissRound.registerPage.paymentSectionTitle' | t }}</h2>
+            <p>{{ 'tools.swissRound.registerPage.paymentSectionHint' | t }}</p>
+            <div class="pay-qr-frame">
+              <img [src]="regInfo.paymentQrImage" [alt]="'tools.swissRound.registerPage.paymentSectionTitle' | t" />
+            </div>
+          </section>
+        }
+
+        <section class="sr-card">
+          <form class="reg-form" (ngSubmit)="onSubmit()">
+            <div class="field">
+              <label for="pub-player-name">{{ 'tools.swissRound.fieldPlayerName' | t }} *</label>
+              <input
+                id="pub-player-name"
+                type="text"
+                name="playerName"
+                maxlength="100"
+                [ngModel]="playerName()"
+                (ngModelChange)="playerName.set($event)"
+                [placeholder]="'tools.swissRound.placeholderPlayerName' | t"
+              />
+            </div>
+
+            <div class="field">
+              <label for="pub-player-note">{{ 'tools.swissRound.fieldPlayerNote' | t }}</label>
+              <input
+                id="pub-player-note"
+                type="text"
+                name="playerNote"
+                maxlength="120"
+                [ngModel]="playerNote()"
+                (ngModelChange)="playerNote.set($event)"
+                [placeholder]="'tools.swissRound.placeholderPlayerNote' | t"
+              />
+            </div>
+
+            <div class="field">
+              <label for="pub-payment-slip">
+                {{ 'tools.swissRound.registerPage.slipLabel' | t }}
+                @if (regInfo.hasPaymentQr) { * }
+              </label>
+              @if (regInfo.hasPaymentQr) {
+                <span class="hint">{{ 'tools.swissRound.registerPage.slipRequiredHint' | t }}</span>
+              }
+              <div class="upload-row">
+                <input
+                  #slipInput
+                  id="pub-payment-slip"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  hidden
+                  (change)="onSlipSelected($event)"
+                />
+                <button type="button" class="btn btn-mint" (click)="slipInput.click()">
+                  📤 {{ (paymentSlipImage() ? 'tools.swissRound.registerPage.changeSlipBtn' : 'tools.swissRound.registerPage.uploadSlipBtn') | t }}
+                </button>
+                @if (paymentSlipImage()) {
+                  <button type="button" class="btn danger" (click)="clearSlip()">
+                    {{ 'tools.swissRound.registerPage.removeSlipBtn' | t }}
+                  </button>
+                }
+              </div>
+              @if (paymentSlipImage(); as slipImg) {
+                <img [src]="slipImg" [alt]="'tools.swissRound.registerPage.slipLabel' | t" class="slip-preview" />
+              }
+            </div>
+
+            @if (formError(); as err) {
+              <div class="sr-alert" role="alert">{{ err }}</div>
+            }
+
+            <div class="actions-row">
+              <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+                {{ (submitting() ? 'tools.swissRound.registerPage.submittingBtn' : 'tools.swissRound.registerPage.submitBtn') | t }}
+              </button>
+            </div>
+          </form>
+        </section>
+      }
+    }
+  </section>
+
+  <footer>©2027 SHIRO SEKAI</footer>
+</main>

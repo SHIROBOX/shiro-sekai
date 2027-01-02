@@ -16,6 +16,9 @@ export interface PersistedSwissState {
   totalRounds: number;
   roundMinutes: number;
   shuffleRound1: boolean;
+  allowSelfReport?: boolean;
+  allowSelfRegister?: boolean;
+  paymentQrImage?: string | null;
   players: Player[];
   rounds: SwissRoundData[];
   activeTab: ActiveTab;

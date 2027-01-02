@@ -32,9 +32,11 @@ export class SideNav {
     Object.fromEntries(TOOL_GROUPS.map(g => [g.key, true]))
   );
 
-  protected readonly hiddenRoute = computed(() =>
-    this.currentUrl().startsWith('/tools/swiss-round/timer')
-  );
+  protected readonly hiddenRoute = computed(() => {
+    const cleanUrl = this.currentUrl().split('?')[0].split('#')[0];
+    return cleanUrl.startsWith('/tools/swiss-round/timer')
+      || cleanUrl.startsWith('/tools/swiss-round/board');
+  });
 
   readonly dockVisible = computed(() => !this.hiddenRoute() && this.isOpen());
 

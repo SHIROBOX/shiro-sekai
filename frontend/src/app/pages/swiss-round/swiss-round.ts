@@ -18,7 +18,17 @@ import {
   recommendedRounds
 } from './swiss-engine';
 import { exportSwissTournamentToXlsx } from './swiss-excel';
+import { copyTextToClipboard, downloadImageDataUrl, readAndPrepareImageFile } from './swiss-image-util';
 import { registerSwissRoundTranslations } from './swiss-round.i18n';
+import { SwissRoundHistoryPanel } from './swiss-round-history';
+import { SwissRoundRegistrationsPanel } from './swiss-round-registrations';
+import { PlayerUpdatePayload, SwissRoundRosterPanel } from './swiss-round-roster';
+import {
+  RegistrationDto,
+  SaveTournamentPayload,
+  SwissTournamentApiService,
+  TournamentDetailDto
+} from './swiss-tournament-api.service';
 import {
   ActiveTab,
   PersistedSwissState,
@@ -50,7 +60,15 @@ const SAMPLE_PLAYERS = [
 
 @Component({
   selector: 'app-swiss-round',
-  imports: [FormsModule, RouterLink, TranslatePipe, LanguageSelector],
+  imports: [
+    FormsModule,
+    RouterLink,
+    TranslatePipe,
+    LanguageSelector,
+    SwissRoundHistoryPanel,
+    SwissRoundRegistrationsPanel,
+    SwissRoundRosterPanel
+  ],
   templateUrl: './swiss-round.html',
   styleUrl: './swiss-round.scss',
 })
@@ -61,10 +79,14 @@ export class SwissRoundPage {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly authService = inject(AuthService);
+  protected readonly tournamentApi = inject(SwissTournamentApiService);
 
   protected readonly sessionId = signal('');
   protected readonly entryMode = signal<SwissEntryMode>('choose');
+  protected readonly showHistoryPanel = signal(false);
+  protected readonly selectedHistoryDetail = signal<TournamentDetailDto | null>(null);
   protected readonly phase = signal<TournamentPhase>('setup');
+  protected readonly setupStep = signal<1 | 2>(1);
   protected readonly activeTab = signal<ActiveTab>('current');
 
   // Step 1: Configuration
@@ -72,6 +94,14 @@ export class SwissRoundPage {
   protected readonly totalRounds = signal(3);
   protected readonly roundMinutes = signal(45);
   protected readonly shuffleRound1 = signal(true);
+  protected readonly showAdvancedSetup = signal(false);
+  protected readonly allowSelfReport = signal(false);
+  protected readonly allowSelfRegister = signal(false);
+  protected readonly paymentQrImage = signal<string | null>(null);
+  protected readonly paymentQrError = signal<string | null>(null);
+  protected readonly registrationQrDataUrl = signal<string | null>(null);
+  protected readonly registrationQrUrl = signal<string | null>(null);
+  protected readonly copiedQrKind = signal<'register' | 'board' | null>(null);
 
   // Step 2: Player Registration
   protected readonly players = signal<Player[]>([]);
@@ -79,6 +109,10 @@ export class SwissRoundPage {
   protected readonly newPlayerNote = signal('');
   protected readonly bulkInput = signal('');
   protected readonly setupError = signal<string | null>(null);
+  protected readonly registrations = signal<RegistrationDto[]>([]);
+  protected readonly loadingRegistrations = signal(false);
+  protected readonly reviewingRegistration = signal(false);
+  protected readonly registrationsError = signal<string | null>(null);
 
   // Step 3-6: Rounds & Timer
   protected readonly rounds = signal<SwissRoundData[]>([]);
@@ -91,6 +125,9 @@ export class SwissRoundPage {
   protected readonly qrBoardQueryParams = computed(() => {
     const qr = this.qrShare();
     const sid = this.sessionId();
+    if (this.authService.authenticated() && this.tournamentApi.hasHttp) {
+      return { session: sid };
+    }
     const roundNum = qr?.roundNumber ?? this.currentRound()?.roundNumber ?? 1;
     if (!qr) return { session: sid, round: roundNum };
     try {
@@ -103,8 +140,13 @@ export class SwissRoundPage {
   });
 
   private timerInterval: ReturnType<typeof setInterval> | null = null;
+  private selfReportPollInterval: ReturnType<typeof setInterval> | null = null;
+  private cloudSyncTimer: ReturnType<typeof setTimeout> | null = null;
+  private copiedQrTimer: ReturnType<typeof setTimeout> | null = null;
   private channel: BroadcastChannel | null = null;
   private lastState: PersistedSwissState | null = null;
+  private lastSyncedFingerprint: string | null = null;
+  private lastSyncedSession: string | null = null;
   private nextPlayerSeq = 1;
 
   protected readonly recommendedRoundCount = computed(() =>
@@ -162,9 +204,11 @@ export class SwissRoundPage {
     registerSwissRoundTranslations(this.i18n);
     const paramId = this.route.snapshot.queryParamMap.get('session');
     const modeParam = this.route.snapshot.queryParamMap.get('mode');
-    const resolvedId = isValidSessionId(paramId) ? paramId.trim() : generateSessionId();
+    const urlHasValidSession = isValidSessionId(paramId);
+    const resolvedId = urlHasValidSession ? paramId!.trim() : generateSessionId();
+    const hasLocalState = urlHasValidSession && readSwissState(resolvedId) !== null;
     this.sessionId.set(resolvedId);
-    if (!isValidSessionId(paramId)) {
+    if (!urlHasValidSession) {
       this.syncUrlSession(resolvedId);
     }
 
@@ -174,9 +218,13 @@ export class SwissRoundPage {
     }
     this.authService.refreshMe().subscribe({
       next: status => {
-        if (this.entryMode() === 'organizer' && !status.authenticated) {
-          this.entryMode.set('choose');
-          this.goToOrganizerLogin();
+        if (this.entryMode() === 'organizer') {
+          if (!status.authenticated) {
+            this.entryMode.set('choose');
+            this.goToOrganizerLogin();
+          } else {
+            this.initializeOrganizerData(urlHasValidSession ? resolvedId : null, hasLocalState);
+          }
         }
       },
       error: () => {}
@@ -186,30 +234,24 @@ export class SwissRoundPage {
     effect(() => {
       const mode = this.entryMode();
       const sid = this.sessionId();
-      const snapshot: PersistedSwissState = {
-        sessionId: sid,
-        phase: this.phase(),
-        tournamentName: this.tournamentName(),
-        totalRounds: this.totalRounds(),
-        roundMinutes: this.roundMinutes(),
-        shuffleRound1: this.shuffleRound1(),
-        players: this.players(),
-        rounds: this.rounds(),
-        activeTab: this.activeTab(),
-        remainingSeconds: this.remainingSeconds(),
-        timerRunning: this.timerRunning(),
-        deadlineMs: this.deadlineMs(),
-        soundAlert: this.soundAlert(),
-        qrShare: this.qrShare()
-      };
+      const snapshot = this.captureStateSnapshot(sid);
       this.lastState = snapshot;
       if (mode !== 'choose') {
         this.persistState(sid, snapshot);
+        if (mode === 'organizer' && this.authService.authenticated() && this.tournamentApi.hasHttp) {
+          this.maybeScheduleCloudSync(sid, snapshot);
+        }
       }
     });
 
     this.destroyRef.onDestroy(() => {
       this.clearTimerInterval();
+      this.clearSelfReportPollInterval();
+      this.clearCloudSyncTimer();
+      if (this.copiedQrTimer) {
+        clearTimeout(this.copiedQrTimer);
+        this.copiedQrTimer = null;
+      }
       this.channel?.close();
     });
   }
@@ -219,6 +261,7 @@ export class SwissRoundPage {
   }
 
   returnToEntryChoice(): void {
+    this.showHistoryPanel.set(false);
     this.entryMode.set('choose');
   }
 
@@ -252,12 +295,90 @@ export class SwissRoundPage {
   logoutOrganizer(): void {
     this.authService.logout().subscribe({
       next: () => {
-        if (this.entryMode() === 'organizer') {
-          this.entryMode.set('choose');
+        this.clearCloudSyncTimer();
+        this.lastSyncedFingerprint = null;
+        this.lastSyncedSession = null;
+        this.tournamentApi.clearLocalCache();
+        this.selectedHistoryDetail.set(null);
+        this.showHistoryPanel.set(false);
+        this.startNewSession();
+        this.entryMode.set('choose');
+        this.router.navigate([], {
+          relativeTo: this.route,
+          queryParams: { mode: null, session: this.sessionId() },
+          queryParamsHandling: 'merge',
+          replaceUrl: true
+        }).catch(() => {});
+      },
+      error: () => {}
+    });
+  }
+
+  toggleHistoryPanel(): void {
+    const next = !this.showHistoryPanel();
+    this.showHistoryPanel.set(next);
+    if (next && this.tournamentApi.hasHttp && this.tournamentApi.summaries().length === 0) {
+      this.tournamentApi.refreshList().subscribe();
+    }
+  }
+
+  refreshTournamentHistory(): void {
+    if (!this.tournamentApi.hasHttp) return;
+    this.tournamentApi.refreshList().subscribe();
+  }
+
+  inspectSavedTournament(id: number): void {
+    if (!this.tournamentApi.hasHttp) return;
+    this.tournamentApi.getById(id).subscribe({
+      next: detail => this.selectedHistoryDetail.set(detail),
+      error: () => {}
+    });
+  }
+
+  closeInspectedTournament(): void {
+    this.selectedHistoryDetail.set(null);
+  }
+
+  resumeSavedTournament(id: number): void {
+    const inspected = this.selectedHistoryDetail();
+    if (inspected && inspected.id === id) {
+      this.applyCloudTournamentDetail(inspected, true);
+      return;
+    }
+    if (!this.tournamentApi.hasHttp) return;
+    this.tournamentApi.getById(id).subscribe({
+      next: detail => this.applyCloudTournamentDetail(detail, true),
+      error: () => {}
+    });
+  }
+
+  deleteSavedTournament(id: number): void {
+    if (!this.tournamentApi.hasHttp) return;
+    const target = this.tournamentApi.summaries().find(item => item.id === id);
+    this.tournamentApi.deleteTournament(id).subscribe({
+      next: () => {
+        if (this.selectedHistoryDetail()?.id === id) {
+          this.selectedHistoryDetail.set(null);
+        }
+        if (target && target.sessionCode === this.sessionId()) {
+          this.startNewOrganizerTournament(false);
         }
       },
       error: () => {}
     });
+  }
+
+  startNewOrganizerTournament(hideHistory = true): void {
+    this.clearCloudSyncTimer();
+    this.lastSyncedFingerprint = null;
+    this.lastSyncedSession = null;
+    this.tournamentApi.syncState.set('idle');
+    this.selectedHistoryDetail.set(null);
+    if (hideHistory) {
+      this.showHistoryPanel.set(false);
+    }
+    this.entryMode.set('organizer');
+    this.startNewSession();
   }
 
   private openOrganizerWorkspace(): void {
@@ -268,6 +389,25 @@ export class SwissRoundPage {
       queryParamsHandling: 'merge',
       replaceUrl: true
     }).catch(() => {});
+
+    this.initializeOrganizerData(null, true);
+  }
+
+  private initializeOrganizerData(urlSessionCode: string | null, hasLocalState: boolean): void {
+    if (!this.tournamentApi.hasHttp) return;
+    this.tournamentApi.refreshList().subscribe();
+    if (urlSessionCode && !hasLocalState) {
+      this.tournamentApi.getBySession(urlSessionCode).subscribe({
+        next: detail => this.applyCloudTournamentDetail(detail, false),
+        error: () => {}
+      });
+    } else if (this.allowSelfRegister() && this.phase() === 'setup') {
+      void this.refreshRegistrationQrCode();
+      this.loadOnlineRegistrations();
+    }
+    if (this.phase() === 'active' && this.allowSelfReport()) {
+      this.ensureSelfReportPoll();
+    }
   }
 
   startNewSession(): void {
@@ -280,6 +420,196 @@ export class SwissRoundPage {
     this.resetFields();
     this.initBroadcastChannel(newId);
     this.syncUrlSession(newId);
+  }
+
+  goToSetupStep(step: 1 | 2): void {
+    if (this.phase() !== 'setup') return;
+    this.setupStep.set(step);
+    if (step === 2 && this.authService.authenticated() && (this.allowSelfRegister() || this.registrations().length > 0)) {
+      void this.refreshRegistrationQrCode();
+      this.loadOnlineRegistrations();
+    }
+  }
+
+  toggleAllowSelfReport(enabled: boolean): void {
+    if (!this.authService.authenticated()) return;
+    this.allowSelfReport.set(enabled);
+    if (this.entryMode() !== 'organizer') {
+      this.entryMode.set('organizer');
+    }
+    this.syncCloudIfOrganizerImmediate();
+    if (enabled && this.phase() === 'active') {
+      this.ensureSelfReportPoll();
+    } else {
+      this.clearSelfReportPollInterval();
+    }
+  }
+
+  toggleAllowSelfRegister(enabled: boolean): void {
+    if (!this.authService.authenticated()) return;
+    this.allowSelfRegister.set(enabled);
+    if (this.entryMode() !== 'organizer') {
+      this.entryMode.set('organizer');
+    }
+    this.syncCloudIfOrganizerImmediate();
+    if (enabled) {
+      void this.refreshRegistrationQrCode();
+      this.loadOnlineRegistrations();
+    } else {
+      this.registrationQrDataUrl.set(null);
+      this.registrationQrUrl.set(null);
+    }
+  }
+
+  async onPaymentQrFileSelected(event: Event): Promise<void> {
+    if (!this.authService.authenticated()) return;
+    const input = event.target as HTMLInputElement | null;
+    const file = input?.files?.[0];
+    if (input) input.value = '';
+    if (!file) return;
+
+    this.paymentQrError.set(null);
+    try {
+      const dataUrl = await readAndPrepareImageFile(file, 900);
+      this.paymentQrImage.set(dataUrl);
+      if (this.entryMode() !== 'organizer') {
+        this.entryMode.set('organizer');
+      }
+      this.syncCloudIfOrganizerImmediate();
+    } catch (err) {
+      const code = (err as Error)?.message;
+      this.paymentQrError.set(
+        this.i18n.t(
+          code === 'IMAGE_TOO_LARGE'
+            ? 'tools.swissRound.advanced.errImageTooLarge'
+            : 'tools.swissRound.advanced.errInvalidImage'
+        )
+      );
+    }
+  }
+
+  clearPaymentQrImage(): void {
+    this.paymentQrImage.set(null);
+    this.paymentQrError.set(null);
+    this.syncCloudIfOrganizerImmediate();
+  }
+
+  async refreshRegistrationQrCode(): Promise<void> {
+    const sid = this.sessionId();
+    if (!sid) return;
+    const origin = this.doc.location?.origin && this.doc.location.origin !== 'null'
+      ? this.doc.location.origin
+      : 'http://localhost';
+    const tree = this.router.createUrlTree(['/tools/swiss-round/register'], { queryParams: { session: sid } });
+    const fullUrl = new URL(this.router.serializeUrl(tree), origin).toString();
+    this.registrationQrUrl.set(fullUrl);
+    try {
+      const dataUrl = await QRCode.toDataURL(fullUrl, {
+        width: 240,
+        margin: 1,
+        errorCorrectionLevel: 'M',
+        color: { dark: '#1E2229', light: '#FFFFFF' }
+      });
+      this.registrationQrDataUrl.set(dataUrl);
+    } catch {
+      this.registrationQrDataUrl.set(null);
+    }
+  }
+
+  loadOnlineRegistrations(): void {
+    if (!this.authService.authenticated() || !this.tournamentApi.hasHttp) return;
+    const sid = this.sessionId();
+    if (!sid) return;
+    this.loadingRegistrations.set(true);
+    this.registrationsError.set(null);
+    this.tournamentApi.listRegistrations(sid).subscribe({
+      next: list => {
+        this.registrations.set(Array.isArray(list) ? list : []);
+        this.loadingRegistrations.set(false);
+      },
+      error: (err: { status?: number }) => {
+        this.loadingRegistrations.set(false);
+        if (err?.status !== 404) {
+          this.registrationsError.set(this.i18n.t('tools.swissRound.sync.error'));
+        }
+      }
+    });
+  }
+
+  approveOnlineRegistration(regId: number): void {
+    this.reviewOnlineRegistration(regId, 'approve');
+  }
+
+  rejectOnlineRegistration(regId: number): void {
+    this.reviewOnlineRegistration(regId, 'reject');
+  }
+
+  private reviewOnlineRegistration(regId: number, action: 'approve' | 'reject'): void {
+    if (!this.authService.authenticated() || !this.tournamentApi.hasHttp || this.reviewingRegistration()) return;
+    const sid = this.sessionId();
+    this.reviewingRegistration.set(true);
+    this.registrationsError.set(null);
+    this.tournamentApi.reviewRegistration(sid, regId, action).subscribe({
+      next: res => {
+        this.reviewingRegistration.set(false);
+        this.registrations.update(list =>
+          list.map(item => (item.id === res.registration.id ? res.registration : item))
+        );
+        if (action === 'approve') {
+          this.syncApprovedRoster(res.tournament);
+        }
+      },
+      error: () => {
+        this.reviewingRegistration.set(false);
+        this.registrationsError.set(this.i18n.t('tools.swissRound.sync.error'));
+      }
+    });
+  }
+
+  approveAllOnlineRegistrations(): void {
+    if (!this.authService.authenticated() || !this.tournamentApi.hasHttp || this.reviewingRegistration()) return;
+    const sid = this.sessionId();
+    this.reviewingRegistration.set(true);
+    this.registrationsError.set(null);
+    this.tournamentApi.approveAllRegistrations(sid).subscribe({
+      next: res => {
+        this.reviewingRegistration.set(false);
+        this.registrations.set(res.registrations);
+        this.syncApprovedRoster(res.tournament);
+      },
+      error: () => {
+        this.reviewingRegistration.set(false);
+        this.registrationsError.set(this.i18n.t('tools.swissRound.sync.error'));
+      }
+    });
+  }
+
+  syncLiveBoardResults(): void {
+    if (this.entryMode() !== 'organizer' || !this.authService.authenticated() || !this.tournamentApi.hasHttp) return;
+    const sid = this.sessionId();
+    this.tournamentApi.getBySession(sid).subscribe({
+      next: detail => {
+        const snapshot = this.captureStateSnapshot(sid);
+        const nextRounds = detail.rounds;
+        if (JSON.stringify(snapshot.rounds) !== JSON.stringify(nextRounds)) {
+          const updatedSnap: PersistedSwissState = { ...snapshot, rounds: nextRounds };
+          this.lastSyncedSession = sid;
+          this.lastSyncedFingerprint = this.buildSyncFingerprint(updatedSnap);
+          this.rounds.set(nextRounds);
+        }
+      },
+      error: () => {}
+    });
+  }
+
+  private syncApprovedRoster(detail: TournamentDetailDto): void {
+    const sid = detail.sessionCode;
+    const cur = this.captureStateSnapshot(sid);
+    const updated: PersistedSwissState = { ...cur, players: detail.players };
+    this.lastSyncedSession = sid;
+    this.lastSyncedFingerprint = this.buildSyncFingerprint(updated);
+    this.players.set(detail.players);
+    this.nextPlayerSeq = detail.players.length + 1;
   }
 
   setRoundMinutesPreset(mins: number): void {
@@ -391,6 +721,32 @@ export class SwissRoundPage {
     );
   }
 
+  updatePlayerInfo(patch: PlayerUpdatePayload): void {
+    if (this.phase() !== 'setup') return;
+    const trimmedName = patch.name.trim();
+    if (!trimmedName) {
+      this.setupError.set(this.i18n.t('tools.swissRound.errEmptyPlayerName'));
+      return;
+    }
+    const lower = trimmedName.toLowerCase();
+    const duplicate = this.players().some(
+      p => p.id !== patch.id && p.name.trim().toLowerCase() === lower
+    );
+    if (duplicate) {
+      this.setupError.set(this.i18n.t('tools.swissRound.errDuplicatePlayer', { name: trimmedName }));
+      return;
+    }
+    const trimmedNote = patch.note?.trim();
+    this.players.update(list =>
+      list.map(p =>
+        p.id === patch.id
+          ? { ...p, name: trimmedName, note: trimmedNote || undefined }
+          : p
+      )
+    );
+    this.setupError.set(null);
+  }
+
   clearPlayers(): void {
     if (this.phase() !== 'setup') return;
     this.players.set([]);
@@ -398,9 +754,42 @@ export class SwissRoundPage {
   }
 
   toggleDropPlayer(player: Player): void {
+    const willDrop = !player.dropped;
     this.players.update(list =>
-      list.map(p => (p.id === player.id ? { ...p, dropped: !p.dropped } : p))
+      list.map(p => (p.id === player.id ? { ...p, dropped: willDrop } : p))
     );
+
+    if (willDrop && this.phase() === 'active') {
+      this.rounds.update(roundList => {
+        if (roundList.length === 0) return roundList;
+        const lastIdx = roundList.length - 1;
+        const current = roundList[lastIdx];
+        if (current.status === 'completed') return roundList;
+
+        let changed = false;
+        const nextMatches = current.matches.map(m => {
+          if (m.outcome !== 'pending' || m.player2Id === null) return m;
+          if (m.player1Id !== player.id && m.player2Id !== player.id) return m;
+
+          changed = true;
+          const remainingOpponentId = m.player1Id === player.id ? m.player2Id : m.player1Id;
+          return {
+            ...m,
+            player1Id: remainingOpponentId,
+            player2Id: null,
+            score1: 0,
+            score2: 0,
+            outcome: 'bye' as const,
+            isRematch: false
+          };
+        });
+
+        if (!changed) return roundList;
+        return roundList.map((r, idx) => (idx === lastIdx ? { ...r, matches: nextMatches } : r));
+      });
+    }
+
+    this.syncCloudIfOrganizerImmediate();
   }
 
   startTournament(): void {
@@ -430,6 +819,11 @@ export class SwissRoundPage {
     this.stopTimerState();
     this.activeTab.set('current');
     this.phase.set('active');
+    this.showHistoryPanel.set(false);
+    this.syncCloudIfOrganizerImmediate();
+    if (this.allowSelfReport()) {
+      this.ensureSelfReportPoll();
+    }
   }
 
   // Step 4: Timer & Round Start
@@ -448,11 +842,13 @@ export class SwissRoundPage {
     this.deadlineMs.set(Date.now() + baseSecs * 1000);
     this.timerRunning.set(true);
     this.ensureTimerInterval();
+    this.syncCloudIfOrganizerImmediate();
   }
 
   pauseTimer(): void {
     this.syncRemainingFromDeadline();
     this.stopTimerState();
+    this.syncCloudIfOrganizerImmediate();
   }
 
   resumeTimer(): void {
@@ -460,6 +856,7 @@ export class SwissRoundPage {
     this.deadlineMs.set(Date.now() + this.remainingSeconds() * 1000);
     this.timerRunning.set(true);
     this.ensureTimerInterval();
+    this.syncCloudIfOrganizerImmediate();
   }
 
   adjustTimer(deltaSeconds: number): void {
@@ -474,6 +871,7 @@ export class SwissRoundPage {
     const mins = this.currentRound()?.durationMinutes ?? this.roundMinutes();
     this.stopTimerState();
     this.remainingSeconds.set(mins * 60);
+    this.syncCloudIfOrganizerImmediate();
   }
 
   // Step 5: Record match results (Win/Loss + points e.g. 12 vs 10)
@@ -510,6 +908,7 @@ export class SwissRoundPage {
       }
       return { ...m, score1, score2, outcome };
     });
+    this.syncCloudIfOrganizerImmediate();
   }
 
   advanceOrFinishRound(): void {
@@ -526,8 +925,11 @@ export class SwissRoundPage {
       completedRounds.length < this.totalRounds() && this.activePlayerCount() >= 2;
 
     if (!canContinue) {
+      this.clearSelfReportPollInterval();
+      this.qrShare.set(null);
       this.rounds.set(completedRounds);
       this.phase.set('summary');
+      this.syncCloudIfOrganizerImmediate();
       return;
     }
 
@@ -546,9 +948,14 @@ export class SwissRoundPage {
         status: 'paired'
       }
     ]);
-    this.qrShare.set(null);
+    if (this.authService.authenticated() && this.tournamentApi.hasHttp && this.qrShare()) {
+      this.qrShare.update(prev => (prev ? { ...prev, roundNumber: nextRoundNumber } : null));
+    } else {
+      this.qrShare.set(null);
+    }
     this.remainingSeconds.set(mins * 60);
     this.activeTab.set('current');
+    this.syncCloudIfOrganizerImmediate();
   }
 
   async generateRoundQrCode(): Promise<void> {
@@ -557,14 +964,13 @@ export class SwissRoundPage {
 
     const sid = this.sessionId();
     const roundNum = round.roundNumber;
-    const encoded = encodeSwissBoardSnapshot({
-      tournamentName: this.tournamentName().trim() || 'SHIRO SEKAI Swiss Cup',
-      roundNumber: roundNum,
-      totalRounds: this.totalRounds(),
-      players: this.players(),
-      round,
-      standings: this.standings()
-    });
+    const isCloudLinked = this.authService.authenticated() && this.tournamentApi.hasHttp;
+    if (isCloudLinked && this.entryMode() !== 'organizer') {
+      this.entryMode.set('organizer');
+    }
+    if (isCloudLinked) {
+      this.syncCloudIfOrganizerImmediate();
+    }
 
     const origin = this.doc.location?.origin && this.doc.location.origin !== 'null'
       ? this.doc.location.origin
@@ -582,13 +988,27 @@ export class SwissRoundPage {
       color: { dark: '#1E2229', light: '#FFFFFF' }
     };
 
-    let fullUrl = buildUrl({ session: sid, round: roundNum, d: encoded });
+    let fullUrl: string;
     let dataUrl: string;
-    try {
+    if (isCloudLinked) {
+      fullUrl = buildUrl({ session: sid });
       dataUrl = await QRCode.toDataURL(fullUrl, qrOpts);
-    } catch {
-      fullUrl = buildUrl({ session: sid, round: roundNum });
-      dataUrl = await QRCode.toDataURL(fullUrl, qrOpts);
+    } else {
+      const encoded = encodeSwissBoardSnapshot({
+        tournamentName: this.tournamentName().trim() || 'SHIRO SEKAI Swiss Cup',
+        roundNumber: roundNum,
+        totalRounds: this.totalRounds(),
+        players: this.players(),
+        round,
+        standings: this.standings()
+      });
+      fullUrl = buildUrl({ session: sid, round: roundNum, d: encoded });
+      try {
+        dataUrl = await QRCode.toDataURL(fullUrl, qrOpts);
+      } catch {
+        fullUrl = buildUrl({ session: sid, round: roundNum });
+        dataUrl = await QRCode.toDataURL(fullUrl, qrOpts);
+      }
     }
 
     this.qrShare.set({
@@ -600,6 +1020,26 @@ export class SwissRoundPage {
 
   clearQrCode(): void {
     this.qrShare.set(null);
+  }
+
+  downloadQrImage(dataUrl: string | null, suffix: string): void {
+    if (!dataUrl) return;
+    const slug = (this.tournamentName().trim() || 'swiss-round')
+      .toLowerCase()
+      .replace(/[^a-z0-9ก-๙]+/gi, '-')
+      .replace(/^-+|-+$/g, '') || 'swiss-round';
+    downloadImageDataUrl(this.doc, dataUrl, `${slug}-${suffix}-qr.png`);
+  }
+
+  async copyQrUrl(url: string | null, kind: 'register' | 'board'): Promise<void> {
+    if (!url) return;
+    const ok = await copyTextToClipboard(url);
+    if (!ok) return;
+    this.copiedQrKind.set(kind);
+    if (this.copiedQrTimer) clearTimeout(this.copiedQrTimer);
+    this.copiedQrTimer = setTimeout(() => {
+      this.copiedQrKind.set(null);
+    }, 1800);
   }
 
   // Step 3 & 6: Export Excel (.xlsx)
@@ -637,7 +1077,53 @@ export class SwissRoundPage {
     this.players.update(list => list.map(p => ({ ...p, dropped: false })));
     this.remainingSeconds.set(this.roundMinutes() * 60);
     this.activeTab.set('current');
+    this.setupStep.set(1);
     this.phase.set('setup');
+  }
+
+  saveAndEndTournament(): void {
+    if (!this.authService.authenticated()) return;
+    this.stopTimerState();
+
+    const sid = this.sessionId();
+    const snapshot = this.captureStateSnapshot(sid);
+    const payload = this.buildSavePayloadFromSnapshot(snapshot);
+    const fp = this.buildSyncFingerprint(snapshot);
+
+    const finalizeAndShowHistory = (): void => {
+      this.entryMode.set('organizer');
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { mode: 'organizer' },
+        queryParamsHandling: 'merge',
+        replaceUrl: true
+      }).catch(() => {});
+      this.startNewOrganizerTournament(false);
+      this.showHistoryPanel.set(true);
+    };
+
+    if (!this.tournamentApi.hasHttp) {
+      finalizeAndShowHistory();
+      return;
+    }
+
+    this.clearCloudSyncTimer();
+    this.lastSyncedSession = sid;
+    this.lastSyncedFingerprint = fp;
+    this.tournamentApi.saveBySession(sid, payload).subscribe({
+      next: () => {
+        finalizeAndShowHistory();
+      },
+      error: () => {
+        if (this.lastSyncedSession === sid && this.lastSyncedFingerprint === fp) {
+          this.lastSyncedFingerprint = null;
+        }
+      }
+    });
+  }
+
+  endGuestTournament(): void {
+    this.resetAll();
   }
 
   resetAll(): void {
@@ -646,16 +1132,27 @@ export class SwissRoundPage {
   }
 
   private resetFields(): void {
+    this.clearSelfReportPollInterval();
     this.tournamentName.set('SHIRO SEKAI Swiss Cup');
     this.totalRounds.set(3);
     this.roundMinutes.set(45);
     this.shuffleRound1.set(true);
+    this.showAdvancedSetup.set(false);
+    this.allowSelfReport.set(false);
+    this.allowSelfRegister.set(false);
+    this.paymentQrImage.set(null);
+    this.paymentQrError.set(null);
+    this.registrationQrDataUrl.set(null);
+    this.registrationQrUrl.set(null);
+    this.registrations.set([]);
+    this.registrationsError.set(null);
     this.players.set([]);
     this.rounds.set([]);
     this.qrShare.set(null);
     this.remainingSeconds.set(45 * 60);
     this.setupError.set(null);
     this.activeTab.set('current');
+    this.setupStep.set(1);
     this.phase.set('setup');
   }
 
@@ -811,6 +1308,11 @@ export class SwissRoundPage {
     if (typeof parsed.totalRounds === 'number') this.totalRounds.set(parsed.totalRounds);
     if (typeof parsed.roundMinutes === 'number') this.roundMinutes.set(parsed.roundMinutes);
     if (typeof parsed.shuffleRound1 === 'boolean') this.shuffleRound1.set(parsed.shuffleRound1);
+    if (typeof parsed.allowSelfReport === 'boolean') this.allowSelfReport.set(parsed.allowSelfReport);
+    if (typeof parsed.allowSelfRegister === 'boolean') this.allowSelfRegister.set(parsed.allowSelfRegister);
+    if (typeof parsed.paymentQrImage === 'string' || parsed.paymentQrImage === null) {
+      this.paymentQrImage.set(parsed.paymentQrImage ?? null);
+    }
     if (typeof parsed.soundAlert === 'boolean') this.soundAlert.set(parsed.soundAlert);
     if (Array.isArray(parsed.players)) {
       this.players.set(parsed.players);
@@ -820,6 +1322,9 @@ export class SwissRoundPage {
     if (parsed.phase === 'setup' || parsed.phase === 'active' || parsed.phase === 'summary') {
       this.phase.set(parsed.phase);
     }
+    this.setupStep.set(
+      parsed.phase === 'setup' && Array.isArray(parsed.players) && parsed.players.length > 0 ? 2 : 1
+    );
     if (
       parsed.phase === 'active'
       || parsed.phase === 'summary'
@@ -852,6 +1357,233 @@ export class SwissRoundPage {
         this.timerRunning.set(true);
         this.ensureTimerInterval();
       }
+    }
+  }
+
+  private captureStateSnapshot(sid: string): PersistedSwissState {
+    return {
+      sessionId: sid,
+      phase: this.phase(),
+      tournamentName: this.tournamentName(),
+      totalRounds: this.totalRounds(),
+      roundMinutes: this.roundMinutes(),
+      shuffleRound1: this.shuffleRound1(),
+      allowSelfReport: this.allowSelfReport(),
+      allowSelfRegister: this.allowSelfRegister(),
+      paymentQrImage: this.paymentQrImage(),
+      players: this.players(),
+      rounds: this.rounds(),
+      activeTab: this.activeTab(),
+      remainingSeconds: this.remainingSeconds(),
+      timerRunning: this.timerRunning(),
+      deadlineMs: this.deadlineMs(),
+      soundAlert: this.soundAlert(),
+      qrShare: this.qrShare()
+    };
+  }
+
+  private buildSyncFingerprint(state: PersistedSwissState): string {
+    return JSON.stringify({
+      phase: state.phase,
+      tournamentName: state.tournamentName,
+      totalRounds: state.totalRounds,
+      roundMinutes: state.roundMinutes,
+      shuffleRound1: state.shuffleRound1,
+      allowSelfReport: Boolean(state.allowSelfReport),
+      allowSelfRegister: Boolean(state.allowSelfRegister),
+      paymentQrImage: state.paymentQrImage ?? null,
+      activeTab: state.activeTab,
+      remainingSeconds: state.timerRunning ? null : state.remainingSeconds,
+      timerRunning: state.timerRunning,
+      deadlineMs: state.deadlineMs,
+      soundAlert: state.soundAlert,
+      players: state.players,
+      rounds: state.rounds
+    });
+  }
+
+  private buildSavePayloadFromSnapshot(state: PersistedSwissState): SaveTournamentPayload {
+    const championName = state.phase === 'summary'
+      ? (computeStandings(state.players, state.rounds)[0]?.player.name ?? null)
+      : null;
+    return {
+      tournamentName: (state.tournamentName || '').trim().slice(0, 150) || 'SHIRO SEKAI Swiss Cup',
+      phase: state.phase,
+      totalRounds: state.totalRounds,
+      roundMinutes: state.roundMinutes,
+      shuffleRound1: state.shuffleRound1,
+      activeTab: state.activeTab,
+      remainingSeconds: state.remainingSeconds,
+      timerRunning: state.timerRunning,
+      deadlineMs: state.deadlineMs,
+      soundAlert: state.soundAlert,
+      championName,
+      allowSelfReport: Boolean(state.allowSelfReport),
+      allowSelfRegister: Boolean(state.allowSelfRegister),
+      paymentQrImage: state.paymentQrImage ?? null,
+      players: state.players,
+      rounds: state.rounds
+    };
+  }
+
+  private maybeScheduleCloudSync(sid: string, snapshot: PersistedSwissState): void {
+    const hasMeaningfulData = this.hasMeaningfulCloudState(sid, snapshot);
+    if (!hasMeaningfulData) return;
+
+    const fp = this.buildSyncFingerprint(snapshot);
+    if (this.lastSyncedSession === sid && this.lastSyncedFingerprint === fp) {
+      return;
+    }
+
+    this.clearCloudSyncTimer();
+    this.cloudSyncTimer = setTimeout(() => {
+      this.flushCloudSync(sid, snapshot, fp);
+    }, 350);
+  }
+
+  private syncCloudIfOrganizerImmediate(): void {
+    if (this.entryMode() !== 'organizer' || !this.authService.authenticated() || !this.tournamentApi.hasHttp) {
+      return;
+    }
+    const sid = this.sessionId();
+    const snapshot = this.captureStateSnapshot(sid);
+    if (!this.hasMeaningfulCloudState(sid, snapshot)) return;
+
+    const fp = this.buildSyncFingerprint(snapshot);
+    if (this.lastSyncedSession === sid && this.lastSyncedFingerprint === fp) {
+      return;
+    }
+    this.clearCloudSyncTimer();
+    this.flushCloudSync(sid, snapshot, fp);
+  }
+
+  private hasMeaningfulCloudState(sid: string, snapshot: PersistedSwissState): boolean {
+    return (
+      snapshot.players.length > 0
+      || snapshot.rounds.length > 0
+      || snapshot.phase !== 'setup'
+      || Boolean(snapshot.allowSelfReport)
+      || Boolean(snapshot.allowSelfRegister)
+      || Boolean(snapshot.paymentQrImage)
+      || this.tournamentApi.hasSessionInSummaries(sid)
+    );
+  }
+
+  private flushCloudSync(sid: string, snapshot: PersistedSwissState, fp: string): void {
+    this.lastSyncedSession = sid;
+    this.lastSyncedFingerprint = fp;
+    this.tournamentApi.saveBySession(sid, this.buildSavePayloadFromSnapshot(snapshot)).subscribe({
+      error: () => {
+        if (this.lastSyncedSession === sid && this.lastSyncedFingerprint === fp) {
+          this.lastSyncedFingerprint = null;
+        }
+      }
+    });
+  }
+
+  private applyCloudTournamentDetail(detail: TournamentDetailDto, hideHistory: boolean): void {
+    const rem = computeRemainingSeconds(detail.remainingSeconds, detail.timerRunning, detail.deadlineMs);
+    const stillRunning = Boolean(detail.timerRunning && rem > 0 && detail.deadlineMs);
+    const snapshot: PersistedSwissState = {
+      sessionId: detail.sessionCode,
+      phase: detail.phase,
+      tournamentName: detail.tournamentName,
+      totalRounds: detail.totalRounds,
+      roundMinutes: detail.roundMinutes,
+      shuffleRound1: detail.shuffleRound1,
+      allowSelfReport: detail.allowSelfReport,
+      allowSelfRegister: detail.allowSelfRegister,
+      paymentQrImage: detail.paymentQrImage ?? null,
+      players: detail.players,
+      rounds: detail.rounds,
+      activeTab: detail.activeTab,
+      remainingSeconds: rem,
+      timerRunning: stillRunning,
+      deadlineMs: stillRunning ? detail.deadlineMs : null,
+      soundAlert: detail.soundAlert,
+      qrShare: null
+    };
+
+    this.clearCloudSyncTimer();
+    this.clearSelfReportPollInterval();
+    this.stopTimerState();
+    this.channel?.close();
+    this.channel = null;
+
+    this.lastSyncedSession = detail.sessionCode;
+    this.lastSyncedFingerprint = this.buildSyncFingerprint(snapshot);
+    this.lastState = snapshot;
+
+    this.sessionId.set(detail.sessionCode);
+    this.tournamentName.set(detail.tournamentName);
+    this.totalRounds.set(detail.totalRounds);
+    this.roundMinutes.set(detail.roundMinutes);
+    this.shuffleRound1.set(detail.shuffleRound1);
+    this.allowSelfReport.set(Boolean(detail.allowSelfReport));
+    this.allowSelfRegister.set(Boolean(detail.allowSelfRegister));
+    this.paymentQrImage.set(detail.paymentQrImage ?? null);
+    this.paymentQrError.set(null);
+    this.soundAlert.set(detail.soundAlert);
+    this.players.set(detail.players);
+    this.nextPlayerSeq = detail.players.length + 1;
+    this.rounds.set(detail.rounds);
+    this.phase.set(detail.phase);
+    this.setupStep.set(detail.phase === 'setup' && detail.players.length > 0 ? 2 : 1);
+    this.activeTab.set(detail.activeTab);
+    this.qrShare.set(null);
+    this.setupError.set(null);
+    this.remainingSeconds.set(rem);
+
+    if (stillRunning && detail.deadlineMs) {
+      this.deadlineMs.set(detail.deadlineMs);
+      this.timerRunning.set(true);
+      this.ensureTimerInterval();
+    }
+
+    this.entryMode.set('organizer');
+    this.tournamentApi.syncState.set('saved');
+    this.persistState(detail.sessionCode, snapshot);
+    this.initBroadcastChannel(detail.sessionCode);
+    if (detail.allowSelfRegister && detail.phase === 'setup') {
+      void this.refreshRegistrationQrCode();
+      this.loadOnlineRegistrations();
+    } else {
+      this.registrationQrDataUrl.set(null);
+      this.registrationQrUrl.set(null);
+      this.registrations.set([]);
+    }
+    if (detail.allowSelfReport && detail.phase === 'active') {
+      this.ensureSelfReportPoll();
+    }
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { session: detail.sessionCode, mode: 'organizer' },
+      queryParamsHandling: 'merge',
+      replaceUrl: true
+    }).catch(() => {});
+
+    if (hideHistory) {
+      this.showHistoryPanel.set(false);
+      this.selectedHistoryDetail.set(null);
+    }
+  }
+
+  private ensureSelfReportPoll(): void {
+    if (this.selfReportPollInterval || !this.tournamentApi.hasHttp) return;
+    this.selfReportPollInterval = setInterval(() => this.syncLiveBoardResults(), 10000);
+  }
+
+  private clearSelfReportPollInterval(): void {
+    if (this.selfReportPollInterval) {
+      clearInterval(this.selfReportPollInterval);
+      this.selfReportPollInterval = null;
+    }
+  }
+
+  private clearCloudSyncTimer(): void {
+    if (this.cloudSyncTimer) {
+      clearTimeout(this.cloudSyncTimer);
+      this.cloudSyncTimer = null;
     }
   }
 }

@@ -50,43 +50,37 @@
   <div class="sr-workspace">
     <!-- Phase progress indicator -->
     <div class="sr-steps" aria-label="Tournament progress">
-      <div class="step-pill" [class.active]="phase() === 'setup'" [class.done]="phase() !== 'setup'">
+      <button
+        type="button"
+        class="step-pill"
+        [class.active]="phase() === 'setup' && setupStep() === 1"
+        [class.done]="phase() !== 'setup' || setupStep() === 2"
+        [disabled]="phase() !== 'setup'"
+        (click)="goToSetupStep(1)"
+      >
         {{ 'tools.swissRound.stepSetup' | t }}
-      </div>
+      </button>
+      <button
+        type="button"
+        class="step-pill"
+        [class.active]="phase() === 'setup' && setupStep() === 2"
+        [class.done]="phase() !== 'setup'"
+        [disabled]="phase() !== 'setup'"
+        (click)="goToSetupStep(2)"
+      >
+        {{ 'tools.swissRound.stepPlayers' | t }}
+      </button>
       <div class="step-pill" [class.active]="phase() === 'active'" [class.done]="phase() === 'summary'">
         {{ 'tools.swissRound.stepActive' | t }}
       </div>
       <div class="step-pill" [class.active]="phase() === 'summary'">
         {{ 'tools.swissRound.stepSummary' | t }}
       </div>
-      <div class="session-bar">
-        @if (authService.currentUser(); as organizer) {
-          <span class="count-badge">👤 {{ organizer.displayName }}</span>
-          <button type="button" class="btn-mini" (click)="logoutOrganizer()">
-            {{ 'tools.swissRound.entry.logoutBtn' | t }}
-          </button>
-        }
-        <button
-          type="button"
-          class="btn-mini"
-          (click)="returnToEntryChoice()"
-        >
-          ← {{ 'tools.swissRound.entry.switchModeBtn' | t }}
-        </button>
-        <a
-          class="btn-mini btn-new-session"
-          [routerLink]="['/tools/swiss-round']"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {{ 'tools.swissRound.newSessionBtn' | t }} ↗
-        </a>
-      </div>
     </div>
 
-    <!-- STAGE 1: SETUP & PLAYER REGISTRATION -->
+    <!-- STAGE 1 & 2: SETUP & PLAYER REGISTRATION (editable until Round 1 pairings) -->
     @if (phase() === 'setup') {
-      <div class="setup-grid">
+      @if (setupStep() === 1) {
         <section class="sr-card">
           <h2>{{ 'tools.swissRound.settingsTitle' | t }}</h2>
           <div class="form-stack">
@@ -111,6 +105,9 @@
                 [ngModel]="totalRounds()"
                 (ngModelChange)="updateTotalRounds($event)"
               />
+              <span class="field-hint">
+                {{ 'tools.swissRound.totalRoundsRangeHint' | t }}
+              </span>
               @if (activePlayerCount() >= 2) {
                 <span class="field-hint">
                   {{ 'tools.swissRound.recommendedRounds' | t: { players: activePlayerCount(), rounds: recommendedRoundCount() } }}
@@ -152,9 +149,141 @@
               />
               <span>{{ 'tools.swissRound.shuffleRound1' | t }}</span>
             </label>
+
+            <div class="bulk-box advanced-setup-block">
+              <div class="toolbar-split">
+                <div>
+                  <h3>⚙️ {{ 'tools.swissRound.advanced.title' | t }}</h3>
+                  <p class="field-hint">{{ 'tools.swissRound.advanced.subtitle' | t }}</p>
+                </div>
+                <button
+                  type="button"
+                  class="btn-mini"
+                  (click)="showAdvancedSetup.set(!showAdvancedSetup())"
+                >
+                  {{ (showAdvancedSetup() ? 'tools.swissRound.advanced.collapseBtn' : 'tools.swissRound.advanced.expandBtn') | t }}
+                </button>
+              </div>
+
+              @if (showAdvancedSetup()) {
+                @if (!authService.authenticated()) {
+                  <div class="empty-state">
+                    <p>{{ 'tools.swissRound.advanced.loginRequiredMsg' | t }}</p>
+                    <button type="button" class="btn btn-mint" (click)="goToOrganizerLogin()">
+                      {{ 'tools.swissRound.entry.organizerCta' | t }} →
+                    </button>
+                  </div>
+                } @else {
+                  <div class="form-stack">
+                    <div class="field">
+                      <label class="checkbox-row">
+                        <input
+                          type="checkbox"
+                          [ngModel]="allowSelfReport()"
+                          (ngModelChange)="toggleAllowSelfReport($event)"
+                        />
+                        <span>{{ 'tools.swissRound.advanced.allowSelfReportLabel' | t }}</span>
+                      </label>
+                      <span class="field-hint">{{ 'tools.swissRound.advanced.allowSelfReportHint' | t }}</span>
+                    </div>
+
+                    <div class="field">
+                      <label class="checkbox-row">
+                        <input
+                          type="checkbox"
+                          [ngModel]="allowSelfRegister()"
+                          (ngModelChange)="toggleAllowSelfRegister($event)"
+                        />
+                        <span>{{ 'tools.swissRound.advanced.allowSelfRegisterLabel' | t }}</span>
+                      </label>
+                      <span class="field-hint">{{ 'tools.swissRound.advanced.allowSelfRegisterHint' | t }}</span>
+                    </div>
+
+                    @if (allowSelfRegister()) {
+                      <div class="bulk-box">
+                        <label for="sr-payment-qr">{{ 'tools.swissRound.advanced.paymentQrLabel' | t }}</label>
+                        <span class="field-hint">{{ 'tools.swissRound.advanced.paymentQrHint' | t }}</span>
+                        <div class="toolbar-right">
+                          <input
+                            #paymentQrInput
+                            id="sr-payment-qr"
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp,image/gif"
+                            hidden
+                            (change)="onPaymentQrFileSelected($event)"
+                          />
+                          <button type="button" class="btn btn-mint" (click)="paymentQrInput.click()">
+                            📤 {{ (paymentQrImage() ? 'tools.swissRound.advanced.changePaymentQrBtn' : 'tools.swissRound.advanced.uploadPaymentQrBtn') | t }}
+                          </button>
+                          @if (paymentQrImage()) {
+                            <button type="button" class="btn danger" (click)="clearPaymentQrImage()">
+                              {{ 'tools.swissRound.advanced.removePaymentQrBtn' | t }}
+                            </button>
+                          }
+                        </div>
+
+                        @if (paymentQrError(); as qrErr) {
+                          <div class="sr-alert" role="alert">{{ qrErr }}</div>
+                        }
+
+                        @if (paymentQrImage(); as payImg) {
+                          <div class="qr-preview-box">
+                            <img [src]="payImg" [alt]="'tools.swissRound.advanced.paymentQrLabel' | t" />
+                          </div>
+                        }
+                      </div>
+
+                      @if (registrationQrDataUrl(); as regQr) {
+                        <div class="qr-share-layout">
+                          <div class="qr-preview-box">
+                            <img [src]="regQr" [alt]="'tools.swissRound.registrations.qrAlt' | t" />
+                          </div>
+                          <div class="qr-share-info">
+                            <h3>{{ 'tools.swissRound.registrations.qrHeading' | t }}</h3>
+                            <p class="qr-share-desc">{{ 'tools.swissRound.registrations.qrHint' | t }}</p>
+                            <div class="qr-share-actions">
+                              <a
+                                class="btn btn-mint"
+                                [routerLink]="['/tools/swiss-round/register']"
+                                [queryParams]="{ session: sessionId() }"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                {{ 'tools.swissRound.registrations.openRegisterTabBtn' | t }} ↗
+                              </a>
+                              <button type="button" class="btn" (click)="downloadQrImage(regQr, 'register')">
+                                ⬇ {{ 'tools.swissRound.qrDownloadBtn' | t }}
+                              </button>
+                              <button
+                                type="button"
+                                class="btn"
+                                [disabled]="!registrationQrUrl()"
+                                (click)="copyQrUrl(registrationQrUrl(), 'register')"
+                              >
+                                🔗 {{ (copiedQrKind() === 'register' ? 'tools.swissRound.qrCopiedBtn' : 'tools.swissRound.qrCopyUrlBtn') | t }}
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      }
+                    }
+                  </div>
+                }
+              }
+            </div>
           </div>
         </section>
 
+        <div class="launch-bar">
+          <button
+            type="button"
+            class="btn btn-primary btn-lg"
+            (click)="goToSetupStep(2)"
+          >
+            {{ 'tools.swissRound.nextToPlayersBtn' | t }}
+          </button>
+        </div>
+      } @else {
         <section class="sr-card">
           <div class="card-head">
             <h2>{{ 'tools.swissRound.playersTitle' | t }}</h2>
@@ -210,46 +339,52 @@
               </div>
             </div>
           </div>
-
-          @if (players().length === 0) {
-            <div class="empty-state">{{ 'tools.swissRound.emptyPlayers' | t }}</div>
-          } @else {
-            <div class="roster-chips">
-              @for (p of players(); track p.id) {
-                <div class="player-pill">
-                  <span class="seed-tag">#{{ p.seed }}</span>
-                  <span class="p-name">{{ p.name }}</span>
-                  @if (p.note) {
-                    <span class="p-note">({{ p.note }})</span>
-                  }
-                  <button
-                    type="button"
-                    class="remove-x"
-                    [attr.aria-label]="p.name"
-                    (click)="removePlayer(p.id)"
-                  >
-                    ×
-                  </button>
-                </div>
-              }
-            </div>
-          }
         </section>
-      </div>
 
-      <div class="launch-bar">
-        <button
-          type="button"
-          class="btn btn-primary btn-lg"
-          [disabled]="activePlayerCount() < 2"
-          (click)="startTournament()"
-        >
-          {{ 'tools.swissRound.startTournamentBtn' | t }}
-        </button>
-        @if (activePlayerCount() < 2) {
-          <span class="hint-muted">{{ 'tools.swissRound.needTwoPlayers' | t }}</span>
+        @if (authService.authenticated() && (allowSelfRegister() || registrations().length > 0)) {
+          <app-swiss-round-registrations
+            [sessionId]="sessionId()"
+            [registrationQrUrl]="registrationQrUrl()"
+            [registrationQrDataUrl]="registrationQrDataUrl()"
+            [hasPaymentQr]="!!paymentQrImage()"
+            [registrations]="registrations()"
+            [loading]="loadingRegistrations()"
+            [reviewing]="reviewingRegistration()"
+            [errorMessage]="registrationsError()"
+            (refreshRequested)="loadOnlineRegistrations()"
+            (approveOne)="approveOnlineRegistration($event)"
+            (rejectOne)="rejectOnlineRegistration($event)"
+            (approveAllPending)="approveAllOnlineRegistrations()"
+          />
         }
-      </div>
+
+        <app-swiss-round-roster
+          [players]="players()"
+          (updatePlayer)="updatePlayerInfo($event)"
+          (removePlayer)="removePlayer($event)"
+        />
+
+        <div class="launch-bar">
+          <button
+            type="button"
+            class="btn btn-lg"
+            (click)="goToSetupStep(1)"
+          >
+            {{ 'tools.swissRound.backToSetupBtn' | t }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary btn-lg"
+            [disabled]="activePlayerCount() < 2"
+            (click)="startTournament()"
+          >
+            {{ 'tools.swissRound.startTournamentBtn' | t }}
+          </button>
+          @if (activePlayerCount() < 2) {
+            <span class="hint-muted">{{ 'tools.swissRound.needTwoPlayers' | t }}</span>
+          }
+        </div>
+      }
     }
 
     <!-- STAGE 2: ACTIVE TOURNAMENT (PAIRING, TIMER, RESULTS, STANDINGS) -->
@@ -317,14 +452,16 @@
         </div>
 
         <div class="toolbar-right">
+          @if (authService.authenticated() && allowSelfReport()) {
+            <button type="button" class="btn btn-mint" (click)="syncLiveBoardResults()">
+              ↻ {{ 'tools.swissRound.advanced.syncReportsBtn' | t }}
+            </button>
+          }
           <button type="button" class="btn btn-mint" (click)="generateRoundQrCode()">
             {{ 'tools.swissRound.generateQrBtn' | t }}
           </button>
           <button type="button" class="btn btn-mint" (click)="exportExcel()">
             {{ 'tools.swissRound.exportExcelBtn' | t }}
-          </button>
-          <button type="button" class="btn danger" (click)="resetAll()">
-            {{ 'tools.swissRound.resetAllBtn' | t }}
           </button>
         </div>
       </div>
@@ -528,12 +665,20 @@
             <button type="button" class="btn btn-primary" (click)="exportExcel()">
               {{ 'tools.swissRound.exportExcelBtn' | t }}
             </button>
-            <button type="button" class="btn btn-mint" (click)="restartKeepingPlayers()">
-              {{ 'tools.swissRound.newSamePlayersBtn' | t }}
-            </button>
-            <button type="button" class="btn danger" (click)="resetAll()">
-              {{ 'tools.swissRound.resetAllBtn' | t }}
-            </button>
+            @if (authService.authenticated()) {
+              <button
+                type="button"
+                class="btn btn-mint"
+                [disabled]="tournamentApi.syncState() === 'saving'"
+                (click)="saveAndEndTournament()"
+              >
+                {{ 'tools.swissRound.saveAndEndTournamentBtn' | t }}
+              </button>
+            } @else {
+              <button type="button" class="btn danger" (click)="endGuestTournament()">
+                {{ 'tools.swissRound.endTournamentBtn' | t }}
+              </button>
+            }
           </div>
         </div>
 
@@ -612,7 +757,7 @@
       </section>
     }
 
-    @if (qrShare(); as qr) {
+    @if (phase() === 'active' && qrShare(); as qr) {
       <section class="sr-card qr-share-card" aria-labelledby="sr-qr-title">
         <div class="qr-share-layout">
           <div class="qr-preview-box">
@@ -620,7 +765,7 @@
           </div>
           <div class="qr-share-info">
             <h2 id="sr-qr-title">{{ 'tools.swissRound.qrRoundCaption' | t: { round: qr.roundNumber } }}</h2>
-            <p class="qr-share-desc">{{ 'tools.swissRound.qrScanHint' | t }}</p>
+            <p class="qr-share-desc">{{ (authService.authenticated() ? 'tools.swissRound.qrMultiRoundHint' : 'tools.swissRound.qrScanHint') | t }}</p>
             <div class="qr-share-actions">
               <a
                 class="btn btn-mint"
@@ -631,6 +776,12 @@
               >
                 {{ 'tools.swissRound.openBoardTabBtn' | t }}
               </a>
+              <button type="button" class="btn" (click)="downloadQrImage(qr.dataUrl, 'round-' + qr.roundNumber)">
+                ⬇ {{ 'tools.swissRound.qrDownloadBtn' | t }}
+              </button>
+              <button type="button" class="btn" (click)="copyQrUrl(qr.url, 'board')">
+                🔗 {{ (copiedQrKind() === 'board' ? 'tools.swissRound.qrCopiedBtn' : 'tools.swissRound.qrCopyUrlBtn') | t }}
+              </button>
               <button type="button" class="btn" (click)="clearQrCode()">
                 {{ 'tools.swissRound.clearQrBtn' | t }}
               </button>
@@ -640,6 +791,79 @@
       </section>
     }
   </div>
+
+  @if (authService.currentUser(); as organizer) {
+    <section class="json-guide user-account-section" aria-labelledby="sr-user-title">
+      <div class="section-heading">
+        <h2 id="sr-user-title">{{ 'tools.swissRound.userSection.title' | t }}</h2>
+      </div>
+
+      <div class="sr-card user-card">
+        <div class="toolbar-split">
+          <div class="toolbar-right">
+            <span class="count-badge user-display-name">👤 {{ organizer.displayName }}</span>
+            @if (entryMode() === 'organizer') {
+              @if (tournamentApi.syncState() === 'saving') {
+                <span class="count-badge">⏳ {{ 'tools.swissRound.sync.saving' | t }}</span>
+              } @else if (tournamentApi.syncState() === 'saved') {
+                <span class="count-badge">☁ ✓ {{ 'tools.swissRound.sync.saved' | t }}</span>
+              } @else if (tournamentApi.syncState() === 'error') {
+                <span class="count-badge">⚠ {{ 'tools.swissRound.sync.error' | t }}</span>
+              }
+            }
+          </div>
+
+          <div class="toolbar-right">
+            <button
+              type="button"
+              class="btn btn-primary"
+              (click)="startNewOrganizerTournament()"
+            >
+              + {{ 'tools.swissRound.userSection.newTournamentBtn' | t }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-mint"
+              (click)="toggleHistoryPanel()"
+            >
+              📋 {{ 'tools.swissRound.sync.historyToggleBtn' | t:{ count: tournamentApi.summaries().length } }}
+            </button>
+            <button
+              type="button"
+              class="btn danger"
+              (click)="logoutOrganizer()"
+            >
+              {{ 'tools.swissRound.entry.logoutBtn' | t }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    @if (showHistoryPanel()) {
+      <section class="json-guide tournament-history-section" aria-labelledby="sr-history-title">
+        <div class="section-heading">
+          <h2 id="sr-history-title">{{ 'tools.swissRound.history.title' | t }}</h2>
+        </div>
+
+        <app-swiss-round-history
+          [summaries]="tournamentApi.summaries()"
+          [activeSessionCode]="sessionId()"
+          [loadingList]="tournamentApi.loadingList()"
+          [loadingDetail]="tournamentApi.loadingDetail()"
+          [selectedDetail]="selectedHistoryDetail()"
+          [errorMessage]="tournamentApi.lastError()"
+          (refreshRequested)="refreshTournamentHistory()"
+          (inspectTournament)="inspectSavedTournament($event)"
+          (closeDetail)="closeInspectedTournament()"
+          (resumeTournament)="resumeSavedTournament($event)"
+          (deleteTournament)="deleteSavedTournament($event)"
+          (newTournamentRequested)="startNewOrganizerTournament()"
+          (collapsePanel)="showHistoryPanel.set(false)"
+        />
+      </section>
+    }
+  }
 
   <!-- User Guide -->
   <section class="json-guide" aria-labelledby="sr-guide-title">

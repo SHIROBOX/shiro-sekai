@@ -2,7 +2,7 @@
   <section
     class="spectator-board"
     [class.is-running]="timerRunning()"
-    [class.has-qr]="!!qrShare()"
+    [class.has-qr]="phase() === 'active' && !!qrShare()"
     [class.time-low]="remainingSeconds() > 0 && remainingSeconds() <= 300"
     [class.time-up]="remainingSeconds() === 0 && currentRound()?.status === 'running'"
   >
@@ -31,7 +31,7 @@
       }
     </div>
 
-    @if (qrShare(); as qr) {
+    @if (phase() === 'active' && qrShare(); as qr) {
       <a
         class="qr-corner-box"
         [href]="qr.url"

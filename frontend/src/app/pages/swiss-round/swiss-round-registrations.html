@@ -1,0 +1,160 @@
+<section class="reg-card" [attr.aria-label]="'tools.swissRound.registrations.title' | t">
+  <div class="reg-head">
+    <div class="reg-title-wrap">
+      <h3>{{ 'tools.swissRound.registrations.title' | t }}</h3>
+      <span class="reg-count-pill">
+        {{ 'tools.swissRound.registrations.pendingCount' | t:{ count: pendingCount() } }}
+      </span>
+    </div>
+    <div class="reg-actions">
+      @if (pendingCount() > 0) {
+        <button
+          type="button"
+          class="r-btn r-btn-primary"
+          [disabled]="reviewing()"
+          (click)="approveAllPending.emit()"
+        >
+          ✓ {{ 'tools.swissRound.registrations.approveAllBtn' | t }}
+        </button>
+      }
+      <button
+        type="button"
+        class="r-btn"
+        [disabled]="loading()"
+        (click)="refreshRequested.emit()"
+      >
+        ↻ {{ 'tools.swissRound.history.refreshBtn' | t }}
+      </button>
+    </div>
+  </div>
+
+  @if (registrationQrDataUrl(); as qrImg) {
+    <div class="reg-qr-banner">
+      <img [src]="qrImg" [alt]="'tools.swissRound.registrations.qrAlt' | t" class="reg-qr-thumb" />
+      <div class="reg-qr-info">
+        <strong>{{ 'tools.swissRound.registrations.qrHeading' | t }}</strong>
+        <p>{{ 'tools.swissRound.registrations.qrHint' | t }}</p>
+        @if (hasPaymentQr()) {
+          <span class="reg-payment-badge">💳 {{ 'tools.swissRound.registrations.paymentRequiredBadge' | t }}</span>
+        }
+        <div class="reg-qr-links">
+          <a
+            class="r-btn r-btn-mint"
+            [routerLink]="['/tools/swiss-round/register']"
+            [queryParams]="{ session: sessionId() }"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {{ 'tools.swissRound.registrations.openRegisterTabBtn' | t }} ↗
+          </a>
+          <button type="button" class="r-btn" (click)="downloadRegistrationQr()">
+            ⬇ {{ 'tools.swissRound.qrDownloadBtn' | t }}
+          </button>
+          <button
+            type="button"
+            class="r-btn"
+            [disabled]="!registrationQrUrl()"
+            (click)="copyRegistrationUrl()"
+          >
+            🔗 {{ (copiedUrl() ? 'tools.swissRound.qrCopiedBtn' : 'tools.swissRound.qrCopyUrlBtn') | t }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (errorMessage(); as err) {
+    <div class="reg-alert" role="alert">{{ err }}</div>
+  }
+
+  @if (loading() && registrations().length === 0) {
+    <p class="reg-empty">{{ 'tools.swissRound.registrations.loading' | t }}</p>
+  } @else if (registrations().length === 0) {
+    <p class="reg-empty">{{ 'tools.swissRound.registrations.empty' | t }}</p>
+  } @else {
+    <div class="reg-table-scroll">
+      <table class="reg-table">
+        <thead>
+          <tr>
+            <th>{{ 'tools.swissRound.fieldPlayerName' | t }}</th>
+            <th>{{ 'tools.swissRound.fieldPlayerNote' | t }}</th>
+            <th>{{ 'tools.swissRound.registrations.colSlip' | t }}</th>
+            <th>{{ 'tools.swissRound.registrations.colSubmitted' | t }}</th>
+            <th>{{ 'tools.swissRound.registrations.colStatus' | t }}</th>
+            <th>{{ 'tools.swissRound.history.colActions' | t }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of registrations(); track item.id) {
+            <tr>
+              <td><strong>{{ item.playerName }}</strong></td>
+              <td>{{ item.playerNote || '—' }}</td>
+              <td>
+                @if (item.paymentSlipImage) {
+                  <button
+                    type="button"
+                    class="r-btn"
+                    (click)="previewSlipItem.set(item)"
+                  >
+                    🖼 {{ 'tools.swissRound.registrations.viewSlipBtn' | t }}
+                  </button>
+                } @else {
+                  <span class="reg-muted">{{ 'tools.swissRound.registrations.noSlip' | t }}</span>
+                }
+              </td>
+              <td class="reg-date">{{ formatTimestamp(item.createdAt) }}</td>
+              <td>
+                <span
+                  class="reg-status"
+                  [class.is-pending]="item.status === 'pending'"
+                  [class.is-approved]="item.status === 'approved'"
+                  [class.is-rejected]="item.status === 'rejected'"
+                >
+                  {{ statusLabel(item.status) }}
+                </span>
+              </td>
+              <td>
+                <div class="reg-row-actions">
+                  @if (item.status === 'pending') {
+                    <button
+                      type="button"
+                      class="r-btn r-btn-primary"
+                      [disabled]="reviewing()"
+                      (click)="approveOne.emit(item.id)"
+                    >
+                      ✓ {{ 'tools.swissRound.registrations.approveBtn' | t }}
+                    </button>
+                    <button
+                      type="button"
+                      class="r-btn r-btn-danger"
+                      [disabled]="reviewing()"
+                      (click)="rejectOne.emit(item.id)"
+                    >
+                      ✕ {{ 'tools.swissRound.registrations.rejectBtn' | t }}
+                    </button>
+                  } @else {
+                    <span class="reg-muted">—</span>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (previewSlipItem(); as slipItem) {
+    <div class="slip-modal-backdrop" (click)="previewSlipItem.set(null)">
+      <div class="slip-modal" (click)="$event.stopPropagation()">
+        <div class="slip-modal-head">
+          <h4>{{ slipItem.playerName }} — {{ 'tools.swissRound.registrations.colSlip' | t }}</h4>
+          <button type="button" class="r-btn" (click)="previewSlipItem.set(null)">✕</button>
+        </div>
+        @if (slipItem.paymentSlipImage) {
+          <img [src]="slipItem.paymentSlipImage" [alt]="slipItem.playerName" class="slip-full-img" />
+        }
+      </div>
+    </div>
+  }
+</section>

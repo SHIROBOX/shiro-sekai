@@ -7,128 +7,427 @@
   </header>
 
   <section class="board-workspace">
+    <!-- Frame 1: Tournament Name & Round Summary -->
     <div class="sr-card head-card">
       <div class="head-top">
-        <div>
+        <div class="head-identity">
           <span class="round-kicker">
             @if (activeRound(); as round) {
-              {{ 'tools.swissRound.roundProgress' | t: { current: round.roundNumber, total: totalRounds() } }}
+              {{ 'tools.swissRound.boardRoundClearBadge' | t: { round: round.roundNumber, total: totalRounds() } }}
             } @else {
-              {{ tournamentName() }}
+              {{ 'tools.swissRound.roundProgress' | t: { current: 1, total: totalRounds() } }}
             }
           </span>
           <h1>{{ tournamentName() }}</h1>
         </div>
-
-        @if (rounds().length > 1) {
-          <div class="round-pills">
-            @for (r of rounds(); track r.roundNumber) {
-              <button
-                type="button"
-                class="btn-mini"
-                [class.active]="activeRound()?.roundNumber === r.roundNumber"
-                (click)="selectedRoundNumber.set(r.roundNumber)"
-              >
-                R{{ r.roundNumber }}
-              </button>
-            }
-          </div>
-        }
-      </div>
-
-      <div class="filter-bar">
-        <div class="filter-field">
-          <label for="board-player-filter">{{ 'tools.swissRound.boardFilterLabel' | t }}</label>
-          <input
-            id="board-player-filter"
-            type="search"
-            [ngModel]="playerFilter()"
-            (ngModelChange)="playerFilter.set($event)"
-            [placeholder]="'tools.swissRound.boardFilterPlaceholder' | t"
-          />
-        </div>
-        @if (playerFilter().trim()) {
-          <button type="button" class="btn" (click)="playerFilter.set('')">
-            {{ 'tools.swissRound.clearMatchBtn' | t }}
-          </button>
-        }
       </div>
     </div>
+
+    @if (reportError(); as rErr) {
+      <div class="board-alert" role="alert">{{ rErr }}</div>
+    }
 
     @if (!hasData()) {
       <div class="sr-card empty-state">{{ 'tools.swissRound.boardNoData' | t }}</div>
     } @else {
-      @if (activeRound(); as round) {
-        <section class="sr-card">
-          <h2>{{ 'tools.swissRound.boardPairingsHeading' | t: { round: round.roundNumber } }}</h2>
-          @if (filteredMatches().length === 0) {
-            <div class="empty-state">{{ 'tools.swissRound.boardNoFilterMatch' | t }}</div>
-          } @else {
-            <div class="pairings-grid">
-              @for (m of filteredMatches(); track m.id) {
-                <article class="pairing-item" [class.is-done]="m.outcome !== 'pending'">
-                  <div class="pairing-top">
-                    <span class="table-badge">{{ 'tools.swissRound.tableLabel' | t: { table: m.tableNumber } }}</span>
-                    <span class="result-pill">{{ matchSummaryLabel(m) }}</span>
+      <!-- Frame 2: Match Timer & Match Status -->
+      <div
+        class="sr-card timer-status-card"
+        [class.is-running]="timerRunning()"
+        [class.time-low]="remainingSeconds() > 0 && remainingSeconds() <= 300"
+        [class.time-up]="remainingSeconds() === 0 && currentLiveRound()?.status === 'running'"
+      >
+        <div class="timer-metric">
+          <span class="metric-label">{{ 'tools.swissRound.boardTimerHeading' | t }}</span>
+          <div class="clock-value">{{ formattedClock() }}</div>
+        </div>
+        <div class="status-metric">
+          <span class="metric-label">{{ 'tools.swissRound.boardStatusHeading' | t }}</span>
+          <div class="board-status-pill" [attr.data-status]="timerStatusKey()">
+            {{ timerStatusKey() | t }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: Filter & Tabs (Pairings / Standings) -->
+      <section class="board-tabs-section">
+        <div class="tabs-toolbar">
+          <div class="tab-switcher" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              class="tab-btn"
+              [class.active]="boardTab() === 'pairings'"
+              [attr.aria-selected]="boardTab() === 'pairings'"
+              (click)="boardTab.set('pairings')"
+            >
+              ⚔️ {{ 'tools.swissRound.boardTabPairings' | t }}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="tab-btn"
+              [class.active]="boardTab() === 'standings'"
+              [attr.aria-selected]="boardTab() === 'standings'"
+              (click)="boardTab.set('standings')"
+            >
+              🏆 {{ 'tools.swissRound.boardTabStandings' | t }}
+            </button>
+            @if (phase() === 'summary') {
+              <button
+                type="button"
+                role="tab"
+                class="tab-btn"
+                [class.active]="boardTab() === 'podium'"
+                [attr.aria-selected]="boardTab() === 'podium'"
+                (click)="boardTab.set('podium')"
+              >
+                🥇 {{ 'tools.swissRound.boardTabPodium' | t }}
+              </button>
+            }
+          </div>
+
+          @if (boardTab() !== 'podium') {
+            <div class="filter-bar">
+              <div class="filter-field">
+                <label for="board-player-filter">{{ 'tools.swissRound.boardFilterLabel' | t }}</label>
+                <input
+                  id="board-player-filter"
+                  type="search"
+                  [ngModel]="playerFilter()"
+                  (ngModelChange)="playerFilter.set($event)"
+                  [placeholder]="'tools.swissRound.boardFilterPlaceholder' | t"
+                />
+              </div>
+              @if (playerFilter().trim()) {
+                <button type="button" class="btn" (click)="playerFilter.set('')">
+                  {{ 'tools.swissRound.clearMatchBtn' | t }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        @if (boardTab() === 'pairings') {
+          @if (activeRound(); as round) {
+            <section class="sr-card pairings-tab-card" role="tabpanel">
+              <div class="section-row">
+                <div class="heading-with-round">
+                  <h2>{{ 'tools.swissRound.boardTabPairings' | t }}</h2>
+                  <span class="round-banner-badge">
+                    {{ 'tools.swissRound.boardRoundClearBadge' | t: { round: round.roundNumber, total: totalRounds() } }}
+                  </span>
+                  @if (allowSelfReport() && phase() === 'active' && tournamentApi.hasHttp) {
+                    <span class="self-report-pill">{{ 'tools.swissRound.boardSelfReport.hint' | t }}</span>
+                  }
+                </div>
+
+                <div class="head-right">
+                  @if (rounds().length > 1) {
+                    <div class="round-pills">
+                      @for (r of rounds(); track r.roundNumber) {
+                        <button
+                          type="button"
+                          class="btn-mini"
+                          [class.active]="activeRound()?.roundNumber === r.roundNumber"
+                          (click)="selectedRoundNumber.set(r.roundNumber)"
+                        >
+                          R{{ r.roundNumber }}
+                        </button>
+                      }
+                    </div>
+                  }
+                  <button
+                    type="button"
+                    class="btn-mini btn-refresh"
+                    [disabled]="refreshing()"
+                    (click)="refreshBoard()"
+                  >
+                    ↻ {{ 'tools.swissRound.boardRefreshBtn' | t }}
+                  </button>
+                </div>
+              </div>
+
+              @if (filteredMatches().length === 0) {
+                <div class="empty-state">{{ 'tools.swissRound.boardNoFilterMatch' | t }}</div>
+              } @else {
+                <div class="table-wrap">
+                  <table class="pairings-table">
+                    <thead>
+                      <tr>
+                        <th>{{ 'tools.swissRound.boardColTable' | t }}</th>
+                        <th>{{ 'tools.swissRound.boardPlayerCol' | t }}</th>
+                        <th>{{ 'tools.swissRound.boardOpponentCol' | t }}</th>
+                        <th>{{ 'tools.swissRound.boardColStatus' | t }}</th>
+                        <th class="action-col">{{ 'tools.swissRound.boardColAction' | t }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (m of filteredMatches(); track m.id) {
+                        <tr [class.is-done]="m.outcome !== 'pending'">
+                          <td>
+                            <span class="table-badge">
+                              {{ 'tools.swissRound.tableLabel' | t: { table: m.tableNumber } }}
+                            </span>
+                          </td>
+                          <td class="player-cell" [class.winner]="m.outcome === 'p1_win'">
+                            <strong>{{ playerName(m.player1Id) }}</strong>
+                          </td>
+                          <td class="player-cell" [class.winner]="m.outcome === 'p2_win'">
+                            <strong>{{ m.player2Id ? playerName(m.player2Id) : 'BYE' }}</strong>
+                          </td>
+                          <td>
+                            <div class="status-cell">
+                              <span
+                                class="match-state-pill"
+                                [class.is-reported]="m.outcome !== 'pending' && m.outcome !== 'bye'"
+                                [class.is-bye]="m.outcome === 'bye'"
+                              >
+                                {{ matchStatusKey(m) | t }}
+                              </span>
+                              @if (m.outcome !== 'pending' && m.outcome !== 'bye') {
+                                <span class="match-score-summary">{{ matchSummaryLabel(m) }}</span>
+                              }
+                            </div>
+                          </td>
+                          <td class="action-col">
+                            <button
+                              type="button"
+                              class="btn-mini btn-inspect"
+                              [class.can-report]="canSelfReport(round, m)"
+                              (click)="openMatchModal(m)"
+                            >
+                              🔍 {{ (canSelfReport(round, m) ? 'tools.swissRound.boardViewReportBtn' : 'tools.swissRound.boardViewBtn') | t }}
+                            </button>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+            </section>
+          }
+        } @else if (boardTab() === 'standings') {
+          <section class="sr-card standings-tab-card" role="tabpanel">
+            <h2>{{ 'tools.swissRound.standingsTitle' | t }}</h2>
+            @if (filteredStandings().length === 0) {
+              <div class="empty-state">{{ 'tools.swissRound.boardNoFilterMatch' | t }}</div>
+            } @else {
+              <div class="table-wrap">
+                <table class="standings-table">
+                  <thead>
+                    <tr>
+                      <th>{{ 'tools.swissRound.colRank' | t }}</th>
+                      <th>{{ 'tools.swissRound.colPlayer' | t }}</th>
+                      <th class="num">{{ 'tools.swissRound.colPoints' | t }}</th>
+                      <th class="num">{{ 'tools.swissRound.colRecord' | t }}</th>
+                      <th class="num">{{ 'tools.swissRound.colOmw' | t }}</th>
+                      <th class="num">{{ 'tools.swissRound.colPtPct' | t }}</th>
+                      <th class="num">{{ 'tools.swissRound.colForAgainst' | t }}</th>
+                      <th class="num">{{ 'tools.swissRound.colDiff' | t }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (row of filteredStandings(); track row.player.id) {
+                      <tr>
+                        <td><strong>#{{ row.rank }}</strong></td>
+                        <td><strong>{{ row.player.name }}</strong></td>
+                        <td class="num"><strong>{{ row.matchPoints }}</strong></td>
+                        <td class="num">{{ row.wins }}-{{ row.draws }}-{{ row.losses }}</td>
+                        <td class="num">{{ formatPercent(row.omwPct) }}</td>
+                        <td class="num">{{ formatPercent(row.pointWinPct) }}</td>
+                        <td class="num">{{ row.pointsFor }} : {{ row.pointsAgainst }}</td>
+                        <td class="num">{{ row.pointDiff >= 0 ? '+' + row.pointDiff : row.pointDiff }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+              <p class="tiebreak-note">{{ 'tools.swissRound.tiebreakNote' | t }}</p>
+            }
+          </section>
+        } @else {
+          <section class="sr-card podium-tab-card" role="tabpanel">
+            <h2>{{ 'tools.swissRound.boardTabPodium' | t }}</h2>
+            <p class="podium-subtitle">{{ 'tools.swissRound.summarySubtitle' | t: { total: totalRounds(), players: players().length } }}</p>
+
+            <div class="podium-grid">
+              @if (podiumTop3()[0]; as first) {
+                <article class="podium-card place-1">
+                  <div class="medal">🏆</div>
+                  <span class="place-label">{{ 'tools.swissRound.place1' | t }}</span>
+                  <h3>{{ first.player.name }}</h3>
+                  <div class="podium-pts">{{ first.matchPoints }} {{ 'tools.swissRound.ptsUnit' | t }}</div>
+                  <div class="podium-stats">
+                    {{ first.wins }}-{{ first.draws }}-{{ first.losses }} • OMW {{ formatPercent(first.omwPct) }} • {{ first.pointsFor }}:{{ first.pointsAgainst }}
                   </div>
-                  <div class="pairing-players">
-                    <div class="p-side" [class.winner]="m.outcome === 'p1_win'">
-                      <span class="role-label">{{ 'tools.swissRound.boardPlayerCol' | t }}</span>
-                      <strong>{{ playerName(m.player1Id) }}</strong>
-                    </div>
-                    <span class="vs-sep">{{ 'tools.swissRound.vsLabel' | t }}</span>
-                    <div class="p-side right" [class.winner]="m.outcome === 'p2_win'">
-                      <span class="role-label">{{ 'tools.swissRound.boardOpponentCol' | t }}</span>
-                      <strong>{{ m.player2Id ? playerName(m.player2Id) : 'BYE' }}</strong>
-                    </div>
+                </article>
+              }
+
+              @if (podiumTop3()[1]; as second) {
+                <article class="podium-card place-2">
+                  <div class="medal">🥈</div>
+                  <span class="place-label">{{ 'tools.swissRound.place2' | t }}</span>
+                  <h3>{{ second.player.name }}</h3>
+                  <div class="podium-pts">{{ second.matchPoints }} {{ 'tools.swissRound.ptsUnit' | t }}</div>
+                  <div class="podium-stats">
+                    {{ second.wins }}-{{ second.draws }}-{{ second.losses }} • OMW {{ formatPercent(second.omwPct) }} • {{ second.pointsFor }}:{{ second.pointsAgainst }}
+                  </div>
+                </article>
+              }
+
+              @if (podiumTop3()[2]; as third) {
+                <article class="podium-card place-3">
+                  <div class="medal">🥉</div>
+                  <span class="place-label">{{ 'tools.swissRound.place3' | t }}</span>
+                  <h3>{{ third.player.name }}</h3>
+                  <div class="podium-pts">{{ third.matchPoints }} {{ 'tools.swissRound.ptsUnit' | t }}</div>
+                  <div class="podium-stats">
+                    {{ third.wins }}-{{ third.draws }}-{{ third.losses }} • OMW {{ formatPercent(third.omwPct) }} • {{ third.pointsFor }}:{{ third.pointsAgainst }}
                   </div>
                 </article>
               }
             </div>
-          }
-        </section>
-      }
-
-      <section class="sr-card">
-        <h2>{{ 'tools.swissRound.standingsTitle' | t }}</h2>
-        @if (filteredStandings().length === 0) {
-          <div class="empty-state">{{ 'tools.swissRound.boardNoFilterMatch' | t }}</div>
-        } @else {
-          <div class="table-wrap">
-            <table class="standings-table">
-              <thead>
-                <tr>
-                  <th>{{ 'tools.swissRound.colRank' | t }}</th>
-                  <th>{{ 'tools.swissRound.colPlayer' | t }}</th>
-                  <th class="num">{{ 'tools.swissRound.colPoints' | t }}</th>
-                  <th class="num">{{ 'tools.swissRound.colRecord' | t }}</th>
-                  <th class="num">{{ 'tools.swissRound.colOmw' | t }}</th>
-                  <th class="num">{{ 'tools.swissRound.colPtPct' | t }}</th>
-                  <th class="num">{{ 'tools.swissRound.colForAgainst' | t }}</th>
-                  <th class="num">{{ 'tools.swissRound.colDiff' | t }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (row of filteredStandings(); track row.player.id) {
-                  <tr>
-                    <td><strong>#{{ row.rank }}</strong></td>
-                    <td><strong>{{ row.player.name }}</strong></td>
-                    <td class="num"><strong>{{ row.matchPoints }}</strong></td>
-                    <td class="num">{{ row.wins }}-{{ row.draws }}-{{ row.losses }}</td>
-                    <td class="num">{{ formatPercent(row.omwPct) }}</td>
-                    <td class="num">{{ formatPercent(row.pointWinPct) }}</td>
-                    <td class="num">{{ row.pointsFor }} : {{ row.pointsAgainst }}</td>
-                    <td class="num">{{ row.pointDiff >= 0 ? '+' + row.pointDiff : row.pointDiff }}</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-          <p class="tiebreak-note">{{ 'tools.swissRound.tiebreakNote' | t }}</p>
+          </section>
         }
       </section>
     }
   </section>
+
+  <!-- Match Detail & Self-Report Modal -->
+  @if (inspectedMatch(); as m) {
+    <div class="board-modal-backdrop" (click)="closeMatchModal()">
+      <div class="board-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <div class="modal-head">
+          <div>
+            @if (activeRound(); as round) {
+              <span class="round-kicker">
+                {{ 'tools.swissRound.boardRoundClearBadge' | t: { round: round.roundNumber, total: totalRounds() } }}
+              </span>
+            }
+            <h3>{{ 'tools.swissRound.boardModalTitle' | t: { table: m.tableNumber } }}</h3>
+          </div>
+          <button
+            type="button"
+            class="btn-mini modal-close-x"
+            [attr.aria-label]="'tools.swissRound.boardCloseModalBtn' | t"
+            (click)="closeMatchModal()"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="modal-matchup">
+          <div class="m-player" [class.winner]="m.outcome === 'p1_win'">
+            <span class="role-label">{{ 'tools.swissRound.boardPlayerCol' | t }}</span>
+            <strong>{{ playerName(m.player1Id) }}</strong>
+          </div>
+          <span class="vs-sep">{{ 'tools.swissRound.vsLabel' | t }}</span>
+          <div class="m-player right" [class.winner]="m.outcome === 'p2_win'">
+            <span class="role-label">{{ 'tools.swissRound.boardOpponentCol' | t }}</span>
+            <strong>{{ m.player2Id ? playerName(m.player2Id) : 'BYE' }}</strong>
+          </div>
+        </div>
+
+        <div class="modal-status-row">
+          <div>
+            <span class="role-label">{{ 'tools.swissRound.boardColStatus' | t }}</span>
+            <div class="status-cell">
+              <span
+                class="match-state-pill"
+                [class.is-reported]="m.outcome !== 'pending' && m.outcome !== 'bye'"
+                [class.is-bye]="m.outcome === 'bye'"
+              >
+                {{ matchStatusKey(m) | t }}
+              </span>
+              <span class="match-score-summary">{{ matchSummaryLabel(m) }}</span>
+            </div>
+          </div>
+          @if (m.score1 !== null || m.score2 !== null) {
+            <div class="score-display">
+              <span class="role-label">{{ 'tools.swissRound.boardScoreCurrentLabel' | t }}</span>
+              <strong>{{ m.score1 ?? 0 }} : {{ m.score2 ?? 0 }}</strong>
+            </div>
+          }
+        </div>
+
+        @if (reportError(); as mErr) {
+          <div class="board-alert" role="alert">{{ mErr }}</div>
+        }
+
+        @if (activeRound(); as round) {
+          @if (canSelfReport(round, m)) {
+            <div class="self-report-box">
+              <p class="report-hint">{{ 'tools.swissRound.boardModalScoreRangeHint' | t }}</p>
+              <div class="sr-score-row">
+                <input
+                  type="number"
+                  min="0"
+                  [attr.aria-label]="playerName(m.player1Id)"
+                  [ngModel]="draftScore(m.id, 1)"
+                  (ngModelChange)="updateDraftScore(m.id, 1, $event)"
+                  placeholder="0"
+                />
+                <span>:</span>
+                <input
+                  type="number"
+                  min="0"
+                  [attr.aria-label]="playerName(m.player2Id)"
+                  [ngModel]="draftScore(m.id, 2)"
+                  (ngModelChange)="updateDraftScore(m.id, 2, $event)"
+                  placeholder="0"
+                />
+                @if (hasCompleteDraftScores(m.id)) {
+                  <button
+                    type="button"
+                    class="btn-mini btn-submit-score"
+                    [disabled]="submittingMatchId() === m.id"
+                    (click)="submitDraftScores(round.roundNumber, m)"
+                  >
+                    {{ (submittingMatchId() === m.id ? 'tools.swissRound.boardSelfReport.submittingBtn' : 'tools.swissRound.boardSelfReport.submitBtn') | t }}
+                  </button>
+                }
+              </div>
+
+              <div class="sr-quick-row">
+                <button
+                  type="button"
+                  class="btn-mini"
+                  [disabled]="submittingMatchId() === m.id"
+                  (click)="submitQuickOutcome(round.roundNumber, m, 'p1_win')"
+                >
+                  {{ 'tools.swissRound.boardPlayerWinBtn' | t }}
+                </button>
+                <button
+                  type="button"
+                  class="btn-mini"
+                  [disabled]="submittingMatchId() === m.id"
+                  (click)="submitQuickOutcome(round.roundNumber, m, 'draw')"
+                >
+                  {{ 'tools.swissRound.drawBtn' | t }}
+                </button>
+                <button
+                  type="button"
+                  class="btn-mini"
+                  [disabled]="submittingMatchId() === m.id"
+                  (click)="submitQuickOutcome(round.roundNumber, m, 'p2_win')"
+                >
+                  {{ 'tools.swissRound.boardOpponentWinBtn' | t }}
+                </button>
+              </div>
+            </div>
+          }
+        }
+
+        <div class="modal-footer">
+          <button type="button" class="btn" (click)="closeMatchModal()">
+            {{ 'tools.swissRound.boardCloseModalBtn' | t }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
 
   <footer>©2027 SHIRO SEKAI</footer>
 </main>

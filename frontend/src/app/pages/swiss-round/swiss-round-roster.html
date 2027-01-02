@@ -1,0 +1,102 @@
+<section class="roster-card" [attr.aria-label]="'tools.swissRound.roster.title' | t">
+  <div class="roster-head">
+    <h3>{{ 'tools.swissRound.roster.title' | t }}</h3>
+    <span class="roster-count-pill">
+      {{ 'tools.swissRound.playersCount' | t:{ count: players().length } }}
+    </span>
+  </div>
+
+  @if (players().length === 0) {
+    <div class="roster-empty">{{ 'tools.swissRound.emptyPlayers' | t }}</div>
+  } @else {
+    <div class="roster-table-scroll">
+      <table class="roster-table">
+        <thead>
+          <tr>
+            <th>{{ 'tools.swissRound.fieldPlayerName' | t }}</th>
+            <th>{{ 'tools.swissRound.roster.colNote' | t }}</th>
+            <th>{{ 'tools.swissRound.history.colActions' | t }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of players(); track p.id) {
+            <tr>
+              <td>
+                <div class="rp-name-cell">
+                  <span class="rp-seed">#{{ p.seed }}</span>
+                  <strong>{{ p.name }}</strong>
+                </div>
+              </td>
+              <td>{{ p.note || '—' }}</td>
+              <td>
+                <div class="rp-actions">
+                  <button type="button" class="rp-btn rp-btn-mint" (click)="openEditModal(p)">
+                    ✏ {{ 'tools.swissRound.roster.editBtn' | t }}
+                  </button>
+                  <button
+                    type="button"
+                    class="rp-btn rp-btn-danger"
+                    [attr.aria-label]="'delete-' + p.name"
+                    (click)="removePlayer.emit(p.id)"
+                  >
+                    {{ 'tools.swissRound.roster.deleteBtn' | t }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (editingPlayer(); as editing) {
+    <div class="edit-modal-backdrop" (click)="closeEditModal()">
+      <div class="edit-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <div class="edit-modal-head">
+          <h4>{{ 'tools.swissRound.roster.editModalTitle' | t }}</h4>
+          <button type="button" class="rp-btn" (click)="closeEditModal()">✕</button>
+        </div>
+
+        <form class="edit-modal-form" (ngSubmit)="submitEdit()">
+          <div class="edit-field">
+            <label for="edit-player-name">{{ 'tools.swissRound.fieldPlayerName' | t }} *</label>
+            <input
+              id="edit-player-name"
+              type="text"
+              name="editName"
+              maxlength="100"
+              [ngModel]="editName()"
+              (ngModelChange)="editName.set($event)"
+            />
+          </div>
+
+          <div class="edit-field">
+            <label for="edit-player-note">{{ 'tools.swissRound.fieldPlayerNote' | t }}</label>
+            <input
+              id="edit-player-note"
+              type="text"
+              name="editNote"
+              maxlength="120"
+              [ngModel]="editNote()"
+              (ngModelChange)="editNote.set($event)"
+            />
+          </div>
+
+          @if (editError(); as err) {
+            <div class="edit-alert" role="alert">{{ err }}</div>
+          }
+
+          <div class="edit-modal-actions">
+            <button type="submit" class="rp-btn rp-btn-primary">
+              {{ 'tools.swissRound.roster.saveBtn' | t }}
+            </button>
+            <button type="button" class="rp-btn" (click)="closeEditModal()">
+              {{ 'tools.swissRound.history.cancelBtn' | t }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</section>

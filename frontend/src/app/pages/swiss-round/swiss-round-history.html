@@ -1,0 +1,258 @@
+<section class="history-panel" [attr.aria-label]="'tools.swissRound.history.panelAria' | t">
+  <div class="history-head">
+    <div class="history-head-title">
+      <span class="history-count">{{ summaries().length }}</span>
+      <p class="history-sub">{{ 'tools.swissRound.history.desc' | t }}</p>
+    </div>
+    <div class="history-head-actions">
+      <button
+        type="button"
+        class="h-btn"
+        [disabled]="loadingList()"
+        (click)="refreshRequested.emit()"
+      >
+        ↻ {{ 'tools.swissRound.history.refreshBtn' | t }}
+      </button>
+      <button type="button" class="h-btn" (click)="collapsePanel.emit()">
+        ✕ {{ 'tools.swissRound.history.hideBtn' | t }}
+      </button>
+    </div>
+  </div>
+
+  @if (errorMessage(); as errMsg) {
+    <div class="history-alert" role="alert">{{ errMsg }}</div>
+  }
+
+  @if (loadingList() && summaries().length === 0) {
+    <p class="history-empty">{{ 'tools.swissRound.history.loadingList' | t }}</p>
+  } @else if (summaries().length === 0) {
+    <div class="history-empty-box">
+      <p>{{ 'tools.swissRound.history.emptyTitle' | t }}</p>
+      <p class="muted">{{ 'tools.swissRound.history.emptyHint' | t }}</p>
+    </div>
+  } @else {
+    <div class="history-table-scroll">
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>{{ 'tools.swissRound.history.colTournamentName' | t }}</th>
+            <th class="num">{{ 'tools.swissRound.history.colPlayers' | t }}</th>
+            <th class="num">{{ 'tools.swissRound.history.colMatches' | t }}</th>
+            <th>{{ 'tools.swissRound.history.colCreatedAt' | t }}</th>
+            <th>{{ 'tools.swissRound.history.colUpdatedAt' | t }}</th>
+            <th>{{ 'tools.swissRound.history.colSessionId' | t }}</th>
+            <th>{{ 'tools.swissRound.history.colChampion' | t }}</th>
+            <th>{{ 'tools.swissRound.history.colStatus' | t }}</th>
+            <th>{{ 'tools.swissRound.history.colActions' | t }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of summaries(); track item.id) {
+            <tr
+              class="history-row"
+              [class.is-current]="item.sessionCode === activeSessionCode()"
+              [class.is-inspecting]="selectedDetail()?.id === item.id"
+            >
+              <td>
+                <div class="ht-name-cell">
+                  <strong>{{ item.tournamentName }}</strong>
+                  @if (item.sessionCode === activeSessionCode()) {
+                    <span class="hc-current-pill">{{ 'tools.swissRound.history.currentSessionBadge' | t }}</span>
+                  }
+                </div>
+              </td>
+              <td class="num">{{ item.playerCount }}</td>
+              <td class="num ht-nowrap">
+                {{ 'tools.swissRound.history.matchesCount' | t:{ done: item.completedMatches, total: item.totalMatches } }}
+              </td>
+              <td class="ht-date">{{ formatTimestamp(item.createdAt) }}</td>
+              <td class="ht-date">{{ formatTimestamp(item.updatedAt) }}</td>
+              <td>
+                <code class="ht-session">{{ item.sessionCode }}</code>
+              </td>
+              <td>
+                @if (item.championName) {
+                  <span class="hc-champ">🏆 {{ item.championName }}</span>
+                } @else {
+                  <span class="ht-muted">—</span>
+                }
+              </td>
+              <td class="ht-nowrap">
+                <span
+                  class="hc-status"
+                  [class.is-setup]="item.phase === 'setup'"
+                  [class.is-active]="item.phase === 'active'"
+                  [class.is-summary]="item.phase === 'summary'"
+                >
+                  {{ statusBadgeLabel(item.phase, item.currentRoundNumber, item.totalRounds) }}
+                </span>
+              </td>
+              <td>
+                <div class="hc-actions">
+                  <button
+                    type="button"
+                    class="h-btn"
+                    [disabled]="loadingDetail()"
+                    (click)="inspectTournament.emit(item.id)"
+                  >
+                    🔍 {{ 'tools.swissRound.history.viewMatchesBtn' | t }}
+                  </button>
+                  <button
+                    type="button"
+                    class="h-btn h-btn-resume"
+                    [disabled]="loadingDetail()"
+                    (click)="resumeTournament.emit(item.id)"
+                  >
+                    ▶ {{ (item.phase === 'summary' ? 'tools.swissRound.history.openSummaryBtn' : 'tools.swissRound.history.resumeBtn') | t }}
+                  </button>
+
+                  @if (confirmDeleteId() === item.id) {
+                    <button type="button" class="h-btn h-btn-danger" (click)="confirmDelete(item.id)">
+                      {{ 'tools.swissRound.history.confirmDeleteBtn' | t }}
+                    </button>
+                    <button type="button" class="h-btn" (click)="cancelDelete()">
+                      {{ 'tools.swissRound.history.cancelBtn' | t }}
+                    </button>
+                  } @else {
+                    <button type="button" class="h-btn h-btn-ghost-danger" (click)="requestDelete(item.id)">
+                      {{ 'tools.swissRound.history.deleteBtn' | t }}
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (loadingDetail()) {
+    <div class="detail-drawer detail-loading">
+      {{ 'tools.swissRound.history.loadingMatches' | t }}
+    </div>
+  } @else if (selectedDetail(); as detail) {
+    <div class="detail-drawer">
+      <div class="detail-head">
+        <div>
+          <div class="detail-title-row">
+            <h3>{{ detail.tournamentName }}</h3>
+            <span
+              class="hc-status"
+              [class.is-setup]="detail.phase === 'setup'"
+              [class.is-active]="detail.phase === 'active'"
+              [class.is-summary]="detail.phase === 'summary'"
+            >
+              {{ statusBadgeLabel(detail.phase, detail.currentRoundNumber, detail.totalRounds) }}
+            </span>
+          </div>
+          <p class="detail-meta">
+            {{ 'tools.swissRound.history.playersCount' | t:{ count: detail.players.length } }}
+            · {{ 'tools.swissRound.history.matchesCount' | t:{ done: detailMatchCounts().completed, total: detailMatchCounts().total } }}
+            · {{ 'tools.swissRound.history.sessionLabel' | t }}: <code>{{ detail.sessionCode }}</code>
+          </p>
+        </div>
+
+        <div class="detail-head-actions">
+          <button
+            type="button"
+            class="h-btn h-btn-resume"
+            (click)="resumeTournament.emit(detail.id)"
+          >
+            ▶ {{ (detail.phase === 'summary' ? 'tools.swissRound.history.openSummaryBtn' : 'tools.swissRound.history.resumeBtn') | t }}
+          </button>
+          <button type="button" class="h-btn" (click)="closeDetail.emit()">
+            {{ 'tools.swissRound.history.closeMatchesBtn' | t }}
+          </button>
+        </div>
+      </div>
+
+      @if (detail.championName) {
+        <div class="detail-champion">
+          🏆 {{ 'tools.swissRound.history.championBanner' | t:{ name: detail.championName } }}
+        </div>
+      }
+
+      @if (detail.rounds.length === 0) {
+        <p class="history-empty">{{ 'tools.swissRound.history.noRoundsYet' | t }}</p>
+      } @else {
+        <div class="detail-rounds">
+          @for (round of detail.rounds; track round.roundNumber) {
+            <div class="detail-round-block">
+              <div class="detail-round-head">
+                <strong>{{ 'tools.swissRound.history.roundLabel' | t:{ round: round.roundNumber, total: detail.totalRounds } }}</strong>
+                <span class="round-status-tag" [class.is-done]="round.status === 'completed'">
+                  {{ roundStatusLabel(round.status) }}
+                </span>
+              </div>
+
+              <div class="detail-match-list">
+                @for (match of round.matches; track match.id) {
+                  <div class="detail-match-row" [class.is-pending]="match.outcome === 'pending'">
+                    <span class="dm-table">
+                      {{ 'tools.swissRound.tableLabel' | t:{ table: match.tableNumber } }}
+                    </span>
+                    <div class="dm-players">
+                      <span class="dm-p1" [class.is-winner]="match.outcome === 'p1_win'">
+                        {{ playerName(match.player1Id) }}
+                      </span>
+                      <span class="dm-vs">vs</span>
+                      <span class="dm-p2" [class.is-winner]="match.outcome === 'p2_win'">
+                        {{ playerName(match.player2Id) }}
+                      </span>
+                      @if (match.isRematch) {
+                        <span class="dm-rematch">{{ 'tools.swissRound.rematchBadge' | t }}</span>
+                      }
+                    </div>
+                    <span class="dm-score">
+                      @if (match.outcome === 'bye' || match.player2Id === null) {
+                        BYE
+                      } @else if (match.score1 !== null && match.score2 !== null) {
+                        {{ match.score1 }} - {{ match.score2 }}
+                      } @else {
+                        —
+                      }
+                    </span>
+                    <span class="dm-outcome">{{ matchOutcomeText(match) }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      @if (detailStandings().length > 0) {
+        <div class="detail-standings-wrap">
+          <h4>{{ 'tools.swissRound.history.standingsTitle' | t }}</h4>
+          <div class="detail-table-scroll">
+            <table class="detail-standings-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>{{ 'tools.swissRound.colPlayer' | t }}</th>
+                  <th>{{ 'tools.swissRound.colPoints' | t }}</th>
+                  <th>{{ 'tools.swissRound.colRecord' | t }}</th>
+                  <th>{{ 'tools.swissRound.colOmw' | t }}</th>
+                  <th>{{ 'tools.swissRound.colDiff' | t }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of detailStandings(); track row.player.id) {
+                  <tr>
+                    <td>{{ row.rank }}</td>
+                    <td>{{ row.player.name }}</td>
+                    <td><strong>{{ row.matchPoints }}</strong></td>
+                    <td>{{ row.wins }}-{{ row.draws }}-{{ row.losses }}</td>
+                    <td>{{ formatPercent(row.omwPct) }}</td>
+                    <td>{{ row.pointDiff >= 0 ? '+' + row.pointDiff : row.pointDiff }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</section>

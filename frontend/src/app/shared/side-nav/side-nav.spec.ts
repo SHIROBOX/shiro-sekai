@@ -24,6 +24,7 @@ describe('SideNav', () => {
           { path: 'tools/qr-code', component: DummyPage },
           { path: 'tools/swiss-round', component: DummyPage },
           { path: 'tools/swiss-round/timer', component: DummyPage },
+          { path: 'tools/swiss-round/board', component: DummyPage },
           { path: 'feedback', component: DummyPage }
         ])
       ]
@@ -150,7 +151,7 @@ describe('SideNav', () => {
     expect(host.querySelector('.side-nav-panel')).toBeNull();
   });
 
-  it('hides on spectator timer route and highlights active tool route', async () => {
+  it('hides on spectator timer and board routes across desktop and mobile viewports', async () => {
     const router = TestBed.inject(Router);
     const fixture = TestBed.createComponent(SideNav);
     fixture.detectChanges();
@@ -161,7 +162,25 @@ describe('SideNav', () => {
     const diffLink = host.querySelector('.nav-sub-item[href="/tools/diff"]');
     expect(diffLink?.classList.contains('is-active')).toBe(true);
 
+    await router.navigateByUrl('/tools/swiss-round');
+    fixture.detectChanges();
+    expect(host.querySelector('.side-nav-panel')).not.toBeNull();
+    expect(fixture.componentInstance.dockVisible()).toBe(true);
+
     await router.navigateByUrl('/tools/swiss-round/timer');
+    fixture.detectChanges();
+    expect(host.querySelector('.side-nav-panel')).toBeNull();
+    expect(host.querySelector('.side-nav-reopen')).toBeNull();
+    expect(fixture.componentInstance.dockVisible()).toBe(false);
+
+    await router.navigateByUrl('/tools/swiss-round/board?session=abc123');
+    fixture.detectChanges();
+    expect(host.querySelector('.side-nav-panel')).toBeNull();
+    expect(host.querySelector('.side-nav-reopen')).toBeNull();
+    expect(fixture.componentInstance.dockVisible()).toBe(false);
+
+    // Even when closed on compact mobile/tablet viewports, reopen chibi button stays hidden on board route
+    fixture.componentInstance.close();
     fixture.detectChanges();
     expect(host.querySelector('.side-nav-panel')).toBeNull();
     expect(host.querySelector('.side-nav-reopen')).toBeNull();
