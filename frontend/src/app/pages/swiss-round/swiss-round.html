@@ -150,30 +150,23 @@
               <span>{{ 'tools.swissRound.shuffleRound1' | t }}</span>
             </label>
 
-            <div class="bulk-box advanced-setup-block">
-              <div class="toolbar-split">
-                <div>
-                  <h3>⚙️ {{ 'tools.swissRound.advanced.title' | t }}</h3>
-                  <p class="field-hint">{{ 'tools.swissRound.advanced.subtitle' | t }}</p>
-                </div>
-                <button
-                  type="button"
-                  class="btn-mini"
-                  (click)="showAdvancedSetup.set(!showAdvancedSetup())"
-                >
-                  {{ (showAdvancedSetup() ? 'tools.swissRound.advanced.collapseBtn' : 'tools.swissRound.advanced.expandBtn') | t }}
-                </button>
-              </div>
-
-              @if (showAdvancedSetup()) {
-                @if (!authService.authenticated()) {
-                  <div class="empty-state">
-                    <p>{{ 'tools.swissRound.advanced.loginRequiredMsg' | t }}</p>
-                    <button type="button" class="btn btn-mint" (click)="goToOrganizerLogin()">
-                      {{ 'tools.swissRound.entry.organizerCta' | t }} →
-                    </button>
+            @if (authService.authenticated()) {
+              <div class="bulk-box advanced-setup-block">
+                <div class="toolbar-split">
+                  <div>
+                    <h3>⚙️ {{ 'tools.swissRound.advanced.title' | t }}</h3>
+                    <p class="field-hint">{{ 'tools.swissRound.advanced.subtitle' | t }}</p>
                   </div>
-                } @else {
+                  <button
+                    type="button"
+                    class="btn-mini"
+                    (click)="showAdvancedSetup.set(!showAdvancedSetup())"
+                  >
+                    {{ (showAdvancedSetup() ? 'tools.swissRound.advanced.collapseBtn' : 'tools.swissRound.advanced.expandBtn') | t }}
+                  </button>
+                </div>
+
+                @if (showAdvancedSetup()) {
                   <div class="form-stack">
                     <div class="field">
                       <label class="checkbox-row">
@@ -269,8 +262,8 @@
                     }
                   </div>
                 }
-              }
-            </div>
+              </div>
+            }
           </div>
         </section>
 

@@ -211,7 +211,8 @@ describe('SwissRoundPage', () => {
     expect(host.querySelector('.sr-workspace')?.textContent).not.toContain('เปลี่ยนรูปแบบ');
     expect(host.querySelector('.sr-workspace')?.textContent).not.toContain('สร้างรายการแข่งขันใหม่');
     expect(host.querySelector('.user-account-section')).toBeNull();
-    expect(host.textContent).toContain('แข่งการ์ด 2 รายการพร้อมกัน');
+    expect(host.querySelector('.json-guide')?.textContent).toContain('ต่ำสุด 1 – สูงสุด 20 รอบ');
+    expect(host.querySelector('.json-guide')?.textContent).toContain('Final Podium');
 
     // Verify 4 steps: 1. Setup, 2. Players, 3. Pairings & Timer, 4. Final Results
     const stepPills = Array.from(host.querySelectorAll('.sr-steps .step-pill'));
@@ -1089,6 +1090,8 @@ describe('SwissRound QR sharing & Board Page', () => {
 
     expect(guide!.querySelectorAll('.guide-card').length).toBe(6);
     expect(guide!.textContent).toContain('QR Code');
+    expect(guide!.textContent).toContain('Min 1 – Max 20');
+    expect(guide!.textContent).toContain('Final Podium');
 
     // Finishing the tournament hides the Pairings QR code on Tournament Complete
     comp.updateTotalRounds(1);
@@ -1203,14 +1206,15 @@ describe('SwissRound QR sharing & Board Page', () => {
     const i18n = TestBed.inject(I18nService);
     i18n.setLanguage('th');
 
-    // Case 1: Guest -> Advanced Setup is locked with login notice
+    // Case 1: Guest -> Advanced Setup block is not rendered at all
     const guestFixture = TestBed.createComponent(SwissRoundPage);
     guestFixture.detectChanges();
     guestFixture.componentInstance.enterGuestMode();
     guestFixture.detectChanges();
     (guestFixture.componentInstance as any).showAdvancedSetup.set(true);
     guestFixture.detectChanges();
-    expect(guestFixture.nativeElement.textContent).toContain('กรุณา Login เพื่อเปิดใช้งาน');
+    expect(guestFixture.nativeElement.querySelector('.advanced-setup-block')).toBeNull();
+    expect(guestFixture.nativeElement.querySelector('.sr-workspace')?.textContent).not.toContain('ตั้งค่าขั้นสูง');
     expect(guestFixture.nativeElement.querySelector('#sr-payment-qr')).toBeNull();
     guestFixture.destroy();
 
