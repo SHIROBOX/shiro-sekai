@@ -60,6 +60,42 @@
   margin-top: 12px;
 }
 
+.entry-choice-section {
+  position: relative;
+  z-index: 3;
+  margin: 12px 0 48px;
+}
+
+.entry-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--dark);
+  text-align: left;
+  text-decoration: none;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+
+  &:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ss-primary, #2E8B57); }
+  h3 { margin: 2px 0 0; font-size: 21px; }
+  p { flex: 1; margin: 0; font-size: 14px; line-height: 1.6; color: #475569; }
+}
+
+.count-badge.is-organizer { background: #fef9c3; }
+.entry-card-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--dark);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 20px;
+}
+.entry-card-cta { font-size: 14px; font-weight: 900; color: var(--ss-primary, #2E8B57); }
+
 .form-stack, .history-stack {
   display: flex;
   flex-direction: column;

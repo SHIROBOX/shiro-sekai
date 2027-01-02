@@ -1,5 +1,7 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { I18nService } from '../../core/i18n.service';
 import {
   Player,
@@ -10,6 +12,7 @@ import {
 import { crc32, exportSwissTournamentToXlsx } from './swiss-excel';
 import { SwissRoundPage } from './swiss-round';
 import { SwissRoundBoardPage } from './swiss-round-board';
+import { LoginPage } from '../login/login';
 import { SWISS_ROUND_TRANSLATIONS } from './swiss-round.i18n';
 import {
   decodeSwissBoardSnapshot,
@@ -176,7 +179,7 @@ describe('SwissRoundPage', () => {
     localStorage.clear();
   });
 
-  it('runs a full 2-round Swiss tournament in Thai from setup to top-3 podium', () => {
+  it('shows entry mode cards first, enters normal Swiss Round on guest choice, and runs a full 2-round tournament', () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const i18n = TestBed.inject(I18nService);
     i18n.setLanguage('th');
@@ -185,6 +188,21 @@ describe('SwissRoundPage', () => {
     const comp = fixture.componentInstance as any;
     fixture.detectChanges();
     const host: HTMLElement = fixture.nativeElement;
+
+    // Initial entry shows the two choice cards before the Swiss Round workspace
+    const guestCard = host.querySelector('button.entry-card-guest') as HTMLButtonElement | null;
+    const organizerCard = host.querySelector('button.entry-card-organizer') as HTMLButtonElement | null;
+    expect(guestCard).not.toBeNull();
+    expect(organizerCard).not.toBeNull();
+    expect(guestCard?.textContent).toContain('สร้าง Match โดยที่ไม่ต้อง Login');
+    expect(organizerCard?.textContent).toContain('Login สำหรับผู้จัดการแข่งขัน');
+    expect(host.querySelector('.entry-choice-head')).toBeNull();
+    expect(host.querySelector('.sr-workspace')).toBeNull();
+
+    guestCard!.click();
+    fixture.detectChanges();
+    expect(host.querySelector('.entry-choice-section')).toBeNull();
+    expect(host.querySelector('.sr-workspace')).not.toBeNull();
 
     expect(host.querySelector('.session-pill')).toBeNull();
     const newSessionLink: HTMLAnchorElement | null = host.querySelector('a.btn-new-session');
@@ -257,6 +275,8 @@ describe('SwissRoundPage', () => {
     const fixture = TestBed.createComponent(SwissRoundPage);
     const comp = fixture.componentInstance as any;
     fixture.detectChanges();
+    comp.enterGuestMode();
+    fixture.detectChanges();
 
     const firstSession = comp.sessionId();
     expect(firstSession).toMatch(/^[a-z0-9]{8}$/);
@@ -276,6 +296,59 @@ describe('SwissRoundPage', () => {
     expect(comp.players()).toEqual([]);
     expect(readSwissState(firstSession)?.players).toHaveLength(2);
     expect(readSwissState(secondSession)?.players).toHaveLength(0);
+  });
+
+  it('redirects to login when not authenticated and enters Swiss Round directly when already logged in', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([
+          { path: 'tools/swiss-round', component: SwissRoundPage },
+          { path: 'login', component: LoginPage }
+        ])
+      ]
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(SwissRoundPage);
+    fixture.detectChanges();
+
+    // Case 1: Not logged in -> redirects to /login
+    http.expectOne('/api/auth/me').flush({ authenticated: false, user: null });
+    fixture.detectChanges();
+
+    const organizerCard = fixture.nativeElement.querySelector('button.entry-card-organizer') as HTMLButtonElement;
+    organizerCard.click();
+    await fixture.whenStable();
+    expect(router.url).toBe('/login?redirect=%2Ftools%2Fswiss-round');
+
+    // Case 2: Already logged in -> enters Swiss Round workspace directly without redirecting to /login
+    await router.navigateByUrl('/tools/swiss-round');
+    const loggedFixture = TestBed.createComponent(SwissRoundPage);
+    loggedFixture.detectChanges();
+    http.expectOne('/api/auth/me').flush({
+      authenticated: true,
+      user: {
+        id: 1,
+        username: 'shiro_01',
+        email: 'shiro@gmail.com',
+        displayName: 'Shiro-chan',
+        createdAt: '2027-01-02T12:00:00Z'
+      }
+    });
+    loggedFixture.detectChanges();
+
+    const loggedHost: HTMLElement = loggedFixture.nativeElement;
+    const card2 = loggedHost.querySelector('button.entry-card-organizer') as HTMLButtonElement;
+    expect(card2.textContent).toContain('Shiro-chan');
+    card2.click();
+    await loggedFixture.whenStable();
+    loggedFixture.detectChanges();
+
+    expect(loggedHost.querySelector('.sr-workspace')).not.toBeNull();
+    expect(loggedHost.querySelector('.session-bar')?.textContent).toContain('Shiro-chan');
+    http.verify();
   });
 
   it('provides complete Swiss Round translations across all 17 languages', () => {
@@ -490,6 +563,8 @@ describe('SwissRound QR sharing & Board Page', () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(SwissRoundPage);
     const comp = fixture.componentInstance as any;
+    fixture.detectChanges();
+    comp.enterGuestMode();
     fixture.detectChanges();
 
     comp.bulkInput.set('กิตติ\nณัฐพล\nปวีณา\nสมชาย');

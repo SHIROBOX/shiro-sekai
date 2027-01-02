@@ -1,0 +1,115 @@
+<main class="page-shell">
+  <header class="topbar">
+    <a class="brand" routerLink="/">
+      <img src="logos/logo_header.png" alt="icon-primary" />
+    </a>
+    <app-language-selector />
+  </header>
+
+  <div class="login-workspace">
+    <img class="head-character" src="character/chibi_login.png" alt="Shiro-chan" />
+
+    <section class="login-card">
+      <div class="login-card-top">
+        <span class="login-badge">🔐 {{ 'login.badge' | t }}</span>
+      </div>
+
+      @if (authService.currentUser(); as user) {
+        <div class="signed-in-box">
+          <div class="signed-in-meta">
+            <strong>{{ user.displayName }}</strong>
+            <span class="meta-sub">&#64;{{ user.username }} • {{ user.email }}</span>
+          </div>
+
+          <div class="signed-in-actions">
+            <a
+              class="btn btn-primary"
+              [routerLink]="['/tools/swiss-round']"
+              [queryParams]="{ mode: 'organizer' }"
+            >
+              🏆 {{ 'login.goSwissBtn' | t }} →
+            </a>
+            <button type="button" class="btn" [disabled]="loggingOut()" (click)="logout()">
+              {{ 'login.logoutBtn' | t }}
+            </button>
+          </div>
+        </div>
+      } @else {
+        <div class="login-actions-top">
+          <button type="button" class="btn btn-google" (click)="onGoogleLoginClick()">
+            <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+              <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.11-2.96l-3.88-3.05c-1.08.72-2.46 1.15-4.23 1.15-3.25 0-6.01-2.2-7-5.15H.98v3.14C3 21.18 7.18 24 12 24Z" />
+              <path fill="#FBBC05" d="M5 13.99A7.18 7.18 0 0 1 4.62 12c0-.69.12-1.36.38-1.99V6.87H.98A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.28 5.4l3.72-3.41Z" />
+              <path fill="#EA4335" d="M12 4.75c1.79 0 3.4.62 4.67 1.82l3.5-3.5C18.07 1.19 15.3 0 12 0 7.18 0 3 2.82.98 6.87l4.02 3.14c.99-2.95 3.75-5.26 7-5.26Z" />
+            </svg>
+            <span>{{ 'login.googleBtn' | t }}</span>
+          </button>
+        </div>
+
+        <div class="divider-row">
+          <span>{{ 'login.orLabel' | t }}</span>
+        </div>
+
+        <form class="login-form" (ngSubmit)="onFormSubmit()" novalidate>
+          <div class="field">
+            <label for="login-email">{{ 'login.identifierLabel' | t }}</label>
+            <input
+              id="login-email"
+              name="identifier"
+              type="text"
+              autocomplete="username"
+              [ngModel]="identifier()"
+              (ngModelChange)="identifier.set($event)"
+              [placeholder]="'login.identifierPlaceholder' | t"
+            />
+          </div>
+
+          <div class="field">
+            <label for="login-password">{{ 'login.passwordLabel' | t }}</label>
+            <div class="password-input-wrap">
+              <input
+                id="login-password"
+                name="password"
+                [type]="showPassword() ? 'text' : 'password'"
+                autocomplete="current-password"
+                [ngModel]="password()"
+                (ngModelChange)="password.set($event)"
+                [placeholder]="'login.passwordPlaceholder' | t"
+              />
+              <app-password-toggle
+                [(visible)]="showPassword"
+                showLabel="login.showPassword"
+                hideLabel="login.hidePassword"
+                buttonClass="password-toggle-login"
+              />
+            </div>
+          </div>
+
+          @if (statusKey(); as key) {
+            <div
+              class="login-notice"
+              role="status"
+              [class.is-success]="statusKind() === 'success'"
+              [class.is-error]="statusKind() === 'error'"
+            >
+              {{ key | t }}
+            </div>
+          }
+
+          <button type="submit" class="btn btn-primary btn-submit" [disabled]="submitting()">
+            {{ (submitting() ? 'login.submittingBtn' : 'login.submitBtn') | t }}
+          </button>
+        </form>
+
+        <div class="login-footer-link">
+          <a class="register-link" routerLink="/create-user" [queryParams]="createUserQueryParams()">
+            {{ 'login.registerLink' | t }} →
+          </a>
+        </div>
+      }
+    </section>
+  </div>
+
+  <footer>©2027 SHIRO SEKAI</footer>
+</main>

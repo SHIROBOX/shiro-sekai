@@ -1,0 +1,179 @@
+:host {
+  --ss-card-dots: radial-gradient(rgba(46, 139, 87, 0.11) 1px, transparent 1.2px) 0 0 / 9px 9px, var(--ss-white, #fff);
+  --dark: var(--ss-dark, #1E2229);
+}
+
+.page-shell {
+  max-width: 1120px;
+}
+
+.create-user-workspace {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 4px 0 56px;
+
+  .head-character {
+    display: block;
+    width: clamp(180px, 22vw, 240px);
+    height: auto;
+    margin: 0 auto 6px;
+    object-fit: contain;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 10px rgba(30, 34, 41, 0.12));
+    animation: guide-float-y 2.5s ease-in-out infinite;
+    will-change: transform;
+  }
+}
+
+.create-user-card {
+  width: 100%;
+  max-width: 520px;
+  padding: 26px;
+  border: 3px solid var(--dark);
+  border-radius: 16px 16px 16px 4px;
+  background: var(--ss-card-dots);
+  box-shadow: 6px 6px 0 var(--dark);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cu-badge {
+  padding: 5px 12px;
+  border: 2px solid var(--dark);
+  border-radius: 999px;
+  background: var(--ss-mint, #88D49E);
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--dark);
+}
+
+.cu-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  label {
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--dark);
+  }
+
+  input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid var(--dark);
+    border-radius: 9px 9px 9px 3px;
+    background: #fff;
+    color: var(--dark);
+    font: inherit;
+    font-size: 14px;
+
+    &:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(136, 212, 158, 0.45);
+    }
+  }
+}
+
+.field-hint {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  input {
+    padding-right: 44px;
+  }
+}
+
+.cu-error {
+  padding: 10px 12px;
+  border: 2px solid var(--dark);
+  border-radius: 9px 9px 9px 3px;
+  background: #fee2e2;
+  color: #991b1b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border: 2px solid var(--dark);
+  border-radius: 9px 9px 9px 3px;
+  background: #fff;
+  color: var(--dark);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--dark);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--dark);
+  }
+}
+
+.btn-primary {
+  background: var(--ss-primary, #2E8B57);
+  color: #fff;
+}
+
+.btn-submit {
+  width: 100%;
+  padding: 12px 16px;
+  font-size: 15px;
+}
+
+.cu-footer-link {
+  text-align: center;
+  padding-top: 6px;
+  border-top: 2px dashed #cbd5e1;
+
+  a {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ss-primary, #2E8B57);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+@media (max-width: 800px) {
+  .create-user-workspace .head-character {
+    width: clamp(160px, 45vw, 210px);
+  }
+}

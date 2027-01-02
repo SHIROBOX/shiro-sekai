@@ -12,6 +12,41 @@
     <p>{{ 'tools.swissRound.desc' | t }}</p>
   </header>
 
+  @if (entryMode() === 'choose') {
+    <section class="entry-choice-section" [attr.aria-label]="'tools.swissRound.entry.sectionAria' | t">
+      <div class="setup-grid entry-choice-grid">
+        <button
+          type="button"
+          class="sr-card entry-card entry-card-guest"
+          (click)="enterGuestMode()"
+        >
+          <span class="count-badge">{{ 'tools.swissRound.entry.guestBadge' | t }}</span>
+          <span class="entry-card-icon" aria-hidden="true">⇄</span>
+          <h3>{{ 'tools.swissRound.entry.guestTitle' | t }}</h3>
+          <p>{{ 'tools.swissRound.entry.guestDesc' | t }}</p>
+          <span class="entry-card-cta">{{ 'tools.swissRound.entry.guestCta' | t }} →</span>
+        </button>
+
+        <button
+          type="button"
+          class="sr-card entry-card entry-card-organizer"
+          (click)="enterOrganizerMode()"
+        >
+          @if (authService.currentUser(); as organizer) {
+            <span class="count-badge is-organizer">👤 {{ organizer.displayName }}</span>
+          } @else {
+            <span class="count-badge is-organizer">{{ 'tools.swissRound.entry.organizerBadge' | t }}</span>
+          }
+          <span class="entry-card-icon" aria-hidden="true">🏆</span>
+          <h3>{{ 'tools.swissRound.entry.organizerTitle' | t }}</h3>
+          <p>{{ 'tools.swissRound.entry.organizerDesc' | t }}</p>
+          <span class="entry-card-cta">
+            {{ (authService.authenticated() ? 'tools.swissRound.entry.organizerLoggedInCta' : 'tools.swissRound.entry.organizerCta') | t }} →
+          </span>
+        </button>
+      </div>
+    </section>
+  } @else {
   <div class="sr-workspace">
     <!-- Phase progress indicator -->
     <div class="sr-steps" aria-label="Tournament progress">
@@ -25,6 +60,19 @@
         {{ 'tools.swissRound.stepSummary' | t }}
       </div>
       <div class="session-bar">
+        @if (authService.currentUser(); as organizer) {
+          <span class="count-badge">👤 {{ organizer.displayName }}</span>
+          <button type="button" class="btn-mini" (click)="logoutOrganizer()">
+            {{ 'tools.swissRound.entry.logoutBtn' | t }}
+          </button>
+        }
+        <button
+          type="button"
+          class="btn-mini"
+          (click)="returnToEntryChoice()"
+        >
+          ← {{ 'tools.swissRound.entry.switchModeBtn' | t }}
+        </button>
         <a
           class="btn-mini btn-new-session"
           [routerLink]="['/tools/swiss-round']"
@@ -649,6 +697,7 @@
       </ul>
     </div>
   </section>
+  }
 
   <footer>©2027 SHIRO SEKAI</footer>
 </main>

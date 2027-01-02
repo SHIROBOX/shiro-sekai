@@ -124,7 +124,19 @@ const EN_DICT: TranslationDict = {
   'tools.swissRound.guide.securityTitle': 'Scoring Rules & Session Notes',
   'tools.swissRound.guide.sec1': 'Scoring: Win = 3 pts, Draw = 1 pt, Loss = 0 pts, BYE = 3 pts (awarded to the lowest-ranked active player without a prior BYE).',
   'tools.swissRound.guide.sec2': 'Tiebreakers sort by Match Points → OMW% → Point% → Point Diff → Total Points For automatically when percentages tie.',
-  'tools.swissRound.guide.sec3': 'Each tournament saves automatically per session ID in your browser, while QR links also embed a compact snapshot so players on phones can open pairings & standings right away.'
+  'tools.swissRound.guide.sec3': 'Each tournament saves automatically per session ID in your browser, while QR links also embed a compact snapshot so players on phones can open pairings & standings right away.',
+  'tools.swissRound.entry.sectionAria': 'Choose how to start Swiss Round',
+  'tools.swissRound.entry.guestBadge': 'Instant / No Login',
+  'tools.swissRound.entry.guestTitle': 'Create Match without Login',
+  'tools.swissRound.entry.guestDesc': 'Go straight to Swiss Round to set rounds & timer, register players, generate pairings, and export Excel in your browser.',
+  'tools.swissRound.entry.guestCta': 'Open Swiss Round',
+  'tools.swissRound.entry.organizerBadge': 'Organizer',
+  'tools.swissRound.entry.organizerTitle': 'Login for Tournament Organizer',
+  'tools.swissRound.entry.organizerDesc': 'Go to the organizer login screen to manage tournament accounts, match history, and annual scoring.',
+  'tools.swissRound.entry.organizerCta': 'Go to Login',
+  'tools.swissRound.entry.organizerLoggedInCta': 'Enter Swiss Round',
+  'tools.swissRound.entry.switchModeBtn': 'Change Mode',
+  'tools.swissRound.entry.logoutBtn': 'Sign Out'
 };
 
 const TH_DICT: TranslationDict = {
@@ -251,7 +263,19 @@ const TH_DICT: TranslationDict = {
   'tools.swissRound.guide.securityTitle': 'กติกาคะแนน การจัดอันดับ และการบันทึกข้อมูล',
   'tools.swissRound.guide.sec1': 'คะแนนการแข่ง: ชนะ = 3 คะแนน, เสมอ = 1 คะแนน, แพ้ = 0 คะแนน, ชนะบาย (BYE) = 3 คะแนน (มอบให้อันดับท้ายสุดที่ยังไม่เคยได้ BYE)',
   'tools.swissRound.guide.sec2': 'การจัดอันดับเรียงตาม: คะแนนสะสม → OMW% (% คู่แข่ง) → แต้ม% → ผลต่างแต้ม → จำนวนแต้มที่ได้รวม (หาก % เท่ากันระบบจะนำจำนวนแต้มมาตัดสินให้อัตโนมัติ)',
-  'tools.swissRound.guide.sec3': 'ข้อมูลแต่ละรายการบันทึกแยกตาม Session ในเบราว์เซอร์อัตโนมัติ และลิงก์ใน QR Code ยังฝังข้อมูลรอบนั้นไว้ด้วย เพื่อให้ผู้เล่นที่สแกนจากมือถือเปิดดูการจับคู่และอันดับได้ทันที'
+  'tools.swissRound.guide.sec3': 'ข้อมูลแต่ละรายการบันทึกแยกตาม Session ในเบราว์เซอร์อัตโนมัติ และลิงก์ใน QR Code ยังฝังข้อมูลรอบนั้นไว้ด้วย เพื่อให้ผู้เล่นที่สแกนจากมือถือเปิดดูการจับคู่และอันดับได้ทันที',
+  'tools.swissRound.entry.sectionAria': 'เลือกรูปแบบการเข้าใช้งาน Swiss Round',
+  'tools.swissRound.entry.guestBadge': 'ใช้งานทันที / ไม่ต้อง Login',
+  'tools.swissRound.entry.guestTitle': 'สร้าง Match โดยที่ไม่ต้อง Login',
+  'tools.swissRound.entry.guestDesc': 'เข้าสู่หน้าจอ Swiss Round ปกติ เพื่อตั้งรอบ จับคู่ จับเวลา บันทึกผล 3-1-0 และ Export Excel ได้ทันทีในเบราว์เซอร์',
+  'tools.swissRound.entry.guestCta': 'เข้าหน้า Swiss Round',
+  'tools.swissRound.entry.organizerBadge': 'สำหรับผู้จัดการแข่งขัน',
+  'tools.swissRound.entry.organizerTitle': 'Login สำหรับผู้จัดการแข่งขัน',
+  'tools.swissRound.entry.organizerDesc': 'ไปยังหน้า Login สำหรับผู้จัดการแข่งขัน เพื่อเตรียมเชื่อมต่อบัญชีและจัดการข้อมูลการแข่งขัน',
+  'tools.swissRound.entry.organizerCta': 'ไปหน้า Login',
+  'tools.swissRound.entry.organizerLoggedInCta': 'เข้าหน้า Swiss Round',
+  'tools.swissRound.entry.switchModeBtn': 'เปลี่ยนรูปแบบ',
+  'tools.swissRound.entry.logoutBtn': 'ออกจากระบบ'
 };
 
 export const SWISS_ROUND_TRANSLATIONS: Record<string, TranslationDict> = {

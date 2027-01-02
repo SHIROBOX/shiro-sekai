@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../core/auth.service';
 import { I18nService } from '../../core/i18n.service';
 import { TranslatePipe } from '../../core/translate.pipe';
 import { LanguageSelector } from '../../shared/language-selector/language-selector';
@@ -34,6 +35,8 @@ import {
 } from './swiss-round-storage';
 import QRCode from 'qrcode';
 
+export type SwissEntryMode = 'choose' | 'guest' | 'organizer';
+
 const SAMPLE_PLAYERS = [
   { name: 'Shiro-chan', note: 'Team Mint' },
   { name: 'Kuro', note: 'Team Shadow' },
@@ -57,8 +60,10 @@ export class SwissRoundPage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  protected readonly authService = inject(AuthService);
 
   protected readonly sessionId = signal('');
+  protected readonly entryMode = signal<SwissEntryMode>('choose');
   protected readonly phase = signal<TournamentPhase>('setup');
   protected readonly activeTab = signal<ActiveTab>('current');
 
@@ -156,6 +161,7 @@ export class SwissRoundPage {
   constructor() {
     registerSwissRoundTranslations(this.i18n);
     const paramId = this.route.snapshot.queryParamMap.get('session');
+    const modeParam = this.route.snapshot.queryParamMap.get('mode');
     const resolvedId = isValidSessionId(paramId) ? paramId.trim() : generateSessionId();
     this.sessionId.set(resolvedId);
     if (!isValidSessionId(paramId)) {
@@ -163,9 +169,22 @@ export class SwissRoundPage {
     }
 
     this.restoreState(resolvedId);
+    if (modeParam === 'guest' || modeParam === 'organizer') {
+      this.entryMode.set(modeParam);
+    }
+    this.authService.refreshMe().subscribe({
+      next: status => {
+        if (this.entryMode() === 'organizer' && !status.authenticated) {
+          this.entryMode.set('choose');
+          this.goToOrganizerLogin();
+        }
+      },
+      error: () => {}
+    });
     this.initBroadcastChannel(resolvedId);
 
     effect(() => {
+      const mode = this.entryMode();
       const sid = this.sessionId();
       const snapshot: PersistedSwissState = {
         sessionId: sid,
@@ -184,13 +203,71 @@ export class SwissRoundPage {
         qrShare: this.qrShare()
       };
       this.lastState = snapshot;
-      this.persistState(sid, snapshot);
+      if (mode !== 'choose') {
+        this.persistState(sid, snapshot);
+      }
     });
 
     this.destroyRef.onDestroy(() => {
       this.clearTimerInterval();
       this.channel?.close();
     });
+  }
+
+  enterGuestMode(): void {
+    this.entryMode.set('guest');
+  }
+
+  returnToEntryChoice(): void {
+    this.entryMode.set('choose');
+  }
+
+  enterOrganizerMode(): void {
+    if (this.authService.authenticated()) {
+      this.openOrganizerWorkspace();
+      return;
+    }
+    if (!this.authService.hasHttp || this.authService.authStatus() !== null) {
+      this.goToOrganizerLogin();
+      return;
+    }
+    this.authService.refreshMe().subscribe({
+      next: status => {
+        if (status.authenticated) {
+          this.openOrganizerWorkspace();
+        } else {
+          this.goToOrganizerLogin();
+        }
+      },
+      error: () => {
+        this.goToOrganizerLogin();
+      }
+    });
+  }
+
+  goToOrganizerLogin(): Promise<boolean> {
+    return this.router.navigate(['/login'], { queryParams: { redirect: '/tools/swiss-round' } });
+  }
+
+  logoutOrganizer(): void {
+    this.authService.logout().subscribe({
+      next: () => {
+        if (this.entryMode() === 'organizer') {
+          this.entryMode.set('choose');
+        }
+      },
+      error: () => {}
+    });
+  }
+
+  private openOrganizerWorkspace(): void {
+    this.entryMode.set('organizer');
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { mode: 'organizer' },
+      queryParamsHandling: 'merge',
+      replaceUrl: true
+    }).catch(() => {});
   }
 
   startNewSession(): void {
@@ -742,6 +819,13 @@ export class SwissRoundPage {
     if (Array.isArray(parsed.rounds)) this.rounds.set(parsed.rounds);
     if (parsed.phase === 'setup' || parsed.phase === 'active' || parsed.phase === 'summary') {
       this.phase.set(parsed.phase);
+    }
+    if (
+      parsed.phase === 'active'
+      || parsed.phase === 'summary'
+      || (Array.isArray(parsed.players) && parsed.players.length > 0)
+    ) {
+      this.entryMode.set('guest');
     }
     if (parsed.activeTab === 'current' || parsed.activeTab === 'standings'
       || parsed.activeTab === 'history' || parsed.activeTab === 'roster') {

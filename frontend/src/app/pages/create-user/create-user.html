@@ -1,0 +1,123 @@
+<main class="page-shell">
+  <header class="topbar">
+    <a class="brand" routerLink="/">
+      <img src="logos/logo_header.png" alt="icon-primary" />
+    </a>
+    <app-language-selector />
+  </header>
+
+  <div class="create-user-workspace">
+    <img class="head-character" src="character/chibi_user.png" alt="Shiro-chan" />
+
+    <section class="create-user-card">
+      <div class="card-top">
+        <span class="cu-badge">👤 {{ 'createUser.badge' | t }}</span>
+      </div>
+
+      <form class="cu-form" (ngSubmit)="submit()" novalidate>
+        <div class="field">
+          <label for="cu-username">{{ 'createUser.usernameLabel' | t }} *</label>
+          <input
+            id="cu-username"
+            name="username"
+            type="text"
+            maxlength="60"
+            autocomplete="username"
+            [ngModel]="username()"
+            (ngModelChange)="username.set($event)"
+            [placeholder]="'createUser.usernamePlaceholder' | t"
+          />
+          <span class="field-hint">{{ 'createUser.usernameHint' | t }}</span>
+        </div>
+
+        <div class="field">
+          <label for="cu-password">{{ 'createUser.passwordLabel' | t }} *</label>
+          <div class="password-input-wrap">
+            <input
+              id="cu-password"
+              name="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              maxlength="100"
+              autocomplete="new-password"
+              [ngModel]="password()"
+              (ngModelChange)="password.set($event)"
+              [placeholder]="'createUser.passwordPlaceholder' | t"
+            />
+            <app-password-toggle
+              [(visible)]="showPassword"
+              showLabel="createUser.showPassword"
+              hideLabel="createUser.hidePassword"
+              buttonClass="password-toggle-main"
+            />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="cu-confirm-password">{{ 'createUser.confirmPasswordLabel' | t }} *</label>
+          <div class="password-input-wrap">
+            <input
+              id="cu-confirm-password"
+              name="confirmPassword"
+              [type]="showConfirmPassword() ? 'text' : 'password'"
+              maxlength="100"
+              autocomplete="new-password"
+              [ngModel]="confirmPassword()"
+              (ngModelChange)="confirmPassword.set($event)"
+              [placeholder]="'createUser.confirmPasswordPlaceholder' | t"
+            />
+            <app-password-toggle
+              [(visible)]="showConfirmPassword"
+              showLabel="createUser.showPassword"
+              hideLabel="createUser.hidePassword"
+              buttonClass="password-toggle-confirm"
+            />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="cu-email">{{ 'createUser.emailLabel' | t }} *</label>
+          <input
+            id="cu-email"
+            name="email"
+            type="email"
+            maxlength="180"
+            autocomplete="email"
+            [ngModel]="email()"
+            (ngModelChange)="email.set($event)"
+            [placeholder]="'createUser.emailPlaceholder' | t"
+          />
+        </div>
+
+        <div class="field">
+          <label for="cu-display-name">{{ 'createUser.displayNameLabel' | t }} *</label>
+          <input
+            id="cu-display-name"
+            name="displayName"
+            type="text"
+            maxlength="100"
+            autocomplete="nickname"
+            [ngModel]="displayName()"
+            (ngModelChange)="displayName.set($event)"
+            [placeholder]="'createUser.displayNamePlaceholder' | t"
+          />
+        </div>
+
+        @if (errorKey(); as err) {
+          <div class="cu-error" role="alert">{{ err | t }}</div>
+        }
+
+        <button type="submit" class="btn btn-primary btn-submit" [disabled]="submitting()">
+          {{ (submitting() ? 'createUser.submittingBtn' : 'createUser.submitBtn') | t }}
+        </button>
+      </form>
+
+      <div class="cu-footer-link">
+        <a routerLink="/login" [queryParams]="loginQueryParams()">
+          {{ 'createUser.backToLoginLink' | t }} →
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <footer>©2027 SHIRO SEKAI</footer>
+</main>
