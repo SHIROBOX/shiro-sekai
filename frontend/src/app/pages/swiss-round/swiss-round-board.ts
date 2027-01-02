@@ -14,7 +14,6 @@ import {
   computeStandings,
   determineOutcomeFromScores
 } from './swiss-engine';
-import { registerSwissRoundTranslations } from './swiss-round.i18n';
 import {
   PersistedSwissState,
   TournamentPhase,
@@ -149,7 +148,6 @@ export class SwissRoundBoardPage {
   });
 
   constructor() {
-    registerSwissRoundTranslations(this.i18n);
     this.destroyRef.onDestroy(() => this.stopTick());
 
     const params = this.route.snapshot.queryParamMap;

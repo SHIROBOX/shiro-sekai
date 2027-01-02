@@ -4,7 +4,6 @@ import { ActivatedRoute } from '@angular/router';
 import { I18nService } from '../../core/i18n.service';
 import { TranslatePipe } from '../../core/translate.pipe';
 import { Player, SwissRoundData, computeStandings } from './swiss-engine';
-import { registerSwissRoundTranslations } from './swiss-round.i18n';
 import {
   PersistedSwissState,
   QrShareInfo,
@@ -75,7 +74,6 @@ export class SwissRoundTimerPage {
   });
 
   constructor() {
-    registerSwissRoundTranslations(this.i18n);
     const param = this.route.snapshot.queryParamMap.get('session');
     const resolvedId = isValidSessionId(param) ? param.trim() : (readLatestSessionId() ?? 'default');
     this.sessionId.set(resolvedId);

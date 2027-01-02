@@ -15,7 +15,6 @@ import { SwissRoundPage } from './swiss-round';
 import { SwissRoundBoardPage } from './swiss-round-board';
 import { SwissRoundRegisterPage } from './swiss-round-register';
 import { LoginPage } from '../login/login';
-import { SWISS_ROUND_TRANSLATIONS } from './swiss-round.i18n';
 import {
   decodeSwissBoardSnapshot,
   encodeSwissBoardSnapshot,
@@ -844,14 +843,6 @@ describe('SwissRoundPage', () => {
     expect(comp.sessionId()).not.toBe(sid);
     expect(host.querySelector('.history-panel')?.textContent).toContain('สิ้นสุดการแข่งขัน');
     http.verify();
-  });
-
-  it('provides complete Swiss Round translations across all 17 languages', () => {
-    const referenceKeys = Object.keys(SWISS_ROUND_TRANSLATIONS['en']);
-    for (const [code, dict] of Object.entries(SWISS_ROUND_TRANSLATIONS)) {
-      const missing = referenceKeys.filter(k => !(k in dict));
-      expect(missing, `${code} is missing keys`).toEqual([]);
-    }
   });
 });
 

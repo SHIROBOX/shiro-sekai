@@ -19,7 +19,6 @@ import {
 } from './swiss-engine';
 import { exportSwissTournamentToXlsx } from './swiss-excel';
 import { copyTextToClipboard, downloadImageDataUrl, readAndPrepareImageFile } from './swiss-image-util';
-import { registerSwissRoundTranslations } from './swiss-round.i18n';
 import { SwissRoundHistoryPanel } from './swiss-round-history';
 import { SwissRoundRegistrationsPanel } from './swiss-round-registrations';
 import { PlayerUpdatePayload, SwissRoundRosterPanel } from './swiss-round-roster';
@@ -201,7 +200,6 @@ export class SwissRoundPage {
   protected readonly podiumTop3 = computed(() => this.standings().slice(0, 3));
 
   constructor() {
-    registerSwissRoundTranslations(this.i18n);
     const paramId = this.route.snapshot.queryParamMap.get('session');
     const modeParam = this.route.snapshot.queryParamMap.get('mode');
     const urlHasValidSession = isValidSessionId(paramId);

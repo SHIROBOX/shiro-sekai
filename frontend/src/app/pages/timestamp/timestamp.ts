@@ -1,12 +1,14 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { I18nService } from '../../core/i18n.service';
 import { TranslatePipe } from '../../core/translate.pipe';
 import { CopyButton } from '../../shared/copy-button/copy-button';
+import { LanguageSelector } from '../../shared/language-selector/language-selector';
 
 @Component({
   selector: 'app-timestamp',
-  imports: [FormsModule, TranslatePipe, CopyButton],
+  imports: [FormsModule, RouterLink, TranslatePipe, CopyButton, LanguageSelector],
   templateUrl: './timestamp.html',
   styleUrl: './timestamp.scss'
 })

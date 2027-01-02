@@ -96,9 +96,14 @@ describe('FeedbackPage', () => {
 
   it('provides Feedback translations across all 17 languages', () => {
     const referenceKeys = Object.keys(FEEDBACK_TRANSLATIONS['en']);
+    expect(Object.keys(FEEDBACK_TRANSLATIONS).length).toBe(17);
     for (const [code, dict] of Object.entries(FEEDBACK_TRANSLATIONS)) {
       const missing = referenceKeys.filter(k => !(k in dict));
       expect(missing, `${code} is missing keys`).toEqual([]);
+      if (code !== 'en') {
+        expect(dict['tools.feedback.formTitle'], `${code} formTitle`).not.toBe(FEEDBACK_TRANSLATIONS['en']['tools.feedback.formTitle']);
+        expect(dict['tools.feedback.submitBtn'], `${code} submitBtn`).not.toBe(FEEDBACK_TRANSLATIONS['en']['tools.feedback.submitBtn']);
+      }
     }
   });
 });

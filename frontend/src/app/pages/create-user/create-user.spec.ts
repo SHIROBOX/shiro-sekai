@@ -120,9 +120,14 @@ describe('CreateUserPage', () => {
   it('provides CreateUser translations across all 17 languages', () => {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
     const referenceKeys = Object.keys(CREATE_USER_TRANSLATIONS['en']);
+    expect(Object.keys(CREATE_USER_TRANSLATIONS).length).toBe(17);
     for (const [code, dict] of Object.entries(CREATE_USER_TRANSLATIONS)) {
       const missing = referenceKeys.filter(k => !(k in dict));
       expect(missing, `${code} is missing keys`).toEqual([]);
+      if (code !== 'en') {
+        expect(dict['createUser.usernameLabel'], `${code} usernameLabel`).not.toBe(CREATE_USER_TRANSLATIONS['en']['createUser.usernameLabel']);
+        expect(dict['createUser.passwordLabel'], `${code} passwordLabel`).not.toBe(CREATE_USER_TRANSLATIONS['en']['createUser.passwordLabel']);
+      }
     }
   });
 });

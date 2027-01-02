@@ -144,9 +144,14 @@ describe('LoginPage', () => {
   it('provides Login translations across all 17 languages', () => {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
     const referenceKeys = Object.keys(LOGIN_TRANSLATIONS['en']);
+    expect(Object.keys(LOGIN_TRANSLATIONS).length).toBe(17);
     for (const [code, dict] of Object.entries(LOGIN_TRANSLATIONS)) {
       const missing = referenceKeys.filter(k => !(k in dict));
       expect(missing, `${code} is missing keys`).toEqual([]);
+      if (code !== 'en') {
+        expect(dict['login.identifierLabel'], `${code} login.identifierLabel`).not.toBe(LOGIN_TRANSLATIONS['en']['login.identifierLabel']);
+        expect(dict['login.passwordLabel'], `${code} login.passwordLabel`).not.toBe(LOGIN_TRANSLATIONS['en']['login.passwordLabel']);
+      }
     }
   });
 });

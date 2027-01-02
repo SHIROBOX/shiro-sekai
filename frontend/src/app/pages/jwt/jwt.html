@@ -396,7 +396,7 @@
             <div class="row-wrap">
               <span class="card-title">{{ 'tools.jwt.encodedOutput' | t }}</span>
               @if (encodedToken(); as out) {
-                <span class="pill meta">{{ out.token.length }} chars</span>
+                <span class="pill meta">{{ 'tools.jwt.charsCount' | t:{ count: out.token.length } }}</span>
               }
             </div>
             @if (encodedToken(); as out) {

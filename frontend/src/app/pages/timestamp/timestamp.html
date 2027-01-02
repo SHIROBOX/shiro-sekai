@@ -1,26 +1,35 @@
-<header class="tool-head">
-  <h1>{{ 'tools.timestamp.title' | t }}</h1>
-  <p>{{ 'tools.timestamp.desc' | t }}</p>
-</header>
+<main class="page-shell">
+  <header class="topbar">
+    <a class="brand" routerLink="/">
+      <img src="logos/logo_header.png" alt="icon-primary" />
+    </a>
+    <app-language-selector />
+  </header>
 
-<div class="row">
-  <label class="field" style="flex:1; min-width:16rem">
-    <span>{{ 'common.input' | t }}</span>
-    <input type="text" [ngModel]="input()" (ngModelChange)="input.set($event)" placeholder="1766300000 / 2026-12-21T14:30:00+07:00">
-  </label>
-  <button type="button" class="btn quiet" style="align-self:end" (click)="useNow()">{{ 'tools.timestamp.useNow' | t }}</button>
-</div>
+  <header class="tool-head">
+    <h1>{{ 'tools.timestamp.title' | t }}</h1>
+    <p>{{ 'tools.timestamp.desc' | t }}</p>
+  </header>
 
-@if (error()) {
-  <p class="err" role="alert">{{ 'tools.timestamp.parseError' | t }}</p>
-}
+  <div class="row">
+    <label class="field" style="flex:1; min-width:16rem">
+      <span>{{ 'common.input' | t }}</span>
+      <input type="text" [ngModel]="input()" (ngModelChange)="input.set($event)" placeholder="1766300000 / 2026-12-21T14:30:00+07:00">
+    </label>
+    <button type="button" class="btn quiet" style="align-self:end" (click)="useNow()">{{ 'tools.timestamp.useNow' | t }}</button>
+  </div>
 
-@if (rows().length) {
-  <dl class="kv">
-    @for (r of rows(); track r.label) {
-      <dt>{{ r.label }}</dt>
-      <dd>{{ r.value }}</dd>
-      <app-copy-button [text]="r.value" />
-    }
-  </dl>
-}
+  @if (error()) {
+    <p class="err" role="alert">{{ 'tools.timestamp.parseError' | t }}</p>
+  }
+
+  @if (rows().length) {
+    <dl class="kv">
+      @for (r of rows(); track r.label) {
+        <dt>{{ r.label }}</dt>
+        <dd>{{ r.value }}</dd>
+        <app-copy-button [text]="r.value" />
+      }
+    </dl>
+  }
+</main>

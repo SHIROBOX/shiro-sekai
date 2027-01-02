@@ -5,7 +5,6 @@ import { I18nService } from '../../core/i18n.service';
 import { TranslatePipe } from '../../core/translate.pipe';
 import { LanguageSelector } from '../../shared/language-selector/language-selector';
 import { readAndPrepareImageFile } from './swiss-image-util';
-import { registerSwissRoundTranslations } from './swiss-round.i18n';
 import { isValidSessionId } from './swiss-round-storage';
 import {
   PublicRegistrationInfoDto,
@@ -37,7 +36,6 @@ export class SwissRoundRegisterPage {
   protected readonly submittedRegistration = signal<RegistrationDto | null>(null);
 
   constructor() {
-    registerSwissRoundTranslations(this.i18n);
     const paramSession = this.route.snapshot.queryParamMap.get('session');
     if (!isValidSessionId(paramSession) || !this.tournamentApi.hasHttp) {
       this.loading.set(false);
